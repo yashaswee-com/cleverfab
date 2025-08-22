@@ -33,7 +33,7 @@ describe("StorageManager", () => {
 
       StorageManager.saveChatHistory(messages);
 
-      const stored = localStorage.getItem("portfolio-chatbot-history");
+      const stored = localStorage.getItem("chatbot-history");
       expect(stored).toBeTruthy();
 
       const parsed = JSON.parse(stored!);
@@ -61,7 +61,7 @@ describe("StorageManager", () => {
       const setItemSpy = vi
         .spyOn(localStorage, "setItem")
         .mockImplementation(key => {
-          if (key === "portfolio-chatbot-history") {
+          if (key === "chatbot-history") {
             throw new Error("Storage error");
           }
           // Allow the test key to work for isAvailable check
@@ -95,10 +95,7 @@ describe("StorageManager", () => {
         },
       ];
 
-      localStorage.setItem(
-        "portfolio-chatbot-history",
-        JSON.stringify(messages)
-      );
+      localStorage.setItem("chatbot-history", JSON.stringify(messages));
 
       const loaded = StorageManager.loadChatHistory();
 
@@ -135,7 +132,7 @@ describe("StorageManager", () => {
     });
 
     it("should handle invalid JSON gracefully", () => {
-      localStorage.setItem("portfolio-chatbot-history", "invalid json");
+      localStorage.setItem("chatbot-history", "invalid json");
 
       const consoleSpy = vi
         .spyOn(console, "error")
@@ -152,11 +149,11 @@ describe("StorageManager", () => {
 
   describe("clearChatHistory", () => {
     it("should remove chat history from localStorage", () => {
-      localStorage.setItem("portfolio-chatbot-history", "test data");
+      localStorage.setItem("chatbot-history", "test data");
 
       StorageManager.clearChatHistory();
 
-      expect(localStorage.getItem("portfolio-chatbot-history")).toBeNull();
+      expect(localStorage.getItem("chatbot-history")).toBeNull();
     });
 
     it("should handle localStorage errors gracefully", () => {
@@ -168,7 +165,7 @@ describe("StorageManager", () => {
       const removeItemSpy = vi
         .spyOn(localStorage, "removeItem")
         .mockImplementation(key => {
-          if (key === "portfolio-chatbot-history") {
+          if (key === "chatbot-history") {
             throw new Error("Storage error");
           }
           // Allow other keys to work normally
@@ -198,7 +195,7 @@ describe("StorageManager", () => {
 
       StorageManager.saveConfig(config);
 
-      const stored = localStorage.getItem("portfolio-chatbot-config");
+      const stored = localStorage.getItem("chatbot-config");
       expect(stored).toBeTruthy();
 
       const parsed = JSON.parse(stored!);
@@ -214,7 +211,7 @@ describe("StorageManager", () => {
         title: "Test Chat",
       };
 
-      localStorage.setItem("portfolio-chatbot-config", JSON.stringify(config));
+      localStorage.setItem("chatbot-config", JSON.stringify(config));
 
       const loaded = StorageManager.loadConfig();
 

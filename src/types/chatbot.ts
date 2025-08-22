@@ -200,9 +200,9 @@ export interface AnalyticsEvent {
 
 // Local Storage keys
 export const STORAGE_KEYS = {
-  CHAT_HISTORY: "portfolio-chatbot-history",
-  CONFIG: "portfolio-chatbot-config",
-  ANALYTICS: "portfolio-chatbot-analytics",
+  CHAT_HISTORY: "chatbot-history",
+  CONFIG: "chatbot-config",
+  ANALYTICS: "chatbot-analytics",
 } as const;
 
 // Default configuration

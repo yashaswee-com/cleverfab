@@ -1,5 +1,5 @@
 export const config = {
-  geminiApiKey: "test-api-key-for-demo",
+  geminiApiKey: "AIzaSyB08EQOnpDadZaS8d1XN7s_cyAn1EKqPfY",
   title: "Test Chatbot",
   subtitle: "Testing in Next.js with React 19",
   welcomeMessage:

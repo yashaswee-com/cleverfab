@@ -410,7 +410,7 @@ export const useChatbotStore = create<ChatbotStoreState>()(
       },
     }),
     {
-      name: "portfolio-chatbot-storage",
+      name: "chatbot-storage",
       partialize: state => ({
         messages: state.messages,
         config: state.config,

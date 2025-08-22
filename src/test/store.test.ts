@@ -354,7 +354,7 @@ describe("ChatbotStore", () => {
 
       await store.sendMessage("Test message", false);
 
-      const stored = localStorage.getItem("portfolio-chatbot-storage");
+      const stored = localStorage.getItem("chatbot-storage");
       expect(stored).toBeTruthy();
 
       const parsed = JSON.parse(stored!);
@@ -372,7 +372,7 @@ describe("ChatbotStore", () => {
       ];
 
       localStorage.setItem(
-        "portfolio-chatbot-storage",
+        "chatbot-storage",
         JSON.stringify({
           state: { messages, config: {} },
           version: 0,

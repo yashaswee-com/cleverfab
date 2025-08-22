@@ -2,23 +2,30 @@
 
 A modern, feature-rich AI chatbot component for React applications with voice input, file upload, and Gemini AI integration.
 
-## Recent Updates (v1.2.0)
+## Overview
 
-- ✅ **React 19 Compatibility**: Updated to support React 19 and React DOM 19
-- ✅ **Fixed Packaging Issues**: Resolved module resolution and export configuration
-- ✅ **TypeScript Improvements**: Fixed type definitions and build configuration
-- ✅ **Removed Next.js Dependencies**: Cleaned up "use client" directives for better library compatibility
+This repository contains a comprehensive React component library for building AI-powered chatbots. The component provides a complete solution for integrating conversational AI into web applications, featuring voice input capabilities, file upload support, and seamless integration with Google's Gemini AI platform.
 
 ## Features
-- 🎤 **Voice Input**: Speech-to-text functionality with real-time audio visualization
-- 📁 **File Upload**: Support for images, documents, and other file types
-- 📝 **Markdown Support**: Rich text formatting with code highlighting
-- 🎨 **Customizable UI**: Tailwind CSS with dark/light theme support
-- 📊 **Analytics**: Built-in usage tracking and analytics
-- 🔄 **Conversation History**: Persistent chat history with local storage
-- 📱 **Responsive Design**: Mobile-first design with touch support
-- ⌨️ **Keyboard Shortcuts**: Cmd/Ctrl+C to toggle, Escape to close
-- 🎯 **TypeScript**: Full TypeScript support with comprehensive types
+
+### Core Functionality
+- **Voice Input**: Speech-to-text functionality with real-time audio visualization
+- **File Upload**: Support for images, documents, and other file types
+- **Markdown Support**: Rich text formatting with code highlighting
+- **Conversation History**: Persistent chat history with local storage
+- **Analytics**: Built-in usage tracking and analytics capabilities
+
+### User Experience
+- **Responsive Design**: Mobile-first design with touch support
+- **Customizable UI**: Tailwind CSS with dark/light theme support
+- **Keyboard Shortcuts**: Cmd/Ctrl+C to toggle, Escape to close
+- **Accessibility**: WCAG compliant with screen reader support
+
+### Technical Features
+- **TypeScript**: Full TypeScript support with comprehensive type definitions
+- **React 19 Compatible**: Updated to support React 19 and React DOM 19
+- **Modular Architecture**: Loosely coupled components for easy customization
+- **State Management**: Zustand-based store for efficient state handling
 
 ## Installation
 
@@ -26,21 +33,21 @@ A modern, feature-rich AI chatbot component for React applications with voice in
 npm install ai-chatbot-react
 ```
 
-**Note**: This package is compatible with React 19 and requires React 19+ as a peer dependency.
+**Prerequisites**: This package requires React 19+ as a peer dependency.
 
 ## Quick Start
 
-### 1. Basic Usage
+### Basic Implementation
 
 ```tsx
-import { Chatbot } from 'ai-chatbot-react';
-import 'ai-chatbot-react/styles';
+import { Chatbot } from "ai-chatbot-react";
+import "ai-chatbot-react/styles";
 
 function App() {
   return (
     <div>
-      <h1>My Website</h1>
-      <Chatbot 
+      <h1>My Application</h1>
+      <Chatbot
         geminiApiKey="your-gemini-api-key"
         title="Chat with me"
         subtitle="Ask me anything!"
@@ -50,11 +57,11 @@ function App() {
 }
 ```
 
-### 2. Advanced Configuration
+### Advanced Configuration
 
 ```tsx
-import { Chatbot, ChatbotProvider } from 'ai-chatbot-react';
-import 'ai-chatbot-react/styles';
+import { Chatbot, ChatbotProvider } from "ai-chatbot-react";
+import "ai-chatbot-react/styles";
 
 const config = {
   geminiApiKey: process.env.REACT_APP_GEMINI_API_KEY,
@@ -64,14 +71,14 @@ const config = {
   enableVoiceInput: true,
   enableFileUpload: true,
   enableMarkdown: true,
-  theme: "auto", // "light" | "dark" | "auto"
+  theme: "auto",
   position: {
     desktop: { bottom: "2rem", right: "2rem" },
-    mobile: { bottom: "1rem", right: "1rem" }
+    mobile: { bottom: "1rem", right: "1rem" },
   },
   customPrompt: "You are a helpful AI assistant for a portfolio website.",
   temperature: 0.7,
-  maxTokens: 1000
+  maxTokens: 1000,
 };
 
 function App() {
@@ -86,24 +93,19 @@ function App() {
 }
 ```
 
-### 3. Using the Store Directly
+### Direct Store Usage
 
 ```tsx
-import { useChatbotStore } from 'ai-chatbot-react';
+import { useChatbotStore } from "ai-chatbot-react";
 
 function MyComponent() {
-  const { 
-    messages, 
-    sendMessage, 
-    isOpen, 
-    toggleChat,
-    initialize 
-  } = useChatbotStore();
+  const { messages, sendMessage, isOpen, toggleChat, initialize } =
+    useChatbotStore();
 
   useEffect(() => {
     initialize({
       geminiApiKey: "your-api-key",
-      title: "Custom Chatbot"
+      title: "Custom Chatbot",
     });
   }, []);
 
@@ -114,7 +116,7 @@ function MyComponent() {
   return (
     <div>
       <button onClick={toggleChat}>
-        {isOpen ? 'Close Chat' : 'Open Chat'}
+        {isOpen ? "Close Chat" : "Open Chat"}
       </button>
       <button onClick={handleSendMessage}>Send Message</button>
     </div>
@@ -122,12 +124,12 @@ function MyComponent() {
 }
 ```
 
-## Configuration Options
+## Configuration Reference
 
 ### Core Configuration
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
 | `geminiApiKey` | `string` | `""` | **Required** Your Gemini API key |
 | `apiEndpoint` | `string` | `undefined` | Custom API endpoint |
 | `title` | `string` | `"Chat with me"` | Chatbot title |
@@ -138,8 +140,8 @@ function MyComponent() {
 
 ### UI Configuration
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
 | `position` | `object` | See below | Chatbot position |
 | `theme` | `"light" \| "dark" \| "auto"` | `"auto"` | UI theme |
 | `primaryColor` | `string` | `"#3b82f6"` | Primary color |
@@ -147,10 +149,10 @@ function MyComponent() {
 | `borderRadius` | `string` | `"0.5rem"` | Border radius |
 | `fontSize` | `string` | `"14px"` | Font size |
 
-### Feature Toggles
+### Feature Configuration
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
 | `enableVoiceInput` | `boolean` | `true` | Enable voice input |
 | `enableFileUpload` | `boolean` | `true` | Enable file upload |
 | `enableMarkdown` | `boolean` | `true` | Enable markdown rendering |
@@ -160,8 +162,8 @@ function MyComponent() {
 
 ### AI Configuration
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
 | `customPrompt` | `string` | `""` | Custom system prompt |
 | `systemMessage` | `string` | Default message | System message |
 | `temperature` | `number` | `0.7` | AI response randomness |
@@ -170,8 +172,8 @@ function MyComponent() {
 
 ### File Upload Configuration
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
 | `maxFileSize` | `number` | `10` | Max file size in MB |
 | `allowedFileTypes` | `string[]` | See below | Allowed file extensions |
 | `enableImageUpload` | `boolean` | `true` | Allow image uploads |
@@ -179,7 +181,8 @@ function MyComponent() {
 
 ## Default Values
 
-### Position
+### Position Configuration
+
 ```typescript
 position: {
   desktop: { bottom: "2rem", right: "2rem" },
@@ -187,12 +190,19 @@ position: {
 }
 ```
 
-### Allowed File Types
+### Supported File Types
+
 ```typescript
 allowedFileTypes: [
-  ".jpg", ".jpeg", ".png", ".gif", 
-  ".pdf", ".doc", ".docx", ".txt"
-]
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".gif",
+  ".pdf",
+  ".doc",
+  ".docx",
+  ".txt",
+];
 ```
 
 ## API Reference
@@ -200,13 +210,15 @@ allowedFileTypes: [
 ### Components
 
 #### `Chatbot`
-Main chatbot component.
+
+The main chatbot component that renders the complete chat interface.
 
 **Props:**
 - `config?: Partial<ChatbotConfig>` - Configuration object
 
 #### `ChatbotProvider`
-Provider component for global configuration.
+
+Provider component for global configuration management.
 
 **Props:**
 - `config: ChatbotConfig` - Configuration object
@@ -215,9 +227,11 @@ Provider component for global configuration.
 ### Hooks
 
 #### `useChatbotStore()`
+
 Returns the chatbot store with all state and actions.
 
 **Returns:**
+
 ```typescript
 {
   // State
@@ -227,7 +241,7 @@ Returns the chatbot store with all state and actions.
   error: string | null
   aiState: AIState
   microphoneState: MicrophoneState
-  
+
   // Actions
   sendMessage: (content: string, isVoice?: boolean) => Promise<void>
   toggleChat: () => void
@@ -245,31 +259,63 @@ Returns the chatbot store with all state and actions.
 ### Services
 
 #### `GeminiService`
-Handles AI interactions.
+
+Handles AI interactions with the Gemini API.
 
 #### `MicrophoneService`
-Manages voice input functionality.
+
+Manages voice input functionality and audio processing.
 
 #### `AnalyticsService`
-Tracks usage analytics.
+
+Tracks usage analytics and user interactions.
 
 #### `FileUploadService`
-Handles file uploads.
+
+Handles file uploads and attachment management.
 
 #### `StorageManager`
-Manages local storage operations.
+
+Manages local storage operations for conversation history.
+
+## Project Structure
+
+```
+src/
+├── components/chatbot/          # Chatbot UI components
+│   ├── chatbot.tsx             # Main chatbot component
+│   ├── chatbot-provider.tsx    # Context provider
+│   ├── chatbot-window.tsx      # Chat window container
+│   ├── chatbot-messages.tsx    # Messages display
+│   ├── chatbot-input.tsx       # Input interface
+│   ├── chatbot-file-upload.tsx # File upload component
+│   └── ...                     # Additional UI components
+├── lib/                        # Core services
+│   ├── gemini.ts              # Gemini AI integration
+│   ├── microphone.ts          # Voice input handling
+│   ├── analytics.ts           # Analytics service
+│   ├── file-upload.ts         # File upload service
+│   └── utils.ts               # Utility functions
+├── store/                     # State management
+│   └── chatbot-store.ts       # Zustand store
+├── types/                     # TypeScript definitions
+│   └── chatbot.ts             # Core types
+├── utils/                     # Utilities
+│   └── storage.ts             # Storage utilities
+└── index.ts                   # Public API exports
+```
 
 ## Styling
 
-The component uses Tailwind CSS. Import the styles:
+The component uses Tailwind CSS for styling. Import the required styles:
 
 ```tsx
-import '@ai-chatbot/react/styles';
+import "ai-chatbot-react/styles";
 ```
 
 ### Custom Styling
 
-You can customize the appearance using CSS custom properties or by overriding Tailwind classes:
+Customize the appearance using CSS custom properties:
 
 ```css
 .chatbot-container {
@@ -293,7 +339,7 @@ You can customize the appearance using CSS custom properties or by overriding Ta
 
 ## Getting a Gemini API Key
 
-1. Go to [Google AI Studio](https://makersuite.google.com/app/apikey)
+1. Visit [Google AI Studio](https://makersuite.google.com/app/apikey)
 2. Create a new API key
 3. Add it to your environment variables:
    ```bash
@@ -302,9 +348,10 @@ You can customize the appearance using CSS custom properties or by overriding Ta
 
 ## Examples
 
-### Portfolio Website
+### Portfolio Website Integration
+
 ```tsx
-<Chatbot 
+<Chatbot
   geminiApiKey={process.env.REACT_APP_GEMINI_API_KEY}
   title="Let's Chat!"
   subtitle="Ask me about my projects and experience"
@@ -313,9 +360,10 @@ You can customize the appearance using CSS custom properties or by overriding Ta
 />
 ```
 
-### Customer Support
+### Customer Support Implementation
+
 ```tsx
-<Chatbot 
+<Chatbot
   geminiApiKey={process.env.REACT_APP_GEMINI_API_KEY}
   title="Customer Support"
   subtitle="How can we help you today?"
@@ -327,8 +375,9 @@ You can customize the appearance using CSS custom properties or by overriding Ta
 ```
 
 ### E-commerce Assistant
+
 ```tsx
-<Chatbot 
+<Chatbot
   geminiApiKey={process.env.REACT_APP_GEMINI_API_KEY}
   title="Shopping Assistant"
   subtitle="Need help finding something?"
@@ -338,45 +387,96 @@ You can customize the appearance using CSS custom properties or by overriding Ta
 />
 ```
 
+## Development
+
+### Prerequisites
+
+- Node.js 18+
+- npm or yarn
+- React 19+
+
+### Setup
+
+```bash
+# Clone the repository
+git clone https://github.com/career-yashaswee/chat-bot.git
+cd chat-bot
+
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+```
+
+### Available Scripts
+
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run test` - Run tests
+- `npm run lint` - Run ESLint
+- `npm run type-check` - Run TypeScript type checking
+
 ## Contributing
 
+We welcome contributions from the community. Please follow these guidelines:
+
 1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests
-5. Submit a pull request
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+### Development Guidelines
+
+- Follow the existing code style and conventions
+- Add tests for new features
+- Update documentation as needed
+- Ensure all tests pass before submitting
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## Troubleshooting
 
 ### React Version Issues
+
 If you encounter React version conflicts, ensure you're using React 19:
+
 ```bash
 npm install react@19 react-dom@19
 ```
 
 ### Import Issues
-Make sure you're importing from the correct package name:
-```tsx
-// ✅ Correct
-import { Chatbot } from 'ai-chatbot-react';
-import 'ai-chatbot-react/styles';
 
-// ❌ Incorrect
-import { Chatbot } from '@ai-chatbot/react';
+Verify you're importing from the correct package:
+
+```tsx
+// Correct
+import { Chatbot } from "ai-chatbot-react";
+import "ai-chatbot-react/styles";
+
+// Incorrect
+import { Chatbot } from "@ai-chatbot/react";
 ```
 
 ### Build Issues
+
 If you encounter build issues, try:
+
 ```bash
 npm install --legacy-peer-deps
 ```
 
 ## Support
 
-- 📧 Email: support@ai-chatbot.com
-- 🐛 Issues: [GitHub Issues](https://github.com/your-username/ai-chatbot/issues)
-- 📖 Documentation: [GitHub Wiki](https://github.com/your-username/ai-chatbot/wiki)
+For support and questions:
+
+- Email: career.yashaswee@gmail.com
+- Issues: [GitHub Issues](https://github.com/career-yashaswee/chat-bot/issues)
+- Documentation: [GitHub Wiki](https://github.com/career-yashaswee/chat-bot/wiki)
+
+## Acknowledgments
+
+This project builds upon the work of the open-source community and integrates with Google's Gemini AI platform. Special thanks to all contributors and the React ecosystem.
