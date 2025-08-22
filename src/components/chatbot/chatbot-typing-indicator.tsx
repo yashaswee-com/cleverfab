@@ -1,4 +1,4 @@
-'use client'
+"use client";
 
 export function ChatbotTypingIndicator() {
   return (
@@ -13,5 +13,5 @@ export function ChatbotTypingIndicator() {
         </div>
       </div>
     </div>
-  )
+  );
 }

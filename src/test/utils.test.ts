@@ -115,50 +115,50 @@ describe("Utility Functions", () => {
   describe("debounce", () => {
     it("should debounce function calls", async () => {
       let callCount = 0;
-      const debouncedFn = debounce(() => {
+      const debouncedFunction = debounce(() => {
         callCount++;
       }, 100);
 
-      debouncedFn();
-      debouncedFn();
-      debouncedFn();
+      debouncedFunction();
+      debouncedFunction();
+      debouncedFunction();
 
       expect(callCount).toBe(0);
 
       // Wait for debounce delay
-      await new Promise((resolve) => setTimeout(resolve, 150));
+      await new Promise(resolve => setTimeout(resolve, 150));
       expect(callCount).toBe(1);
     });
 
     it("should pass arguments correctly", async () => {
-      let lastArgs: any[] = [];
-      const debouncedFn = debounce((...args: any[]) => {
-        lastArgs = args;
+      let lastArguments: any[] = [];
+      const debouncedFunction = debounce((...arguments_: any[]) => {
+        lastArguments = arguments_;
       }, 100);
 
-      debouncedFn("arg1", "arg2");
+      debouncedFunction("arg1", "arg2");
 
-      await new Promise((resolve) => setTimeout(resolve, 150));
-      expect(lastArgs).toEqual(["arg1", "arg2"]);
+      await new Promise(resolve => setTimeout(resolve, 150));
+      expect(lastArguments).toEqual(["arg1", "arg2"]);
     });
   });
 
   describe("throttle", () => {
     it("should throttle function calls", async () => {
       let callCount = 0;
-      const throttledFn = throttle(() => {
+      const throttledFunction = throttle(() => {
         callCount++;
       }, 100);
 
-      throttledFn();
-      throttledFn();
-      throttledFn();
+      throttledFunction();
+      throttledFunction();
+      throttledFunction();
 
       expect(callCount).toBe(1);
 
       // Wait for throttle period
-      await new Promise((resolve) => setTimeout(resolve, 150));
-      throttledFn();
+      await new Promise(resolve => setTimeout(resolve, 150));
+      throttledFunction();
       expect(callCount).toBe(2);
     });
   });

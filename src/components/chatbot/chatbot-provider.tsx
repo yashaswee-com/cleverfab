@@ -11,7 +11,7 @@ interface ChatbotContextType {
 
 const ChatbotContext = createContext<ChatbotContextType | undefined>(undefined);
 
-interface ChatbotProviderProps {
+interface ChatbotProviderProperties {
   children: ReactNode;
   config?: Partial<ChatbotConfig>;
 }
@@ -19,7 +19,7 @@ interface ChatbotProviderProps {
 export function ChatbotProvider({
   children,
   config = {},
-}: ChatbotProviderProps) {
+}: ChatbotProviderProperties) {
   const { initialize, updateConfig } = useChatbotStore();
 
   useEffect(() => {

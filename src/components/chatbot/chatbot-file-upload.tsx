@@ -1,43 +1,49 @@
-'use client';
+"use client";
 
-import { useState, useRef, useCallback } from 'react';
-import { Paperclip, X, Upload, File, Image, FileText } from 'lucide-react';
-import { useChatbotStore } from '@/store/chatbot-store';
-import { Attachment } from '@/types/chatbot';
-import { cn } from '@/lib/utils';
+import { useState, useRef, useCallback } from "react";
+import { Paperclip, X, Upload, File, Image, FileText } from "lucide-react";
+import { useChatbotStore } from "@/store/chatbot-store";
+import { Attachment } from "@/types/chatbot";
+import { cn } from "@/lib/utils";
 
-interface ChatbotFileUploadProps {
+interface ChatbotFileUploadProperties {
   onAttachmentsChange: (attachments: Attachment[]) => void;
   disabled?: boolean;
 }
 
-export function ChatbotFileUpload({ onAttachmentsChange, disabled }: ChatbotFileUploadProps) {
-  const { config, uploadFile, removeAttachment, pendingAttachments } = useChatbotStore();
+export function ChatbotFileUpload({
+  onAttachmentsChange,
+  disabled,
+}: ChatbotFileUploadProperties) {
+  const { config, uploadFile, removeAttachment, pendingAttachments } =
+    useChatbotStore();
   const [isDragOver, setIsDragOver] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const fileInputReference = useRef<HTMLInputElement>(null);
 
-  const handleFileSelect = useCallback(async (files: FileList | null) => {
-    if (!files || files.length === 0) return;
+  const handleFileSelect = useCallback(
+    async (files: FileList | null) => {
+      if (!files || files.length === 0) return;
 
-    setUploading(true);
-    const newAttachments: Attachment[] = [];
+      setUploading(true);
+      const newAttachments: Attachment[] = [];
 
-    try {
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const attachment = await uploadFile(file);
-        newAttachments.push(attachment);
+      try {
+        for (const file of files) {
+          const attachment = await uploadFile(file);
+          newAttachments.push(attachment);
+        }
+
+        onAttachmentsChange([...pendingAttachments, ...newAttachments]);
+      } catch (error: any) {
+        console.error("File upload failed:", error);
+        // You could show a toast notification here
+      } finally {
+        setUploading(false);
       }
-
-      onAttachmentsChange([...pendingAttachments, ...newAttachments]);
-    } catch (error: any) {
-      console.error('File upload failed:', error);
-      // You could show a toast notification here
-    } finally {
-      setUploading(false);
-    }
-  }, [uploadFile, pendingAttachments, onAttachmentsChange]);
+    },
+    [uploadFile, pendingAttachments, onAttachmentsChange]
+  );
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -49,46 +55,66 @@ export function ChatbotFileUpload({ onAttachmentsChange, disabled }: ChatbotFile
     setIsDragOver(false);
   }, []);
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragOver(false);
-    handleFileSelect(e.dataTransfer.files);
-  }, [handleFileSelect]);
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      setIsDragOver(false);
+      handleFileSelect(e.dataTransfer.files);
+    },
+    [handleFileSelect]
+  );
 
-  const handleFileInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    handleFileSelect(e.target.files);
-    // Reset input value to allow selecting the same file again
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
-  }, [handleFileSelect]);
+  const handleFileInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      handleFileSelect(e.target.files);
+      // Reset input value to allow selecting the same file again
+      if (fileInputReference.current) {
+        fileInputReference.current.value = "";
+      }
+    },
+    [handleFileSelect]
+  );
 
-  const handleRemoveAttachment = useCallback((attachmentId: string) => {
-    removeAttachment(attachmentId);
-    onAttachmentsChange(pendingAttachments.filter(att => att.id !== attachmentId));
-  }, [removeAttachment, pendingAttachments, onAttachmentsChange]);
+  const handleRemoveAttachment = useCallback(
+    (attachmentId: string) => {
+      removeAttachment(attachmentId);
+      onAttachmentsChange(
+        pendingAttachments.filter(att => att.id !== attachmentId)
+      );
+    },
+    [removeAttachment, pendingAttachments, onAttachmentsChange]
+  );
 
   const getFileIcon = (type: string) => {
     switch (type) {
-      case 'image':
+      case "image": {
         return <Image className="h-4 w-4" />;
-      case 'document':
+      }
+      case "document": {
         return <FileText className="h-4 w-4" />;
-      case 'audio':
+      }
+      case "audio": {
         return <File className="h-4 w-4" />;
-      case 'video':
+      }
+      case "video": {
         return <File className="h-4 w-4" />;
-      default:
+      }
+      default: {
         return <File className="h-4 w-4" />;
+      }
     }
   };
 
   const formatFileSize = (bytes: number) => {
-    if (bytes === 0) return '0 Bytes';
+    if (bytes === 0) return "0 Bytes";
     const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    const sizes = ["Bytes", "KB", "MB", "GB"];
+    const index = Math.floor(Math.log(bytes) / Math.log(k));
+    return (
+      Number.parseFloat((bytes / Math.pow(k, index)).toFixed(2)) +
+      " " +
+      sizes[index]
+    );
   };
 
   if (!config.enableFileUpload) {
@@ -111,15 +137,15 @@ export function ChatbotFileUpload({ onAttachmentsChange, disabled }: ChatbotFile
         onDrop={handleDrop}
       >
         <input
-          ref={fileInputRef}
+          ref={fileInputReference}
           type="file"
           multiple
-          accept={config.allowedFileTypes?.join(',')}
+          accept={config.allowedFileTypes?.join(",")}
           onChange={handleFileInputChange}
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
           disabled={disabled || uploading}
         />
-        
+
         <div className="flex flex-col items-center gap-2">
           {uploading ? (
             <>
@@ -149,7 +175,7 @@ export function ChatbotFileUpload({ onAttachmentsChange, disabled }: ChatbotFile
             Attachments ({pendingAttachments.length})
           </p>
           <div className="space-y-1">
-            {pendingAttachments.map((attachment) => (
+            {pendingAttachments.map(attachment => (
               <div
                 key={attachment.id}
                 className="flex items-center gap-2 p-2 bg-muted/50 rounded-md"

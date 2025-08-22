@@ -6,8 +6,8 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatTime(date: Date | string): string {
-  const dateObj = typeof date === 'string' ? new Date(date) : date;
-  return dateObj.toLocaleTimeString("en-US", {
+  const dateObject = typeof date === "string" ? new Date(date) : date;
+  return dateObject.toLocaleTimeString("en-US", {
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,
@@ -15,8 +15,8 @@ export function formatTime(date: Date | string): string {
 }
 
 export function formatDate(date: Date | string): string {
-  const dateObj = typeof date === 'string' ? new Date(date) : date;
-  return dateObj.toLocaleDateString("en-US", {
+  const dateObject = typeof date === "string" ? new Date(date) : date;
+  return dateObject.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -24,48 +24,48 @@ export function formatDate(date: Date | string): string {
 }
 
 export function isToday(date: Date | string): boolean {
-  const dateObj = typeof date === 'string' ? new Date(date) : date;
+  const dateObject = typeof date === "string" ? new Date(date) : date;
   const today = new Date();
-  return dateObj.toDateString() === today.toDateString();
+  return dateObject.toDateString() === today.toDateString();
 }
 
 export function isYesterday(date: Date | string): boolean {
-  const dateObj = typeof date === 'string' ? new Date(date) : date;
+  const dateObject = typeof date === "string" ? new Date(date) : date;
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
-  return dateObj.toDateString() === yesterday.toDateString();
+  return dateObject.toDateString() === yesterday.toDateString();
 }
 
 export function getRelativeTime(date: Date | string): string {
-  const dateObj = typeof date === 'string' ? new Date(date) : date;
-  if (isToday(dateObj)) {
-    return formatTime(dateObj);
-  } else if (isYesterday(dateObj)) {
+  const dateObject = typeof date === "string" ? new Date(date) : date;
+  if (isToday(dateObject)) {
+    return formatTime(dateObject);
+  } else if (isYesterday(dateObject)) {
     return "Yesterday";
   } else {
-    return formatDate(dateObj);
+    return formatDate(dateObject);
   }
 }
 
-export function debounce<T extends (...args: any[]) => any>(
-  func: T,
+export function debounce<T extends (...arguments_: any[]) => any>(
+  function_: T,
   wait: number
-): (...args: Parameters<T>) => void {
+): (...arguments_: Parameters<T>) => void {
   let timeout: NodeJS.Timeout;
-  return (...args: Parameters<T>) => {
+  return (...arguments_: Parameters<T>) => {
     clearTimeout(timeout);
-    timeout = setTimeout(() => func(...args), wait);
+    timeout = setTimeout(() => function_(...arguments_), wait);
   };
 }
 
-export function throttle<T extends (...args: any[]) => any>(
-  func: T,
+export function throttle<T extends (...arguments_: any[]) => any>(
+  function_: T,
   limit: number
-): (...args: Parameters<T>) => void {
+): (...arguments_: Parameters<T>) => void {
   let inThrottle: boolean;
-  return (...args: Parameters<T>) => {
+  return (...arguments_: Parameters<T>) => {
     if (!inThrottle) {
-      func(...args);
+      function_(...arguments_);
       inThrottle = true;
       setTimeout(() => (inThrottle = false), limit);
     }
@@ -73,7 +73,7 @@ export function throttle<T extends (...args: any[]) => any>(
 }
 
 export function generateId(): string {
-  return Math.random().toString(36).substring(2, 11);
+  return Math.random().toString(36).slice(2, 11);
 }
 
 export function isValidApiKey(key: string): boolean {
@@ -86,5 +86,5 @@ export function truncateText(text: string, maxLength: number): string {
 }
 
 export function sanitizeInput(input: string): string {
-  return input.trim().replace(/[<>]/g, "");
+  return input.trim().replaceAll(/[<>]/g, "");
 }

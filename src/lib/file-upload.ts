@@ -19,12 +19,12 @@ export class FileUploadService {
 
     // Check file type
     const allowedTypes = this.config.allowedFileTypes || [];
-    const fileExtension = `.${file.name.split('.').pop()?.toLowerCase()}`;
-    
+    const fileExtension = `.${file.name.split(".").pop()?.toLowerCase()}`;
+
     if (allowedTypes.length > 0 && !allowedTypes.includes(fileExtension)) {
       return {
         isValid: false,
-        error: `File type ${fileExtension} is not allowed. Allowed types: ${allowedTypes.join(', ')}`,
+        error: `File type ${fileExtension} is not allowed. Allowed types: ${allowedTypes.join(", ")}`,
       };
     }
 
@@ -48,15 +48,17 @@ export class FileUploadService {
   }
 
   private isImageFile(file: File): boolean {
-    return file.type.startsWith('image/');
+    return file.type.startsWith("image/");
   }
 
   private isDocumentFile(file: File): boolean {
-    return file.type.startsWith('application/') || 
-           file.type.startsWith('text/') ||
-           file.name.endsWith('.pdf') ||
-           file.name.endsWith('.doc') ||
-           file.name.endsWith('.docx');
+    return (
+      file.type.startsWith("application/") ||
+      file.type.startsWith("text/") ||
+      file.name.endsWith(".pdf") ||
+      file.name.endsWith(".doc") ||
+      file.name.endsWith(".docx")
+    );
   }
 
   async uploadFile(
@@ -89,30 +91,30 @@ export class FileUploadService {
         if (progress >= 100) {
           progress = 100;
           clearInterval(interval);
-          
+
           // Simulate successful upload
           const attachment: Attachment = {
-            id: `file_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+            id: `file_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`,
             name: file.name,
             type: this.getFileType(file),
             url: URL.createObjectURL(file), // In real implementation, this would be the uploaded URL
             size: file.size,
             mimeType: file.type,
           };
-          
+
           resolve(attachment);
         }
-        
+
         onProgress?.(progress);
       }, 100);
     });
   }
 
-  private getFileType(file: File): 'image' | 'document' | 'audio' | 'video' {
-    if (file.type.startsWith('image/')) return 'image';
-    if (file.type.startsWith('video/')) return 'video';
-    if (file.type.startsWith('audio/')) return 'audio';
-    return 'document';
+  private getFileType(file: File): "image" | "document" | "audio" | "video" {
+    if (file.type.startsWith("image/")) return "image";
+    if (file.type.startsWith("video/")) return "video";
+    if (file.type.startsWith("audio/")) return "audio";
+    return "document";
   }
 
   async uploadToServer(
@@ -123,82 +125,91 @@ export class FileUploadService {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       const formData = new FormData();
-      formData.append('file', file);
+      formData.append("file", file);
 
-      xhr.upload.addEventListener('progress', (event) => {
+      xhr.upload.addEventListener("progress", event => {
         if (event.lengthComputable) {
           const progress = (event.loaded / event.total) * 100;
           onProgress?.(progress);
         }
       });
 
-      xhr.addEventListener('load', () => {
+      xhr.addEventListener("load", () => {
         if (xhr.status === 200) {
           try {
             const response: UploadResponse = JSON.parse(xhr.responseText);
             resolve(response);
-          } catch (error) {
-            reject(new Error('Invalid response format'));
+          } catch {
+            reject(new Error("Invalid response format"));
           }
         } else {
           reject(new Error(`Upload failed with status ${xhr.status}`));
         }
       });
 
-      xhr.addEventListener('error', () => {
-        reject(new Error('Upload failed'));
+      xhr.addEventListener("error", () => {
+        reject(new Error("Upload failed"));
       });
 
-      xhr.open('POST', endpoint);
+      xhr.open("POST", endpoint);
       xhr.send(formData);
     });
   }
 
   formatFileSize(bytes: number): string {
-    if (bytes === 0) return '0 Bytes';
-    
+    if (bytes === 0) return "0 Bytes";
+
     const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    const sizes = ["Bytes", "KB", "MB", "GB"];
+    const index = Math.floor(Math.log(bytes) / Math.log(k));
+
+    return (
+      Number.parseFloat((bytes / Math.pow(k, index)).toFixed(2)) +
+      " " +
+      sizes[index]
+    );
   }
 
   getFileIcon(fileType: string): string {
     switch (fileType) {
-      case 'image':
-        return '🖼️';
-      case 'document':
-        return '📄';
-      case 'audio':
-        return '🎵';
-      case 'video':
-        return '🎥';
-      default:
-        return '📎';
+      case "image": {
+        return "🖼️";
+      }
+      case "document": {
+        return "📄";
+      }
+      case "audio": {
+        return "🎵";
+      }
+      case "video": {
+        return "🎥";
+      }
+      default: {
+        return "📎";
+      }
     }
   }
 
   async compressImage(file: File, maxWidth: number = 800): Promise<File> {
     return new Promise((resolve, reject) => {
-      if (!file.type.startsWith('image/')) {
+      if (!file.type.startsWith("image/")) {
         resolve(file);
         return;
       }
 
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
       const img = new Image();
 
-      img.onload = () => {
+      img.addEventListener("load", () => {
         const ratio = Math.min(maxWidth / img.width, maxWidth / img.height);
         canvas.width = img.width * ratio;
         canvas.height = img.height * ratio;
 
-        ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+        context?.drawImage(img, 0, 0, canvas.width, canvas.height);
 
         canvas.toBlob(
-          (blob) => {
+          blob => {
             if (blob) {
               const compressedFile = new File([blob], file.name, {
                 type: file.type,
@@ -206,15 +217,15 @@ export class FileUploadService {
               });
               resolve(compressedFile);
             } else {
-              reject(new Error('Failed to compress image'));
+              reject(new Error("Failed to compress image"));
             }
           },
           file.type,
           0.8
         );
-      };
+      });
 
-      img.onerror = () => reject(new Error('Failed to load image'));
+      img.onerror = () => reject(new Error("Failed to load image"));
       img.src = URL.createObjectURL(file);
     });
   }

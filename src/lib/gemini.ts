@@ -14,8 +14,8 @@ export class GeminiService {
 
     this.config = config || {};
     this.genAI = new GoogleGenerativeAI(apiKey);
-    this.model = this.genAI.getGenerativeModel({ 
-      model: config?.model || "gemini-2.0-flash" 
+    this.model = this.genAI.getGenerativeModel({
+      model: config?.model || "gemini-2.0-flash",
     });
     this.chat = this.model.startChat({
       history: [],
@@ -27,9 +27,9 @@ export class GeminiService {
   }
 
   private formatMessagesForGemini(messages: ChatMessage[]): any[] {
-    return messages.map((msg) => ({
-      role: msg.role === "user" ? "user" : "model",
-      parts: [{ text: msg.content }],
+    return messages.map(message => ({
+      role: message.role === "user" ? "user" : "model",
+      parts: [{ text: message.content }],
     }));
   }
 
@@ -40,7 +40,7 @@ export class GeminiService {
   ): Promise<GeminiResponse> {
     try {
       const startTime = Date.now();
-      
+
       // Format conversation history for Gemini
       const formattedHistory =
         this.formatMessagesForGemini(conversationHistory);
@@ -134,7 +134,9 @@ export class GeminiService {
   async validateApiKey(apiKey: string): Promise<boolean> {
     try {
       const testGenAI = new GoogleGenerativeAI(apiKey);
-      const testModel = testGenAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+      const testModel = testGenAI.getGenerativeModel({
+        model: "gemini-2.0-flash",
+      });
       const testChat = testModel.startChat();
 
       const result = await testChat.sendMessage("Hello");

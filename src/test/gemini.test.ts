@@ -27,24 +27,24 @@ describe("GeminiService", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
-    
+
     // Set up default mock implementation
     mockSendMessage.mockResolvedValue({
       response: mockResponse,
     });
-    
+
     mockStartChat.mockReturnValue({
       sendMessage: mockSendMessage,
     });
-    
+
     mockGetGenerativeModel.mockReturnValue({
       startChat: mockStartChat,
     });
-    
+
     mockGoogleGenerativeAI.mockImplementation(() => ({
       getGenerativeModel: mockGetGenerativeModel,
     }));
-    
+
     geminiService = new GeminiService(mockApiKey);
   });
 
@@ -101,8 +101,14 @@ describe("GeminiService", () => {
       // Verify that startChat was called with the formatted history
       expect(mockStartChat).toHaveBeenCalledWith({
         history: expect.arrayContaining([
-          expect.objectContaining({ role: "user", parts: [{ text: "Previous message" }] }),
-          expect.objectContaining({ role: "model", parts: [{ text: "Previous response" }] }),
+          expect.objectContaining({
+            role: "user",
+            parts: [{ text: "Previous message" }],
+          }),
+          expect.objectContaining({
+            role: "model",
+            parts: [{ text: "Previous response" }],
+          }),
         ]),
         generationConfig: {
           maxOutputTokens: 1000,
@@ -197,11 +203,17 @@ describe("GeminiService", () => {
 
       // Test the formatting indirectly through sendMessage
       geminiService.sendMessage("Test", messages);
-      
+
       expect(mockStartChat).toHaveBeenCalledWith({
         history: expect.arrayContaining([
-          expect.objectContaining({ role: "user", parts: [{ text: "User message" }] }),
-          expect.objectContaining({ role: "model", parts: [{ text: "Assistant response" }] }),
+          expect.objectContaining({
+            role: "user",
+            parts: [{ text: "User message" }],
+          }),
+          expect.objectContaining({
+            role: "model",
+            parts: [{ text: "Assistant response" }],
+          }),
         ]),
         generationConfig: {
           maxOutputTokens: 1000,

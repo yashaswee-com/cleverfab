@@ -12,7 +12,7 @@ export class AnalyticsService {
   }
 
   private generateSessionId(): string {
-    return `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    return `session_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
   }
 
   private loadEvents(): void {
@@ -70,16 +70,16 @@ export class AnalyticsService {
 
   getAnalytics(): AnalyticsData {
     const now = new Date();
-    const messageEvents = this.events.filter((e) => e.event === "message_sent");
-    const voiceEvents = this.events.filter((e) => e.event === "voice_message");
-    const fileEvents = this.events.filter((e) => e.event === "file_upload");
+    const messageEvents = this.events.filter(e => e.event === "message_sent");
+    const voiceEvents = this.events.filter(e => e.event === "voice_message");
+    const fileEvents = this.events.filter(e => e.event === "file_upload");
 
     const responseTimeEvents = this.events
-      .filter((e) => e.event === "ai_response")
-      .map((e) => e.data?.processingTime || 0);
+      .filter(e => e.event === "ai_response")
+      .map(e => e.data?.processingTime || 0);
 
     const totalTokens = this.events
-      .filter((e) => e.event === "ai_response")
+      .filter(e => e.event === "ai_response")
       .reduce((sum, e) => sum + (e.data?.tokens || 0), 0);
 
     return {

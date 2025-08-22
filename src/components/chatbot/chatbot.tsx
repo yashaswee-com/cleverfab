@@ -10,9 +10,9 @@ export function Chatbot() {
   const { isOpen, toggleChat, config, error, clearError } = useChatbotStore();
 
   const [isMobile, setIsMobile] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerReference = useRef<HTMLDivElement>(null);
 
-  // Handle responsive design   
+  // Handle responsive design
   useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
@@ -42,7 +42,7 @@ export function Chatbot() {
 
   return (
     <div
-      ref={containerRef}
+      ref={containerReference}
       className="chatbot-container"
       style={{
         bottom: position.bottom,

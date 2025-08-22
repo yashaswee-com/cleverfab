@@ -1,36 +1,29 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Trash2, X, BarChart3 } from 'lucide-react'
-import { useChatbotStore } from '@/store/chatbot-store'
-import { ChatbotAnalytics } from './chatbot-analytics'
-import { cn } from '@/lib/utils'
+import { useState } from "react";
+import { Trash2, X, BarChart3 } from "lucide-react";
+import { useChatbotStore } from "@/store/chatbot-store";
+import { ChatbotAnalytics } from "./chatbot-analytics";
+import { cn } from "@/lib/utils";
 
 export function ChatbotHeader() {
-  const {
-    config,
-    closeChat,
-    clearConversation,
-    messages,
-  } = useChatbotStore()
+  const { config, closeChat, clearConversation, messages } = useChatbotStore();
 
-  const [showAnalytics, setShowAnalytics] = useState(false)
-  const hasMessages = messages.length > 0
+  const [showAnalytics, setShowAnalytics] = useState(false);
+  const hasMessages = messages.length > 0;
 
   return (
     <>
       <div className="chatbot-header">
         <div className="flex-1">
           <h3 className="font-semibold text-foreground">
-            {config.title || 'Chat with me'}
+            {config.title || "Chat with me"}
           </h3>
           {config.subtitle && (
-            <p className="text-xs text-muted-foreground">
-              {config.subtitle}
-            </p>
+            <p className="text-xs text-muted-foreground">{config.subtitle}</p>
           )}
         </div>
-        
+
         <div className="flex items-center gap-2">
           {/* Analytics Button */}
           {config.enableAnalytics && (
@@ -54,7 +47,7 @@ export function ChatbotHeader() {
               <Trash2 className="h-4 w-4" />
             </button>
           )}
-          
+
           <button
             onClick={closeChat}
             className="chatbot-clear-button p-1"
@@ -72,5 +65,5 @@ export function ChatbotHeader() {
         onClose={() => setShowAnalytics(false)}
       />
     </>
-  )
+  );
 }

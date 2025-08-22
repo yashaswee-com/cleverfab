@@ -16,7 +16,8 @@ export class MicrophoneService {
     return !!(
       navigator.mediaDevices &&
       typeof navigator.mediaDevices.getUserMedia === "function" &&
-      ("SpeechRecognition" in window || "webkitSpeechRecognition" in window)
+      ("SpeechRecognition" in globalThis ||
+        "webkitSpeechRecognition" in globalThis)
     );
   }
 
@@ -24,8 +25,8 @@ export class MicrophoneService {
     if (!this.isSupported) return;
 
     const SpeechRecognition =
-      (window as any).SpeechRecognition ||
-      (window as any).webkitSpeechRecognition;
+      (globalThis as any).SpeechRecognition ||
+      (globalThis as any).webkitSpeechRecognition;
     this.recognition = new SpeechRecognition();
 
     this.recognition.continuous = true;
@@ -48,7 +49,7 @@ export class MicrophoneService {
   async requestPermission(): Promise<boolean> {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      stream.getTracks().forEach((track) => track.stop());
+      for (const track of stream.getTracks()) track.stop();
       return true;
     } catch (error) {
       console.error("Microphone permission denied:", error);
@@ -78,9 +79,13 @@ export class MicrophoneService {
         let finalTranscript = "";
         let interimTranscript = "";
 
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const transcript = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
+        for (
+          let index = event.resultIndex;
+          index < event.results.length;
+          index++
+        ) {
+          const transcript = event.results[index][0].transcript;
+          if (event.results[index].isFinal) {
             finalTranscript += transcript;
           } else {
             interimTranscript += transcript;
@@ -115,7 +120,7 @@ export class MicrophoneService {
     }
 
     if (this.stream) {
-      this.stream.getTracks().forEach((track) => track.stop());
+      for (const track of this.stream.getTracks()) track.stop();
       this.stream = null;
     }
 

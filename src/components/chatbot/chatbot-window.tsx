@@ -1,13 +1,13 @@
-'use client'
+"use client";
 
-import { useChatbotStore } from '@/store/chatbot-store'
-import { ChatbotHeader } from '@/components/chatbot/chatbot-header'
-import { ChatbotMessages } from '@/components/chatbot/chatbot-messages'
-import { ChatbotInput } from '@/components/chatbot/chatbot-input'
-import { cn } from '@/lib/utils'
+import { useChatbotStore } from "@/store/chatbot-store";
+import { ChatbotHeader } from "@/components/chatbot/chatbot-header";
+import { ChatbotMessages } from "@/components/chatbot/chatbot-messages";
+import { ChatbotInput } from "@/components/chatbot/chatbot-input";
+import { cn } from "@/lib/utils";
 
 export function ChatbotWindow() {
-  const { config } = useChatbotStore()
+  const { config } = useChatbotStore();
 
   return (
     <div className="chatbot-window chatbot-slide-in">
@@ -17,5 +17,5 @@ export function ChatbotWindow() {
         <ChatbotInput />
       </div>
     </div>
-  )
+  );
 }

@@ -1,38 +1,46 @@
-'use client'
+"use client";
 
-import { ChatMessage } from '@/types/chatbot'
-import { getRelativeTime } from '@/lib/utils'
-import { Mic, File, Image, FileText, ExternalLink } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { ChatMessage } from "@/types/chatbot";
+import { getRelativeTime, cn } from "@/lib/utils";
+import { Mic, File, Image, FileText, ExternalLink } from "lucide-react";
 
-interface ChatbotMessageProps {
-  message: ChatMessage
+interface ChatbotMessageProperties {
+  message: ChatMessage;
 }
 
-export function ChatbotMessage({ message }: ChatbotMessageProps) {
-  const isUser = message.role === 'user'
+export function ChatbotMessage({ message }: ChatbotMessageProperties) {
+  const isUser = message.role === "user";
 
   const getFileIcon = (type: string) => {
     switch (type) {
-      case 'image':
+      case "image": {
         return <Image className="h-4 w-4" />;
-      case 'document':
+      }
+      case "document": {
         return <FileText className="h-4 w-4" />;
-      case 'audio':
+      }
+      case "audio": {
         return <File className="h-4 w-4" />;
-      case 'video':
+      }
+      case "video": {
         return <File className="h-4 w-4" />;
-      default:
+      }
+      default: {
         return <File className="h-4 w-4" />;
+      }
     }
   };
 
   const formatFileSize = (bytes: number) => {
-    if (bytes === 0) return '0 Bytes';
+    if (bytes === 0) return "0 Bytes";
     const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    const sizes = ["Bytes", "KB", "MB", "GB"];
+    const index = Math.floor(Math.log(bytes) / Math.log(k));
+    return (
+      Number.parseFloat((bytes / Math.pow(k, index)).toFixed(2)) +
+      " " +
+      sizes[index]
+    );
   };
 
   const renderAttachments = () => {
@@ -40,16 +48,14 @@ export function ChatbotMessage({ message }: ChatbotMessageProps) {
 
     return (
       <div className="space-y-2 mt-2">
-        {message.attachments.map((attachment) => (
+        {message.attachments.map(attachment => (
           <div
             key={attachment.id}
             className="flex items-center gap-2 p-2 bg-muted/30 rounded-md"
           >
             {getFileIcon(attachment.type)}
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">
-                {attachment.name}
-              </p>
+              <p className="text-sm font-medium truncate">{attachment.name}</p>
               <p className="text-xs text-muted-foreground">
                 {formatFileSize(attachment.size)}
               </p>
@@ -79,20 +85,16 @@ export function ChatbotMessage({ message }: ChatbotMessageProps) {
         {message.metadata.tokens && (
           <p>Tokens used: {message.metadata.tokens}</p>
         )}
-        {message.metadata.model && (
-          <p>Model: {message.metadata.model}</p>
-        )}
+        {message.metadata.model && <p>Model: {message.metadata.model}</p>}
       </div>
     );
   };
 
   return (
-    <div className={cn('chatbot-message', isUser ? 'user' : 'assistant')}>
+    <div className={cn("chatbot-message", isUser ? "user" : "assistant")}>
       <div className="chatbot-message-content">
         <div className="flex items-start gap-2">
-          {message.isVoice && (
-            <Mic className="h-3 w-3 mt-0.5 flex-shrink-0" />
-          )}
+          {message.isVoice && <Mic className="h-3 w-3 mt-0.5 flex-shrink-0" />}
           <div className="flex-1">
             <p className="whitespace-pre-wrap">{message.content}</p>
             {renderAttachments()}
@@ -104,5 +106,5 @@ export function ChatbotMessage({ message }: ChatbotMessageProps) {
         </div>
       </div>
     </div>
-  )
+  );
 }

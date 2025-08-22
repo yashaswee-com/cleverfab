@@ -14,7 +14,7 @@ const localStorageMock = {
 // Create a proper localStorage mock that actually stores data
 const createLocalStorageMock = () => {
   const store: Record<string, string> = {};
-  
+
   return {
     getItem: vi.fn((key: string) => store[key] || null),
     setItem: vi.fn((key: string, value: string) => {
@@ -24,7 +24,7 @@ const createLocalStorageMock = () => {
       delete store[key];
     }),
     clear: vi.fn(() => {
-      Object.keys(store).forEach(key => delete store[key]);
+      for (const key of Object.keys(store)) delete store[key];
     }),
     key: vi.fn((index: number) => Object.keys(store)[index] || null),
     get length() {
@@ -52,28 +52,28 @@ Object.defineProperty(navigator, "mediaDevices", {
 const mockSpeechRecognition = vi.fn().mockImplementation(() => ({
   continuous: false,
   interimResults: false,
-  lang: '',
+  lang: "",
   onstart: vi.fn(),
   onerror: vi.fn(),
   onend: vi.fn(),
   onresult: vi.fn(),
   start: vi.fn(),
   stop: vi.fn(),
-  state: 'inactive',
+  state: "inactive",
 }));
 
-Object.defineProperty(window, "SpeechRecognition", {
+Object.defineProperty(globalThis, "SpeechRecognition", {
   value: mockSpeechRecognition,
   writable: true,
 });
 
-Object.defineProperty(window, "webkitSpeechRecognition", {
+Object.defineProperty(globalThis, "webkitSpeechRecognition", {
   value: mockSpeechRecognition,
   writable: true,
 });
 
 // Mock window.matchMedia
-Object.defineProperty(window, "matchMedia", {
+Object.defineProperty(globalThis, "matchMedia", {
   writable: true,
   value: vi.fn().mockImplementation((query: string) => ({
     matches: false,
@@ -88,7 +88,7 @@ Object.defineProperty(window, "matchMedia", {
 });
 
 // Mock console methods to reduce noise in tests
-global.console = {
+globalThis.console = {
   ...console,
   warn: vi.fn(),
   error: vi.fn(),

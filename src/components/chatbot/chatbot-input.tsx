@@ -1,11 +1,11 @@
-'use client'
+"use client";
 
-import { useState, useRef, useEffect } from 'react'
-import { Send, Mic, MicOff, Loader2, Paperclip } from 'lucide-react'
-import { useChatbotStore } from '@/store/chatbot-store'
-import { ChatbotFileUpload } from './chatbot-file-upload'
-import { Attachment } from '@/types/chatbot'
-import { cn } from '@/lib/utils'
+import { useState, useRef, useEffect } from "react";
+import { Send, Mic, MicOff, Loader2, Paperclip } from "lucide-react";
+import { useChatbotStore } from "@/store/chatbot-store";
+import { ChatbotFileUpload } from "./chatbot-file-upload";
+import { Attachment } from "@/types/chatbot";
+import { cn } from "@/lib/utils";
 
 export function ChatbotInput() {
   const {
@@ -15,63 +15,64 @@ export function ChatbotInput() {
     microphoneState,
     isLoading,
     config,
-  } = useChatbotStore()
+  } = useChatbotStore();
 
-  const [inputValue, setInputValue] = useState('')
-  const [isComposing, setIsComposing] = useState(false)
-  const [showFileUpload, setShowFileUpload] = useState(false)
-  const [attachments, setAttachments] = useState<Attachment[]>([])
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const [inputValue, setInputValue] = useState("");
+  const [isComposing, setIsComposing] = useState(false);
+  const [showFileUpload, setShowFileUpload] = useState(false);
+  const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const textareaReference = useRef<HTMLTextAreaElement>(null);
 
-  const { isListening, isSupported: isVoiceSupported } = microphoneState
-  const canSend = (inputValue.trim() || attachments.length > 0) && !isLoading && !isComposing
+  const { isListening, isSupported: isVoiceSupported } = microphoneState;
+  const canSend =
+    (inputValue.trim() || attachments.length > 0) && !isLoading && !isComposing;
 
   // Auto-resize textarea
   useEffect(() => {
-    if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto'
-      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 120)}px`
+    if (textareaReference.current) {
+      textareaReference.current.style.height = "auto";
+      textareaReference.current.style.height = `${Math.min(textareaReference.current.scrollHeight, 120)}px`;
     }
-  }, [inputValue])
+  }, [inputValue]);
 
   const handleSend = async () => {
-    if (!canSend) return
+    if (!canSend) return;
 
-    const message = inputValue.trim()
-    setInputValue('')
-    setAttachments([])
-    setShowFileUpload(false)
-    
+    const message = inputValue.trim();
+    setInputValue("");
+    setAttachments([]);
+    setShowFileUpload(false);
+
     // Reset textarea height
-    if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto'
+    if (textareaReference.current) {
+      textareaReference.current.style.height = "auto";
     }
 
-    await sendMessage(message, false, attachments)
-  }
+    await sendMessage(message, false, attachments);
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      handleSend()
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
     }
-  }
+  };
 
   const handleVoiceToggle = async () => {
     if (isListening) {
-      stopListening()
+      stopListening();
     } else {
-      await startListening()
+      await startListening();
     }
-  }
+  };
 
   const handleFileUploadToggle = () => {
-    setShowFileUpload(!showFileUpload)
-  }
+    setShowFileUpload(!showFileUpload);
+  };
 
   const handleAttachmentsChange = (newAttachments: Attachment[]) => {
-    setAttachments(newAttachments)
-  }
+    setAttachments(newAttachments);
+  };
 
   return (
     <div className="chatbot-input-container">
@@ -87,18 +88,18 @@ export function ChatbotInput() {
 
       <div className="chatbot-input">
         <textarea
-          ref={textareaRef}
+          ref={textareaReference}
           value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
+          onChange={e => setInputValue(e.target.value)}
           onKeyDown={handleKeyDown}
           onCompositionStart={() => setIsComposing(true)}
           onCompositionEnd={() => setIsComposing(false)}
-          placeholder={config.placeholder || 'Type your message...'}
+          placeholder={config.placeholder || "Type your message..."}
           className="chatbot-textarea"
           rows={1}
           disabled={isLoading}
         />
-        
+
         <div className="flex items-center gap-1">
           {/* File Upload Button */}
           {config.enableFileUpload && (
@@ -106,8 +107,8 @@ export function ChatbotInput() {
               onClick={handleFileUploadToggle}
               disabled={isLoading}
               className={cn(
-                'chatbot-voice-button',
-                showFileUpload && 'bg-primary text-primary-foreground'
+                "chatbot-voice-button",
+                showFileUpload && "bg-primary text-primary-foreground"
               )}
               title="Attach files"
               aria-label="Attach files"
@@ -121,12 +122,9 @@ export function ChatbotInput() {
             <button
               onClick={handleVoiceToggle}
               disabled={isLoading}
-              className={cn(
-                'chatbot-voice-button',
-                isListening && 'listening'
-              )}
-              title={isListening ? 'Stop listening' : 'Start voice input'}
-              aria-label={isListening ? 'Stop listening' : 'Start voice input'}
+              className={cn("chatbot-voice-button", isListening && "listening")}
+              title={isListening ? "Stop listening" : "Start voice input"}
+              aria-label={isListening ? "Stop listening" : "Start voice input"}
             >
               {isListening ? (
                 <MicOff className="h-4 w-4" />
@@ -135,14 +133,14 @@ export function ChatbotInput() {
               )}
             </button>
           )}
-          
+
           {/* Send Button */}
           <button
             onClick={handleSend}
             disabled={!canSend}
             className={cn(
-              'chatbot-send-button',
-              !canSend && 'opacity-50 cursor-not-allowed'
+              "chatbot-send-button",
+              !canSend && "opacity-50 cursor-not-allowed"
             )}
             title="Send message"
             aria-label="Send message"
@@ -156,5 +154,5 @@ export function ChatbotInput() {
         </div>
       </div>
     </div>
-  )
+  );
 }

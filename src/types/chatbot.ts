@@ -11,7 +11,7 @@ export interface ChatMessage {
 export interface Attachment {
   id: string;
   name: string;
-  type: 'image' | 'document' | 'audio' | 'video';
+  type: "image" | "document" | "audio" | "video";
   url: string;
   size: number;
   mimeType: string;
@@ -29,7 +29,7 @@ export interface ChatbotConfig {
   // API Configuration
   geminiApiKey: string;
   apiEndpoint?: string;
-  
+
   // UI Configuration
   position: {
     desktop: {
@@ -41,13 +41,13 @@ export interface ChatbotConfig {
       right: string;
     };
   };
-  
+
   // Chatbot Settings
   title?: string;
   subtitle?: string;
   placeholder?: string;
   welcomeMessage?: string;
-  
+
   // Features
   enableVoiceInput?: boolean;
   enableConversationHistory?: boolean;
@@ -55,27 +55,27 @@ export interface ChatbotConfig {
   enableFileUpload?: boolean;
   enableRichFormatting?: boolean;
   enableAnalytics?: boolean;
-  
+
   // AI Configuration
   customPrompt?: string;
   systemMessage?: string;
   temperature?: number;
   maxTokens?: number;
   model?: string;
-  
+
   // File Upload Settings
   maxFileSize?: number; // in MB
   allowedFileTypes?: string[];
   enableImageUpload?: boolean;
   enableDocumentUpload?: boolean;
-  
+
   // Styling
   theme?: "light" | "dark" | "auto";
   primaryColor?: string;
   accentColor?: string;
   borderRadius?: string;
   fontSize?: string;
-  
+
   // Analytics
   enableUsageTracking?: boolean;
   analyticsEndpoint?: string;
@@ -105,7 +105,7 @@ export interface UploadProgress {
   id: string;
   fileName: string;
   progress: number;
-  status: 'uploading' | 'processing' | 'completed' | 'error';
+  status: "uploading" | "processing" | "completed" | "error";
   error?: string;
 }
 
@@ -121,32 +121,36 @@ export interface AnalyticsData {
 
 export interface ChatbotActions {
   // Message actions
-  sendMessage: (content: string, isVoice?: boolean, attachments?: Attachment[]) => Promise<void>;
+  sendMessage: (
+    content: string,
+    isVoice?: boolean,
+    attachments?: Attachment[]
+  ) => Promise<void>;
   clearConversation: () => void;
-  
+
   // UI actions
   toggleChat: () => void;
   openChat: () => void;
   closeChat: () => void;
-  
+
   // Voice actions
   startListening: () => Promise<void>;
   stopListening: () => void;
   pauseListening: () => void;
   resumeListening: () => void;
-  
+
   // File upload actions
   uploadFile: (file: File) => Promise<Attachment>;
   removeAttachment: (attachmentId: string) => void;
-  
+
   // Error handling
   retryLastMessage: () => Promise<void>;
   clearError: () => void;
-  
+
   // Configuration
   initialize: (config?: Partial<ChatbotConfig>) => void;
   updateConfig: (config: Partial<ChatbotConfig>) => void;
-  
+
   // Analytics
   trackEvent: (event: string, data?: any) => void;
   getAnalytics: () => AnalyticsData;
@@ -220,12 +224,22 @@ export const DEFAULT_CONFIG: ChatbotConfig = {
   enableRichFormatting: true,
   enableAnalytics: false,
   customPrompt: "",
-  systemMessage: "You are a helpful AI assistant for a portfolio website. Be friendly, professional, and concise in your responses.",
+  systemMessage:
+    "You are a helpful AI assistant for a portfolio website. Be friendly, professional, and concise in your responses.",
   temperature: 0.7,
   maxTokens: 1000,
   model: "gemini-2.0-flash",
   maxFileSize: 10, // 10MB
-  allowedFileTypes: ['.jpg', '.jpeg', '.png', '.gif', '.pdf', '.doc', '.docx', '.txt'],
+  allowedFileTypes: [
+    ".jpg",
+    ".jpeg",
+    ".png",
+    ".gif",
+    ".pdf",
+    ".doc",
+    ".docx",
+    ".txt",
+  ],
   enableImageUpload: true,
   enableDocumentUpload: true,
   theme: "auto",

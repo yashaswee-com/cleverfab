@@ -1,18 +1,30 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { BarChart3, MessageSquare, Mic, FileText, Clock, Download } from 'lucide-react';
-import { useChatbotStore } from '@/store/chatbot-store';
-import { cn } from '@/lib/utils';
+import { useState } from "react";
+import {
+  BarChart3,
+  MessageSquare,
+  Mic,
+  FileText,
+  Clock,
+  Download,
+} from "lucide-react";
+import { useChatbotStore } from "@/store/chatbot-store";
+import { cn } from "@/lib/utils";
 
-interface ChatbotAnalyticsProps {
+interface ChatbotAnalyticsProperties {
   isOpen: boolean;
   onClose: () => void;
 }
 
-export function ChatbotAnalytics({ isOpen, onClose }: ChatbotAnalyticsProps) {
+export function ChatbotAnalytics({
+  isOpen,
+  onClose,
+}: ChatbotAnalyticsProperties) {
   const { analytics, config, trackEvent } = useChatbotStore();
-  const [activeTab, setActiveTab] = useState<'overview' | 'details'>('overview');
+  const [activeTab, setActiveTab] = useState<"overview" | "details">(
+    "overview"
+  );
 
   if (!isOpen || !config.enableAnalytics) {
     return null;
@@ -22,7 +34,7 @@ export function ChatbotAnalytics({ isOpen, onClose }: ChatbotAnalyticsProps) {
     const seconds = Math.floor(ms / 1000);
     const minutes = Math.floor(seconds / 60);
     const hours = Math.floor(minutes / 60);
-    
+
     if (hours > 0) {
       return `${hours}h ${minutes % 60}m`;
     } else if (minutes > 0) {
@@ -33,9 +45,9 @@ export function ChatbotAnalytics({ isOpen, onClose }: ChatbotAnalyticsProps) {
   };
 
   const formatTime = (date: Date) => {
-    return date.toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
+    return date.toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
     });
   };
 
@@ -48,21 +60,21 @@ export function ChatbotAnalytics({ isOpen, onClose }: ChatbotAnalyticsProps) {
         model: config.model,
       },
     };
-    
+
     const blob = new Blob([JSON.stringify(data, null, 2)], {
-      type: 'application/json',
+      type: "application/json",
     });
-    
+
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
-    a.download = `chatbot-analytics-${new Date().toISOString().split('T')[0]}.json`;
-    document.body.appendChild(a);
+    a.download = `chatbot-analytics-${new Date().toISOString().split("T")[0]}.json`;
+    document.body.append(a);
     a.click();
-    document.body.removeChild(a);
+    a.remove();
     URL.revokeObjectURL(url);
-    
-    trackEvent('analytics_exported');
+
+    trackEvent("analytics_exported");
   };
 
   return (
@@ -95,23 +107,23 @@ export function ChatbotAnalytics({ isOpen, onClose }: ChatbotAnalyticsProps) {
         {/* Tabs */}
         <div className="flex border-b">
           <button
-            onClick={() => setActiveTab('overview')}
+            onClick={() => setActiveTab("overview")}
             className={cn(
-              'flex-1 p-3 text-sm font-medium transition-colors',
-              activeTab === 'overview'
-                ? 'border-b-2 border-primary text-primary'
-                : 'text-muted-foreground hover:text-foreground'
+              "flex-1 p-3 text-sm font-medium transition-colors",
+              activeTab === "overview"
+                ? "border-b-2 border-primary text-primary"
+                : "text-muted-foreground hover:text-foreground"
             )}
           >
             Overview
           </button>
           <button
-            onClick={() => setActiveTab('details')}
+            onClick={() => setActiveTab("details")}
             className={cn(
-              'flex-1 p-3 text-sm font-medium transition-colors',
-              activeTab === 'details'
-                ? 'border-b-2 border-primary text-primary'
-                : 'text-muted-foreground hover:text-foreground'
+              "flex-1 p-3 text-sm font-medium transition-colors",
+              activeTab === "details"
+                ? "border-b-2 border-primary text-primary"
+                : "text-muted-foreground hover:text-foreground"
             )}
           >
             Details
@@ -120,28 +132,32 @@ export function ChatbotAnalytics({ isOpen, onClose }: ChatbotAnalyticsProps) {
 
         {/* Content */}
         <div className="p-4 overflow-y-auto max-h-[60vh]">
-          {activeTab === 'overview' ? (
+          {activeTab === "overview" ? (
             <div className="space-y-6">
               {/* Key Metrics */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="bg-muted/50 rounded-lg p-4 text-center">
                   <MessageSquare className="h-6 w-6 mx-auto mb-2 text-primary" />
-                  <p className="text-2xl font-bold">{analytics.totalMessages}</p>
+                  <p className="text-2xl font-bold">
+                    {analytics.totalMessages}
+                  </p>
                   <p className="text-xs text-muted-foreground">Messages</p>
                 </div>
-                
+
                 <div className="bg-muted/50 rounded-lg p-4 text-center">
                   <Mic className="h-6 w-6 mx-auto mb-2 text-primary" />
-                  <p className="text-2xl font-bold">{analytics.voiceMessages}</p>
+                  <p className="text-2xl font-bold">
+                    {analytics.voiceMessages}
+                  </p>
                   <p className="text-xs text-muted-foreground">Voice</p>
                 </div>
-                
+
                 <div className="bg-muted/50 rounded-lg p-4 text-center">
                   <FileText className="h-6 w-6 mx-auto mb-2 text-primary" />
                   <p className="text-2xl font-bold">{analytics.fileUploads}</p>
                   <p className="text-xs text-muted-foreground">Files</p>
                 </div>
-                
+
                 <div className="bg-muted/50 rounded-lg p-4 text-center">
                   <Clock className="h-6 w-6 mx-auto mb-2 text-primary" />
                   <p className="text-2xl font-bold">
@@ -171,13 +187,16 @@ export function ChatbotAnalytics({ isOpen, onClose }: ChatbotAnalyticsProps) {
                     <p className="text-muted-foreground">Session Duration</p>
                     <p className="font-medium">
                       {formatDuration(
-                        analytics.lastActivity.getTime() - analytics.sessionStartTime.getTime()
+                        analytics.lastActivity.getTime() -
+                          analytics.sessionStartTime.getTime()
                       )}
                     </p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">Total Tokens</p>
-                    <p className="font-medium">{analytics.totalTokens.toLocaleString()}</p>
+                    <p className="font-medium">
+                      {analytics.totalTokens.toLocaleString()}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -189,7 +208,9 @@ export function ChatbotAnalytics({ isOpen, onClose }: ChatbotAnalyticsProps) {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                   <div>
                     <p className="text-muted-foreground">Model</p>
-                    <p className="font-medium">{config.model || 'gemini-2.0-flash'}</p>
+                    <p className="font-medium">
+                      {config.model || "gemini-2.0-flash"}
+                    </p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">Temperature</p>
@@ -202,19 +223,21 @@ export function ChatbotAnalytics({ isOpen, onClose }: ChatbotAnalyticsProps) {
                   <div>
                     <p className="text-muted-foreground">Voice Input</p>
                     <p className="font-medium">
-                      {config.enableVoiceInput ? 'Enabled' : 'Disabled'}
+                      {config.enableVoiceInput ? "Enabled" : "Disabled"}
                     </p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">File Upload</p>
                     <p className="font-medium">
-                      {config.enableFileUpload ? 'Enabled' : 'Disabled'}
+                      {config.enableFileUpload ? "Enabled" : "Disabled"}
                     </p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">History</p>
                     <p className="font-medium">
-                      {config.enableConversationHistory ? 'Enabled' : 'Disabled'}
+                      {config.enableConversationHistory
+                        ? "Enabled"
+                        : "Disabled"}
                     </p>
                   </div>
                 </div>
@@ -225,11 +248,15 @@ export function ChatbotAnalytics({ isOpen, onClose }: ChatbotAnalyticsProps) {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span>Messages per session</span>
-                    <span className="font-medium">{analytics.totalMessages}</span>
+                    <span className="font-medium">
+                      {analytics.totalMessages}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Voice messages</span>
-                    <span className="font-medium">{analytics.voiceMessages}</span>
+                    <span className="font-medium">
+                      {analytics.voiceMessages}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span>File uploads</span>

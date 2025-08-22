@@ -72,12 +72,15 @@ export const useChatbotStore = create<ChatbotStoreState>()(
           return;
         }
 
-                try {
-          const geminiService = new GeminiService(mergedConfig.geminiApiKey, mergedConfig);
+        try {
+          const geminiService = new GeminiService(
+            mergedConfig.geminiApiKey,
+            mergedConfig
+          );
           const microphoneService = new MicrophoneService();
           const analyticsService = new AnalyticsService();
           const fileUploadService = new FileUploadService(mergedConfig);
-          
+
           set({
             config: mergedConfig,
             geminiService,
@@ -103,89 +106,94 @@ export const useChatbotStore = create<ChatbotStoreState>()(
         }
       },
 
-              // Message actions
-        sendMessage: async (content: string, isVoice = false, attachments?: Attachment[]) => {
-          const { geminiService, config, messages, analyticsService } = get();
-          
-          if (!geminiService) {
-            set({ error: "Chatbot not initialized. Please check your API key." });
-            return;
-          }
+      // Message actions
+      sendMessage: async (
+        content: string,
+        isVoice = false,
+        attachments?: Attachment[]
+      ) => {
+        const { geminiService, config, messages, analyticsService } = get();
 
-          if (!content.trim() && (!attachments || attachments.length === 0)) return;
+        if (!geminiService) {
+          set({ error: "Chatbot not initialized. Please check your API key." });
+          return;
+        }
 
-          const userMessage: ChatMessage = {
+        if (!content.trim() && (!attachments || attachments.length === 0))
+          return;
+
+        const userMessage: ChatMessage = {
+          id: uuidv4(),
+          content: content.trim(),
+          role: "user",
+          timestamp: new Date(),
+          isVoice,
+          attachments,
+        };
+
+        set({
+          messages: [...messages, userMessage],
+          aiState: "thinking",
+          isLoading: true,
+          error: null,
+          interimTranscript: "",
+          pendingAttachments: [],
+        });
+
+        try {
+          // Track message sent
+          analyticsService?.trackMessageSent(isVoice, attachments);
+
+          // Get conversation history for context
+          const conversationHistory = config.enableConversationHistory
+            ? messages.slice(-config.maxHistoryLength!)
+            : [];
+
+          const startTime = Date.now();
+          const response = await geminiService.sendMessage(
+            content,
+            conversationHistory
+          );
+          const processingTime = Date.now() - startTime;
+
+          const assistantMessage: ChatMessage = {
             id: uuidv4(),
-            content: content.trim(),
-            role: "user",
+            content: response.text,
+            role: "assistant",
             timestamp: new Date(),
-            isVoice,
-            attachments,
+            metadata: response.metadata,
           };
 
+          const updatedMessages = [...get().messages, assistantMessage];
+
           set({
-            messages: [...messages, userMessage],
-            aiState: "thinking",
-            isLoading: true,
-            error: null,
-            interimTranscript: "",
-            pendingAttachments: [],
+            messages: updatedMessages,
+            aiState: "success",
+            isLoading: false,
           });
 
-          try {
-            // Track message sent
-            analyticsService?.trackMessageSent(isVoice, attachments);
+          // Track AI response
+          analyticsService?.trackAIResponse(
+            processingTime,
+            response.usage?.totalTokens || 0,
+            response.metadata?.model || "unknown"
+          );
 
-            // Get conversation history for context
-            const conversationHistory = config.enableConversationHistory
-              ? messages.slice(-config.maxHistoryLength!)
-              : [];
-
-            const startTime = Date.now();
-            const response = await geminiService.sendMessage(
-              content,
-              conversationHistory
-            );
-            const processingTime = Date.now() - startTime;
-            
-            const assistantMessage: ChatMessage = {
-              id: uuidv4(),
-              content: response.text,
-              role: "assistant",
-              timestamp: new Date(),
-              metadata: response.metadata,
-            };
-
-            const updatedMessages = [...get().messages, assistantMessage];
-            
-            set({
-              messages: updatedMessages,
-              aiState: "success",
-              isLoading: false,
-            });
-
-            // Track AI response
-            analyticsService?.trackAIResponse(
-              processingTime,
-              response.usage?.totalTokens || 0,
-              response.metadata?.model || "unknown"
-            );
-
-            // Save to localStorage if enabled
-            if (config.enableConversationHistory) {
-              StorageManager.saveChatHistory(updatedMessages);
-            }
-          } catch (error: any) {
-            set({
-              aiState: "error",
-              isLoading: false,
-              error: error.message || "Failed to send message",
-            });
-            
-            // Track error
-            analyticsService?.trackError(error.message, "send_message");
+          // Save to localStorage if enabled
+          if (config.enableConversationHistory) {
+            StorageManager.saveChatHistory(updatedMessages);
           }
-        },
+        } catch (error: any) {
+          set({
+            aiState: "error",
+            isLoading: false,
+            error: error.message || "Failed to send message",
+          });
+
+          // Track error
+          analyticsService?.trackError(error.message, "send_message");
+        }
+      },
 
       clearConversation: () => {
         const { config } = get();
@@ -198,7 +206,7 @@ export const useChatbotStore = create<ChatbotStoreState>()(
 
       // UI actions
       toggleChat: () => {
-        set((state) => ({ isOpen: !state.isOpen }));
+        set(state => ({ isOpen: !state.isOpen }));
       },
 
       openChat: () => {
@@ -285,9 +293,9 @@ export const useChatbotStore = create<ChatbotStoreState>()(
       // Error handling
       retryLastMessage: async () => {
         const { messages } = get();
-        const lastUserMessage = messages
-          .filter((msg) => msg.role === "user")
-          .pop();
+        const lastUserMessage = messages.findLast(
+          message => message.role === "user"
+        );
 
         if (lastUserMessage) {
           set({ error: null });
@@ -302,73 +310,76 @@ export const useChatbotStore = create<ChatbotStoreState>()(
         set({ error: null });
       },
 
-              // Configuration
-        updateConfig: (newConfig: Partial<ChatbotConfig>) => {
-          const currentConfig = get().config;
-          const updatedConfig = { ...currentConfig, ...newConfig };
+      // Configuration
+      updateConfig: (newConfig: Partial<ChatbotConfig>) => {
+        const currentConfig = get().config;
+        const updatedConfig = { ...currentConfig, ...newConfig };
 
-          set({ config: updatedConfig });
-          StorageManager.saveConfig(updatedConfig);
+        set({ config: updatedConfig });
+        StorageManager.saveConfig(updatedConfig);
 
-          // Reinitialize if API key changed and is not empty
-          if (
-            newConfig.geminiApiKey &&
-            newConfig.geminiApiKey.trim() !== "" &&
-            newConfig.geminiApiKey !== currentConfig.geminiApiKey
-          ) {
-            get().initialize(updatedConfig);
-          }
-        },
+        // Reinitialize if API key changed and is not empty
+        if (
+          newConfig.geminiApiKey &&
+          newConfig.geminiApiKey.trim() !== "" &&
+          newConfig.geminiApiKey !== currentConfig.geminiApiKey
+        ) {
+          get().initialize(updatedConfig);
+        }
+      },
 
-        // File upload actions
-        uploadFile: async (file: File) => {
-          const { fileUploadService, analyticsService } = get();
-          
-          if (!fileUploadService) {
-            throw new Error("File upload service not available");
-          }
+      // File upload actions
+      uploadFile: async (file: File) => {
+        const { fileUploadService, analyticsService } = get();
 
-          try {
-            const attachment = await fileUploadService.uploadFile(file, (progress) => {
+        if (!fileUploadService) {
+          throw new Error("File upload service not available");
+        }
+
+        try {
+          const attachment = await fileUploadService.uploadFile(
+            file,
+            progress => {
               // Update upload progress
-              set((state) => ({
-                uploadProgress: state.uploadProgress.map((up) =>
+              set(state => ({
+                uploadProgress: state.uploadProgress.map(up =>
                   up.fileName === file.name ? { ...up, progress } : up
                 ),
               }));
-            });
+            }
+          );
 
-            // Track file upload
-            analyticsService?.trackFileUpload(file.type, file.size);
-            
-            return attachment;
-          } catch (error: any) {
-            throw new Error(`Upload failed: ${error.message}`);
-          }
-        },
+          // Track file upload
+          analyticsService?.trackFileUpload(file.type, file.size);
 
-        removeAttachment: (attachmentId: string) => {
-          set((state) => ({
-            pendingAttachments: state.pendingAttachments.filter(
-              (att) => att.id !== attachmentId
-            ),
-          }));
-        },
+          return attachment;
+        } catch (error: any) {
+          throw new Error(`Upload failed: ${error.message}`);
+        }
+      },
 
-        // Analytics
-        trackEvent: (event: string, data?: any) => {
-          const { analyticsService } = get();
-          analyticsService?.trackEvent(event, data);
-        },
+      removeAttachment: (attachmentId: string) => {
+        set(state => ({
+          pendingAttachments: state.pendingAttachments.filter(
+            att => att.id !== attachmentId
+          ),
+        }));
+      },
 
-        getAnalytics: () => {
-          const { analyticsService } = get();
-          return analyticsService?.getAnalytics() || get().analytics;
-        },
+      // Analytics
+      trackEvent: (event: string, data?: any) => {
+        const { analyticsService } = get();
+        analyticsService?.trackEvent(event, data);
+      },
+
+      getAnalytics: () => {
+        const { analyticsService } = get();
+        return analyticsService?.getAnalytics() || get().analytics;
+      },
     }),
     {
       name: "portfolio-chatbot-storage",
-      partialize: (state) => ({
+      partialize: state => ({
         messages: state.messages,
         config: state.config,
       }),
