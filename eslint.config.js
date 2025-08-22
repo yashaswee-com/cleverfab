@@ -1,5 +1,4 @@
 import js from "@eslint/js";
-import nextPlugin from "@next/eslint-plugin-next";
 import reactPlugin from "eslint-plugin-react";
 import reactHooksPlugin from "eslint-plugin-react-hooks";
 import tseslint from "@typescript-eslint/eslint-plugin";
@@ -9,6 +8,7 @@ import unicornPlugin from "eslint-plugin-unicorn";
 import promisePlugin from "eslint-plugin-promise";
 import prettierPlugin from "eslint-plugin-prettier";
 import prettierConfig from "eslint-config-prettier";
+import nextPlugin from "@next/eslint-plugin-next";
 
 export default [
   js.configs.recommended,
@@ -74,6 +74,7 @@ export default [
       unicorn: unicornPlugin,
       promise: promisePlugin,
       prettier: prettierPlugin,
+      "@next/next": nextPlugin,
     },
     rules: {
       ...tseslint.configs.recommended.rules,
@@ -85,12 +86,13 @@ export default [
       ...promisePlugin.configs.recommended.rules,
       ...prettierPlugin.configs.recommended.rules,
       ...prettierConfig.rules,
+      ...nextPlugin.configs.recommended.rules,
 
       // Disable some overly strict rules for development
-      "@typescript-eslint/no-explicit-any": "warn",
+      "@typescript-eslint/no-explicit-any": "off",
       "@typescript-eslint/no-unused-vars": "warn",
       "unicorn/prevent-abbreviations": "off",
-      "unicorn/no-null": "warn",
+      "unicorn/no-null": "off",
       "unicorn/prefer-global-this": "warn",
       "no-undef": "warn",
     },
@@ -104,6 +106,19 @@ export default [
     },
   },
   {
-    ignores: ["node_modules/", ".next/", "out/", "build/", "dist/"],
+    files: ["postcss.config.cjs"],
+    rules: {
+      "unicorn/prefer-module": "off",
+    },
+  },
+  {
+    ignores: [
+      "node_modules/",
+      ".next/",
+      "out/",
+      "build/",
+      "dist/",
+      "next-env.d.ts",
+    ],
   },
 ];

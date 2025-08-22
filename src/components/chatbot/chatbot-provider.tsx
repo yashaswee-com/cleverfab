@@ -1,6 +1,12 @@
 "use client";
 
-import { createContext, useContext, useEffect, ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  ReactNode,
+  useCallback,
+} from "react";
 import { useChatbotStore } from "@/store/chatbot-store";
 import { ChatbotConfig } from "@/types/chatbot";
 
@@ -20,14 +26,21 @@ export function ChatbotProvider({
   children,
   config = {},
 }: ChatbotProviderProperties) {
-  const { initialize, updateConfig } = useChatbotStore();
+  const { initialize: storeInitialize, updateConfig } = useChatbotStore();
+
+  const initialize = useCallback(
+    (configOverride?: Partial<ChatbotConfig>) => {
+      storeInitialize(configOverride);
+    },
+    [storeInitialize]
+  );
 
   useEffect(() => {
     // Only initialize if we have an API key
     if (config.geminiApiKey && config.geminiApiKey.trim() !== "") {
       initialize(config);
     }
-  }, [config]); // Remove initialize from dependencies to prevent infinite loop
+  }, [config, initialize]);
 
   const contextValue: ChatbotContextType = {
     initialize,

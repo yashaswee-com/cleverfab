@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "A WhatsApp-style chatbot component for portfolio websites with voice input and Gemini AI integration",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

@@ -6,6 +6,18 @@ import { useChatbotStore } from "@/store/chatbot-store";
 import { Attachment } from "@/types/chatbot";
 import { cn } from "@/lib/utils";
 
+const formatFileSize = (bytes: number) => {
+  if (bytes === 0) return "0 Bytes";
+  const k = 1024;
+  const sizes = ["Bytes", "KB", "MB", "GB"];
+  const index = Math.floor(Math.log(bytes) / Math.log(k));
+  return (
+    Number.parseFloat((bytes / Math.pow(k, index)).toFixed(2)) +
+    " " +
+    sizes[index]
+  );
+};
+
 interface ChatbotFileUploadProperties {
   onAttachmentsChange: (attachments: Attachment[]) => void;
   disabled?: boolean;
@@ -29,7 +41,8 @@ export function ChatbotFileUpload({
       const newAttachments: Attachment[] = [];
 
       try {
-        for (const file of files) {
+        // eslint-disable-next-line unicorn/prefer-spread
+        for (const file of Array.from(files)) {
           const attachment = await uploadFile(file);
           newAttachments.push(attachment);
         }
@@ -103,18 +116,6 @@ export function ChatbotFileUpload({
         return <File className="h-4 w-4" />;
       }
     }
-  };
-
-  const formatFileSize = (bytes: number) => {
-    if (bytes === 0) return "0 Bytes";
-    const k = 1024;
-    const sizes = ["Bytes", "KB", "MB", "GB"];
-    const index = Math.floor(Math.log(bytes) / Math.log(k));
-    return (
-      Number.parseFloat((bytes / Math.pow(k, index)).toFixed(2)) +
-      " " +
-      sizes[index]
-    );
   };
 
   if (!config.enableFileUpload) {

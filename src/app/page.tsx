@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import { ChatbotProvider } from "@/components/chatbot/chatbot-provider";
 import { Chatbot } from "@/components/chatbot/chatbot";
 
@@ -25,7 +24,7 @@ export default function HomePage() {
               🤖 AI-Powered
             </h3>
             <p className="text-gray-600 dark:text-gray-300">
-              Powered by Google's Gemini AI with custom prompts and system
+              Powered by Google&apos;s Gemini AI with custom prompts and system
               messages for intelligent conversations.
             </p>
           </div>

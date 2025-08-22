@@ -7,7 +7,7 @@ import { ChatbotTypingIndicator } from "./chatbot-typing-indicator";
 import { ChatbotWelcome } from "./chatbot-welcome";
 
 export function ChatbotMessages() {
-  const { messages, aiState, config, interimTranscript } = useChatbotStore();
+  const { messages, aiState, interimTranscript } = useChatbotStore();
 
   const messagesEndReference = useRef<HTMLDivElement>(null);
 
@@ -18,7 +18,7 @@ export function ChatbotMessages() {
 
   return (
     <div className="chatbot-messages-container">
-      {messages.length === 0 && !aiState === "thinking" && <ChatbotWelcome />}
+      {messages.length === 0 && aiState !== "thinking" && <ChatbotWelcome />}
 
       {messages.map(message => (
         <ChatbotMessage key={message.id} message={message} />
@@ -29,7 +29,7 @@ export function ChatbotMessages() {
         <div className="chatbot-message user">
           <div className="chatbot-message-content">
             <p className="text-muted-foreground italic">
-              "{interimTranscript}"
+              &quot;{interimTranscript}&quot;
             </p>
             <p className="text-xs text-muted-foreground mt-1">Listening...</p>
           </div>

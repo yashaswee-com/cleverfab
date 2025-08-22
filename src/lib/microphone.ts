@@ -37,9 +37,9 @@ export class MicrophoneService {
       console.log("Speech recognition started");
     };
 
-    this.recognition.onerror = (event: any) => {
+    this.recognition.addEventListener("error", (event: any) => {
       console.error("Speech recognition error:", event.error);
-    };
+    });
 
     this.recognition.onend = () => {
       console.log("Speech recognition ended");

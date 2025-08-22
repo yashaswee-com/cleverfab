@@ -4,7 +4,6 @@ import { useState, useRef, useEffect } from "react";
 import { useChatbotStore } from "@/store/chatbot-store";
 import { ChatbotButton } from "@/components/chatbot/chatbot-button";
 import { ChatbotWindow } from "@/components/chatbot/chatbot-window";
-import { cn } from "@/lib/utils";
 
 export function Chatbot() {
   const { isOpen, toggleChat, config, error, clearError } = useChatbotStore();

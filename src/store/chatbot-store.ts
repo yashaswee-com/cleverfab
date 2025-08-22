@@ -4,13 +4,9 @@ import { v4 as uuidv4 } from "uuid";
 import {
   ChatbotStore,
   ChatMessage,
-  AIState,
-  MicrophoneState,
   ChatbotConfig,
   DEFAULT_CONFIG,
   Attachment,
-  UploadProgress,
-  AnalyticsData,
 } from "@/types/chatbot";
 import { StorageManager } from "@/utils/storage";
 import { GeminiService } from "@/lib/gemini";
@@ -293,9 +289,13 @@ export const useChatbotStore = create<ChatbotStoreState>()(
       // Error handling
       retryLastMessage: async () => {
         const { messages } = get();
-        const lastUserMessage = messages.findLast(
-          message => message.role === "user"
-        );
+        let lastUserMessage: ChatMessage | undefined;
+        for (let i = messages.length - 1; i >= 0; i--) {
+          if (messages[i].role === "user") {
+            lastUserMessage = messages[i];
+            break;
+          }
+        }
 
         if (lastUserMessage) {
           set({ error: null });

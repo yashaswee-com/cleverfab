@@ -19,9 +19,9 @@ export class StorageManager {
     }
 
     try {
-      const serializedMessages = messages.map(message => ({
-        ...message,
-        timestamp: message.timestamp.toISOString(),
+      const serializedMessages = messages.map(msg => ({
+        ...msg,
+        timestamp: msg.timestamp.toISOString(),
       }));
       localStorage.setItem(
         STORAGE_KEYS.CHAT_HISTORY,
@@ -43,9 +43,9 @@ export class StorageManager {
       if (!stored) return [];
 
       const parsedMessages = JSON.parse(stored);
-      return parsedMessages.map((message: any) => ({
-        ...message,
-        timestamp: new Date(message.timestamp),
+      return parsedMessages.map((msg: any) => ({
+        ...msg,
+        timestamp: new Date(msg.timestamp),
       }));
     } catch (error) {
       console.error("Failed to load chat history:", error);

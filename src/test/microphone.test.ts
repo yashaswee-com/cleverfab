@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { MicrophoneService } from "@/lib/microphone";
-import { MicrophoneState } from "@/types/chatbot";
 
 // Mock navigator.mediaDevices
 const mockGetUserMedia = vi.fn();

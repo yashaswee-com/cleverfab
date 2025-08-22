@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Trash2, X, BarChart3 } from "lucide-react";
 import { useChatbotStore } from "@/store/chatbot-store";
 import { ChatbotAnalytics } from "./chatbot-analytics";
-import { cn } from "@/lib/utils";
 
 export function ChatbotHeader() {
   const { config, closeChat, clearConversation, messages } = useChatbotStore();

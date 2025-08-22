@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import {
   cn,
   formatTime,
@@ -21,9 +21,7 @@ describe("Utility Functions", () => {
     });
 
     it("should handle conditional classes", () => {
-      expect(cn("base", true && "conditional", false && "hidden")).toBe(
-        "base conditional"
-      );
+      expect(cn("base", "conditional", "")).toBe("base conditional");
     });
 
     it("should handle arrays and objects", () => {

@@ -4,6 +4,18 @@ import { ChatMessage } from "@/types/chatbot";
 import { getRelativeTime, cn } from "@/lib/utils";
 import { Mic, File, Image, FileText, ExternalLink } from "lucide-react";
 
+const formatFileSize = (bytes: number) => {
+  if (bytes === 0) return "0 Bytes";
+  const k = 1024;
+  const sizes = ["Bytes", "KB", "MB", "GB"];
+  const index = Math.floor(Math.log(bytes) / Math.log(k));
+  return (
+    Number.parseFloat((bytes / Math.pow(k, index)).toFixed(2)) +
+    " " +
+    sizes[index]
+  );
+};
+
 interface ChatbotMessageProperties {
   message: ChatMessage;
 }
@@ -29,18 +41,6 @@ export function ChatbotMessage({ message }: ChatbotMessageProperties) {
         return <File className="h-4 w-4" />;
       }
     }
-  };
-
-  const formatFileSize = (bytes: number) => {
-    if (bytes === 0) return "0 Bytes";
-    const k = 1024;
-    const sizes = ["Bytes", "KB", "MB", "GB"];
-    const index = Math.floor(Math.log(bytes) / Math.log(k));
-    return (
-      Number.parseFloat((bytes / Math.pow(k, index)).toFixed(2)) +
-      " " +
-      sizes[index]
-    );
   };
 
   const renderAttachments = () => {

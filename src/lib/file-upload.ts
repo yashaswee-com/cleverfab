@@ -84,7 +84,7 @@ export class FileUploadService {
     file: File,
     onProgress?: (progress: number) => void
   ): Promise<Attachment> {
-    return new Promise((resolve, reject) => {
+    return new Promise(resolve => {
       let progress = 0;
       const interval = setInterval(() => {
         progress += Math.random() * 20;
@@ -225,7 +225,9 @@ export class FileUploadService {
         );
       });
 
-      img.onerror = () => reject(new Error("Failed to load image"));
+      img.addEventListener("error", () =>
+        reject(new Error("Failed to load image"))
+      );
       img.src = URL.createObjectURL(file);
     });
   }

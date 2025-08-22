@@ -12,6 +12,13 @@ import {
 import { useChatbotStore } from "@/store/chatbot-store";
 import { cn } from "@/lib/utils";
 
+const formatTime = (date: Date) => {
+  return date.toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
+
 interface ChatbotAnalyticsProperties {
   isOpen: boolean;
   onClose: () => void;
@@ -42,13 +49,6 @@ export function ChatbotAnalytics({
     } else {
       return `${seconds}s`;
     }
-  };
-
-  const formatTime = (date: Date) => {
-    return date.toLocaleTimeString("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
   };
 
   const exportAnalytics = () => {
