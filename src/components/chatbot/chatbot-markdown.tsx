@@ -44,7 +44,8 @@ export function ChatbotMarkdown({ content, className }: ChatbotMarkdownProps) {
           ),
 
           // Code blocks
-          code: ({ inline, className, children, ...props }) => {
+          code: ({ className, children, ...props }: any) => {
+            const { inline } = props;
             return inline ? (
               <code
                 className="bg-muted px-1 py-0.5 rounded text-xs font-mono"

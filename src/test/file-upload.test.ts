@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { FileUploadService } from "@/lib/file-upload";
-import { ChatbotConfig, Attachment } from "@/types/chatbot";
+import { ChatbotConfig } from "@/types/chatbot";
 
 describe("FileUploadService", () => {
   let fileUploadService: FileUploadService;
@@ -14,7 +14,11 @@ describe("FileUploadService", () => {
       name: "Test Bot",
       avatar: "🤖",
       model: "gemini-pro",
-      apiKey: "test-api-key",
+      geminiApiKey: "test-api-key",
+      position: {
+        desktop: { bottom: "2rem", right: "2rem" },
+        mobile: { bottom: "2rem", right: "2rem" },
+      },
       maxTokens: 1000,
       temperature: 0.7,
       enableVoiceInput: true,
@@ -23,7 +27,6 @@ describe("FileUploadService", () => {
       allowedFileTypes: ["image/*", "application/pdf", "text/*"],
       enableAnalytics: true,
       enableMarkdown: true,
-      enableCodeHighlighting: true,
     };
 
     fileUploadService = new FileUploadService(mockConfig);

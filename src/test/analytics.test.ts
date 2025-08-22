@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
+import type { MockedFunction } from "vitest";
 import { AnalyticsService } from "@/lib/analytics";
 import { AnalyticsEvent } from "@/types/chatbot";
 
@@ -107,7 +108,7 @@ describe("AnalyticsService", () => {
     });
 
     it("should send events to external analytics", () => {
-      const mockFetch = globalThis.fetch as vi.MockedFunction<typeof fetch>;
+      const mockFetch = globalThis.fetch as MockedFunction<typeof fetch>;
       mockFetch.mockResolvedValue({ ok: true } as Response);
 
       analyticsService.trackEvent("test_event");
@@ -125,7 +126,7 @@ describe("AnalyticsService", () => {
 
     it("should handle external analytics errors gracefully", () => {
       const consoleSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-      const mockFetch = globalThis.fetch as vi.MockedFunction<typeof fetch>;
+      const mockFetch = globalThis.fetch as MockedFunction<typeof fetch>;
       mockFetch.mockRejectedValue(new Error("Network error"));
 
       expect(() => analyticsService.trackEvent("test_event")).not.toThrow();
@@ -278,9 +279,10 @@ describe("AnalyticsService", () => {
 
     it("should include export timestamp", () => {
       const exported = analyticsService.exportAnalytics();
+      const parsed = JSON.parse(exported);
 
-      expect(exported.exportTime).toBeDefined();
-      expect(new Date(exported.exportTime)).toBeInstanceOf(Date);
+      expect(parsed.exportTime).toBeDefined();
+      expect(new Date(parsed.exportTime)).toBeInstanceOf(Date);
     });
   });
 
@@ -318,7 +320,7 @@ describe("AnalyticsService", () => {
 
   describe("sendToExternalAnalytics", () => {
     it("should send event to external endpoint", async () => {
-      const mockFetch = globalThis.fetch as vi.MockedFunction<typeof fetch>;
+      const mockFetch = globalThis.fetch as MockedFunction<typeof fetch>;
       mockFetch.mockResolvedValue({ ok: true } as Response);
 
       analyticsService.trackEvent("test_event");
@@ -334,7 +336,7 @@ describe("AnalyticsService", () => {
 
     it("should handle network errors gracefully", () => {
       const consoleSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-      const mockFetch = globalThis.fetch as vi.MockedFunction<typeof fetch>;
+      const mockFetch = globalThis.fetch as MockedFunction<typeof fetch>;
       mockFetch.mockRejectedValue(new Error("Network error"));
 
       expect(() => analyticsService.trackEvent("test_event")).not.toThrow();
@@ -348,7 +350,7 @@ describe("AnalyticsService", () => {
 
     it("should handle non-ok responses", () => {
       const consoleSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-      const mockFetch = globalThis.fetch as vi.MockedFunction<typeof fetch>;
+      const mockFetch = globalThis.fetch as MockedFunction<typeof fetch>;
       mockFetch.mockResolvedValue({ ok: false, status: 500 } as Response);
 
       expect(() => analyticsService.trackEvent("test_event")).not.toThrow();

@@ -134,7 +134,7 @@ describe("ChatbotStore", () => {
 
       await store.sendMessage("Voice message", true);
 
-      expect(store.messages[0].isVoiceMessage).toBe(true);
+      expect(store.messages[0].isVoice).toBe(true);
     });
 
     it("should clear messages", () => {
@@ -199,9 +199,11 @@ describe("ChatbotStore", () => {
       });
 
       // Mock uploadFile to throw an error
-      vi.mocked(store.fileUploadService?.uploadFile).mockRejectedValue(
-        new Error("Upload failed")
-      );
+      if (store.fileUploadService?.uploadFile) {
+        vi.mocked(store.fileUploadService.uploadFile).mockRejectedValue(
+          new Error("Upload failed")
+        );
+      }
 
       await expect(store.uploadFile(file)).rejects.toThrow(
         "Upload failed: Upload failed"

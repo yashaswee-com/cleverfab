@@ -422,7 +422,7 @@ describe("ChatbotAnalytics", () => {
   it("should not render when disabled", () => {
     (useChatbotStore as any).mockReturnValue({
       analytics: mockAnalytics,
-      config: { ...mockAnalytics.config, enableAnalytics: false },
+      config: { enableAnalytics: false },
       trackEvent: vi.fn(),
     });
 

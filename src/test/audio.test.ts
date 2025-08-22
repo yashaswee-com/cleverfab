@@ -298,11 +298,14 @@ describe("AudioManager", () => {
     });
 
     it("should use webkitAudioContext as fallback", () => {
-      globalThis.AudioContext = undefined;
+      const originalAudioContext = globalThis.AudioContext;
+      (globalThis as any).AudioContext = undefined;
 
-      const newAudioManager = new AudioManager();
+      new AudioManager();
 
       expect((globalThis as any).webkitAudioContext).toHaveBeenCalled();
+
+      (globalThis as any).AudioContext = originalAudioContext;
     });
   });
 });

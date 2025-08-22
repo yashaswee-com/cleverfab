@@ -15,6 +15,10 @@ export class AnalyticsService {
     return `session_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
   }
 
+  getSessionId(): string {
+    return this.sessionId;
+  }
+
   private loadEvents(): void {
     try {
       const stored = localStorage.getItem(STORAGE_KEYS.ANALYTICS);
@@ -68,7 +72,10 @@ export class AnalyticsService {
     }
   }
 
-  getAnalytics(): AnalyticsData {
+  getAnalytics(): AnalyticsData & {
+    events: AnalyticsEvent[];
+    sessionId: string;
+  } {
     const now = new Date();
     const messageEvents = this.events.filter(e => e.event === "message_sent");
     const voiceEvents = this.events.filter(e => e.event === "voice_message");
@@ -94,6 +101,8 @@ export class AnalyticsService {
       fileUploads: fileEvents.length,
       sessionStartTime: this.startTime,
       lastActivity: now,
+      events: this.events,
+      sessionId: this.sessionId,
     };
   }
 
@@ -102,6 +111,21 @@ export class AnalyticsService {
       isVoice,
       hasAttachments: attachments && attachments.length > 0,
       attachmentCount: attachments?.length || 0,
+    });
+  }
+
+  trackMessage(role: string, content: string, tokens?: number): void {
+    this.trackEvent(role === "user" ? "message_sent" : "message_received", {
+      role,
+      content,
+      tokens,
+    });
+  }
+
+  trackVoiceInput(action: string, error?: string): void {
+    this.trackEvent(`voice_input_${action}`, {
+      action,
+      error,
     });
   }
 
@@ -151,6 +175,7 @@ export class AnalyticsService {
         sessionId: this.sessionId,
         analytics: this.getAnalytics(),
         events: this.events,
+        exportTime: new Date().toISOString(),
       },
       null,
       2

@@ -24,6 +24,11 @@ interface ChatbotStoreState extends ChatbotStore {
   pendingAttachments: Attachment[];
   initialize: (config?: Partial<ChatbotConfig>) => void;
   updateConfig: (config: Partial<ChatbotConfig>) => void;
+  clearMessages: () => void;
+  clearAnalytics: () => void;
+  resetConfig: () => void;
+  setLoading: (loading: boolean) => void;
+  setError: (error: string | null) => void;
 }
 
 export const useChatbotStore = create<ChatbotStoreState>()(
@@ -200,6 +205,28 @@ export const useChatbotStore = create<ChatbotStoreState>()(
         }
       },
 
+      clearMessages: () => {
+        set({ messages: [] });
+      },
+
+      clearAnalytics: () => {
+        const { analyticsService } = get();
+        analyticsService?.clearAnalytics();
+      },
+
+      resetConfig: () => {
+        set({ config: DEFAULT_CONFIG });
+        StorageManager.saveConfig(DEFAULT_CONFIG);
+      },
+
+      setLoading: (loading: boolean) => {
+        set({ isLoading: loading });
+      },
+
+      setError: (error: string | null) => {
+        set({ error });
+      },
+
       // UI actions
       toggleChat: () => {
         set(state => ({ isOpen: !state.isOpen }));
@@ -329,7 +356,10 @@ export const useChatbotStore = create<ChatbotStoreState>()(
       },
 
       // File upload actions
-      uploadFile: async (file: File) => {
+      uploadFile: async (
+        file: File,
+        onProgress?: (progress: number) => void
+      ) => {
         const { fileUploadService, analyticsService } = get();
 
         if (!fileUploadService) {
@@ -346,6 +376,8 @@ export const useChatbotStore = create<ChatbotStoreState>()(
                   up.fileName === file.name ? { ...up, progress } : up
                 ),
               }));
+              // Call the provided progress callback
+              onProgress?.(progress);
             }
           );
 

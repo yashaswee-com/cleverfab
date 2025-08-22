@@ -51,6 +51,8 @@ export default [
         MediaRecorder: "readonly",
         MediaStream: "readonly",
         Image: "readonly",
+        fetch: "readonly",
+        Response: "readonly",
 
         // DOM types
         HTMLInputElement: "readonly",

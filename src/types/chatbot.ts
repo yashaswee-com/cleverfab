@@ -143,7 +143,10 @@ export interface ChatbotActions {
   resumeListening: () => void;
 
   // File upload actions
-  uploadFile: (file: File) => Promise<Attachment>;
+  uploadFile: (
+    file: File,
+    onProgress?: (progress: number) => void
+  ) => Promise<Attachment>;
   removeAttachment: (attachmentId: string) => void;
 
   // Error handling

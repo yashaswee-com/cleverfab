@@ -1,17 +1,23 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, RefObject } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { audioManager } from "@/lib/audio";
 
-export function ChatbotScrollButton() {
+interface ChatbotScrollButtonProps {
+  messagesContainerRef?: RefObject<HTMLDivElement>;
+}
+
+export function ChatbotScrollButton({
+  messagesContainerRef,
+}: ChatbotScrollButtonProps) {
   const [isVisible, setIsVisible] = useState(false);
 
   const scrollToBottom = useCallback(async () => {
-    const container = document.querySelector(
-      ".chatbot-messages-container"
-    ) as HTMLDivElement;
+    const container =
+      messagesContainerRef?.current ||
+      (document.querySelector(".chatbot-messages-container") as HTMLDivElement);
     if (container) {
       container.scrollTo({
         top: container.scrollHeight,
@@ -19,13 +25,13 @@ export function ChatbotScrollButton() {
       });
       await audioManager.playScroll();
     }
-  }, []);
+  }, [messagesContainerRef]);
 
   useEffect(() => {
     // Find the messages container from the parent
-    const container = document.querySelector(
-      ".chatbot-messages-container"
-    ) as HTMLDivElement;
+    const container =
+      messagesContainerRef?.current ||
+      (document.querySelector(".chatbot-messages-container") as HTMLDivElement);
     if (!container) return;
 
     const checkScrollPosition = () => {
@@ -47,7 +53,7 @@ export function ChatbotScrollButton() {
       container.removeEventListener("scroll", checkScrollPosition);
       window.removeEventListener("resize", checkScrollPosition);
     };
-  }, []);
+  }, [messagesContainerRef]);
 
   return (
     <AnimatePresence>

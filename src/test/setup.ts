@@ -109,4 +109,8 @@ globalThis.console = {
   log: vi.fn(),
 };
 
+// Mock fetch and Response for tests
+globalThis.fetch = vi.fn();
+globalThis.Response = vi.fn() as any;
+
 // Note: Individual test files should handle their own beforeEach cleanup

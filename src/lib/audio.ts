@@ -7,7 +7,7 @@ declare global {
   }
 }
 
-class AudioManager {
+export class AudioManager {
   private audioContext: AudioContext | null = null;
   private sounds: Map<string, AudioBuffer> = new Map();
   private isMuted: boolean = false;
