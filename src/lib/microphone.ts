@@ -1,0 +1,183 @@
+import { MicrophoneState } from "@/types/chatbot";
+
+export class MicrophoneService {
+  private mediaRecorder: MediaRecorder | null = null;
+  private audioChunks: Blob[] = [];
+  private stream: MediaStream | null = null;
+  private recognition: any = null;
+  private isSupported: boolean;
+
+  constructor() {
+    this.isSupported = this.checkSupport();
+    this.initializeSpeechRecognition();
+  }
+
+  private checkSupport(): boolean {
+    return !!(
+      navigator.mediaDevices &&
+      typeof navigator.mediaDevices.getUserMedia === "function" &&
+      ("SpeechRecognition" in window || "webkitSpeechRecognition" in window)
+    );
+  }
+
+  private initializeSpeechRecognition(): void {
+    if (!this.isSupported) return;
+
+    const SpeechRecognition =
+      (window as any).SpeechRecognition ||
+      (window as any).webkitSpeechRecognition;
+    this.recognition = new SpeechRecognition();
+
+    this.recognition.continuous = true;
+    this.recognition.interimResults = true;
+    this.recognition.lang = "en-US";
+
+    this.recognition.onstart = () => {
+      console.log("Speech recognition started");
+    };
+
+    this.recognition.onerror = (event: any) => {
+      console.error("Speech recognition error:", event.error);
+    };
+
+    this.recognition.onend = () => {
+      console.log("Speech recognition ended");
+    };
+  }
+
+  async requestPermission(): Promise<boolean> {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((track) => track.stop());
+      return true;
+    } catch (error) {
+      console.error("Microphone permission denied:", error);
+      return false;
+    }
+  }
+
+  async startListening(
+    onTranscript: (transcript: string, isFinal: boolean) => void,
+    onError: (error: string) => void
+  ): Promise<MicrophoneState> {
+    if (!this.isSupported) {
+      onError("Speech recognition is not supported in this browser");
+      return this.getCurrentState();
+    }
+
+    const hasPermission = await this.requestPermission();
+    if (!hasPermission) {
+      onError("Microphone permission is required for voice input");
+      return this.getCurrentState();
+    }
+
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+      this.recognition.onresult = (event: any) => {
+        let finalTranscript = "";
+        let interimTranscript = "";
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript;
+          } else {
+            interimTranscript += transcript;
+          }
+        }
+
+        if (finalTranscript) {
+          onTranscript(finalTranscript, true);
+        } else if (interimTranscript) {
+          onTranscript(interimTranscript, false);
+        }
+      };
+
+      this.recognition.start();
+
+      return {
+        isListening: true,
+        isPaused: false,
+        isPermissionGranted: true,
+        isSupported: this.isSupported,
+      };
+    } catch (error: any) {
+      console.error("Failed to start listening:", error);
+      onError(this.handleMicrophoneError(error));
+      return this.getCurrentState();
+    }
+  }
+
+  stopListening(): MicrophoneState {
+    if (this.recognition) {
+      this.recognition.stop();
+    }
+
+    if (this.stream) {
+      this.stream.getTracks().forEach((track) => track.stop());
+      this.stream = null;
+    }
+
+    return {
+      isListening: false,
+      isPaused: false,
+      isPermissionGranted: this.stream !== null,
+      isSupported: this.isSupported,
+    };
+  }
+
+  pauseListening(): MicrophoneState {
+    if (this.recognition) {
+      this.recognition.stop();
+    }
+
+    return {
+      isListening: false,
+      isPaused: true,
+      isPermissionGranted: this.stream !== null,
+      isSupported: this.isSupported,
+    };
+  }
+
+  resumeListening(
+    onTranscript: (transcript: string, isFinal: boolean) => void,
+    onError: (error: string) => void
+  ): Promise<MicrophoneState> {
+    return this.startListening(onTranscript, onError);
+  }
+
+  private handleMicrophoneError(error: any): string {
+    if (error.name === "NotAllowedError") {
+      return "Microphone access was denied. Please allow microphone access and try again.";
+    }
+
+    if (error.name === "NotFoundError") {
+      return "No microphone found. Please connect a microphone and try again.";
+    }
+
+    if (error.name === "NotReadableError") {
+      return "Microphone is already in use by another application.";
+    }
+
+    if (error.name === "NetworkError") {
+      return "Network error occurred. Please check your internet connection.";
+    }
+
+    return error.message || "An error occurred while accessing the microphone.";
+  }
+
+  getCurrentState(): MicrophoneState {
+    return {
+      isListening: this.recognition?.state === "recording",
+      isPaused: this.recognition?.state === "inactive" && this.stream !== null,
+      isPermissionGranted: this.stream !== null,
+      isSupported: this.isSupported,
+    };
+  }
+
+  cleanup(): void {
+    this.stopListening();
+    this.recognition = null;
+  }
+}

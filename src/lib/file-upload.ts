@@ -1,0 +1,221 @@
+import { Attachment, UploadResponse, ChatbotConfig } from "@/types/chatbot";
+
+export class FileUploadService {
+  private config: ChatbotConfig;
+
+  constructor(config: ChatbotConfig) {
+    this.config = config;
+  }
+
+  validateFile(file: File): { isValid: boolean; error?: string } {
+    // Check file size
+    const maxSize = (this.config.maxFileSize || 10) * 1024 * 1024; // Convert MB to bytes
+    if (file.size > maxSize) {
+      return {
+        isValid: false,
+        error: `File size exceeds maximum allowed size of ${this.config.maxFileSize}MB`,
+      };
+    }
+
+    // Check file type
+    const allowedTypes = this.config.allowedFileTypes || [];
+    const fileExtension = `.${file.name.split('.').pop()?.toLowerCase()}`;
+    
+    if (allowedTypes.length > 0 && !allowedTypes.includes(fileExtension)) {
+      return {
+        isValid: false,
+        error: `File type ${fileExtension} is not allowed. Allowed types: ${allowedTypes.join(', ')}`,
+      };
+    }
+
+    // Check if image upload is enabled for images
+    if (this.isImageFile(file) && !this.config.enableImageUpload) {
+      return {
+        isValid: false,
+        error: "Image upload is not enabled",
+      };
+    }
+
+    // Check if document upload is enabled for documents
+    if (this.isDocumentFile(file) && !this.config.enableDocumentUpload) {
+      return {
+        isValid: false,
+        error: "Document upload is not enabled",
+      };
+    }
+
+    return { isValid: true };
+  }
+
+  private isImageFile(file: File): boolean {
+    return file.type.startsWith('image/');
+  }
+
+  private isDocumentFile(file: File): boolean {
+    return file.type.startsWith('application/') || 
+           file.type.startsWith('text/') ||
+           file.name.endsWith('.pdf') ||
+           file.name.endsWith('.doc') ||
+           file.name.endsWith('.docx');
+  }
+
+  async uploadFile(
+    file: File,
+    onProgress?: (progress: number) => void
+  ): Promise<Attachment> {
+    const validation = this.validateFile(file);
+    if (!validation.isValid) {
+      throw new Error(validation.error);
+    }
+
+    try {
+      // For demo purposes, we'll simulate file upload
+      // In a real implementation, you would upload to your server or cloud storage
+      const attachment = await this.simulateFileUpload(file, onProgress);
+      return attachment;
+    } catch (error) {
+      throw new Error(`Failed to upload file: ${error}`);
+    }
+  }
+
+  private async simulateFileUpload(
+    file: File,
+    onProgress?: (progress: number) => void
+  ): Promise<Attachment> {
+    return new Promise((resolve, reject) => {
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress += Math.random() * 20;
+        if (progress >= 100) {
+          progress = 100;
+          clearInterval(interval);
+          
+          // Simulate successful upload
+          const attachment: Attachment = {
+            id: `file_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+            name: file.name,
+            type: this.getFileType(file),
+            url: URL.createObjectURL(file), // In real implementation, this would be the uploaded URL
+            size: file.size,
+            mimeType: file.type,
+          };
+          
+          resolve(attachment);
+        }
+        
+        onProgress?.(progress);
+      }, 100);
+    });
+  }
+
+  private getFileType(file: File): 'image' | 'document' | 'audio' | 'video' {
+    if (file.type.startsWith('image/')) return 'image';
+    if (file.type.startsWith('video/')) return 'video';
+    if (file.type.startsWith('audio/')) return 'audio';
+    return 'document';
+  }
+
+  async uploadToServer(
+    file: File,
+    endpoint: string,
+    onProgress?: (progress: number) => void
+  ): Promise<UploadResponse> {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      const formData = new FormData();
+      formData.append('file', file);
+
+      xhr.upload.addEventListener('progress', (event) => {
+        if (event.lengthComputable) {
+          const progress = (event.loaded / event.total) * 100;
+          onProgress?.(progress);
+        }
+      });
+
+      xhr.addEventListener('load', () => {
+        if (xhr.status === 200) {
+          try {
+            const response: UploadResponse = JSON.parse(xhr.responseText);
+            resolve(response);
+          } catch (error) {
+            reject(new Error('Invalid response format'));
+          }
+        } else {
+          reject(new Error(`Upload failed with status ${xhr.status}`));
+        }
+      });
+
+      xhr.addEventListener('error', () => {
+        reject(new Error('Upload failed'));
+      });
+
+      xhr.open('POST', endpoint);
+      xhr.send(formData);
+    });
+  }
+
+  formatFileSize(bytes: number): string {
+    if (bytes === 0) return '0 Bytes';
+    
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  }
+
+  getFileIcon(fileType: string): string {
+    switch (fileType) {
+      case 'image':
+        return '🖼️';
+      case 'document':
+        return '📄';
+      case 'audio':
+        return '🎵';
+      case 'video':
+        return '🎥';
+      default:
+        return '📎';
+    }
+  }
+
+  async compressImage(file: File, maxWidth: number = 800): Promise<File> {
+    return new Promise((resolve, reject) => {
+      if (!file.type.startsWith('image/')) {
+        resolve(file);
+        return;
+      }
+
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+
+      img.onload = () => {
+        const ratio = Math.min(maxWidth / img.width, maxWidth / img.height);
+        canvas.width = img.width * ratio;
+        canvas.height = img.height * ratio;
+
+        ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        canvas.toBlob(
+          (blob) => {
+            if (blob) {
+              const compressedFile = new File([blob], file.name, {
+                type: file.type,
+                lastModified: Date.now(),
+              });
+              resolve(compressedFile);
+            } else {
+              reject(new Error('Failed to compress image'));
+            }
+          },
+          file.type,
+          0.8
+        );
+      };
+
+      img.onerror = () => reject(new Error('Failed to load image'));
+      img.src = URL.createObjectURL(file);
+    });
+  }
+}

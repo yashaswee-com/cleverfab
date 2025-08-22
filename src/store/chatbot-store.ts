@@ -1,0 +1,377 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import { v4 as uuidv4 } from "uuid";
+import {
+  ChatbotStore,
+  ChatMessage,
+  AIState,
+  MicrophoneState,
+  ChatbotConfig,
+  DEFAULT_CONFIG,
+  Attachment,
+  UploadProgress,
+  AnalyticsData,
+} from "@/types/chatbot";
+import { StorageManager } from "@/utils/storage";
+import { GeminiService } from "@/lib/gemini";
+import { MicrophoneService } from "@/lib/microphone";
+import { AnalyticsService } from "@/lib/analytics";
+import { FileUploadService } from "@/lib/file-upload";
+
+interface ChatbotStoreState extends ChatbotStore {
+  config: ChatbotConfig;
+  geminiService: GeminiService | null;
+  microphoneService: MicrophoneService | null;
+  analyticsService: AnalyticsService | null;
+  fileUploadService: FileUploadService | null;
+  interimTranscript: string;
+  pendingAttachments: Attachment[];
+  initialize: (config?: Partial<ChatbotConfig>) => void;
+  updateConfig: (config: Partial<ChatbotConfig>) => void;
+}
+
+export const useChatbotStore = create<ChatbotStoreState>()(
+  persist(
+    (set, get) => ({
+      // Initial state
+      messages: [],
+      aiState: "idle",
+      microphoneState: {
+        isListening: false,
+        isPaused: false,
+        isPermissionGranted: false,
+        isSupported: false,
+      },
+      isOpen: false,
+      isLoading: false,
+      error: null,
+      config: DEFAULT_CONFIG,
+      geminiService: null,
+      microphoneService: null,
+      analyticsService: null,
+      fileUploadService: null,
+      interimTranscript: "",
+      pendingAttachments: [],
+      uploadProgress: [],
+      analytics: {
+        totalMessages: 0,
+        totalTokens: 0,
+        averageResponseTime: 0,
+        voiceMessages: 0,
+        fileUploads: 0,
+        sessionStartTime: new Date(),
+        lastActivity: new Date(),
+      },
+
+      // Initialize services
+      initialize: (config: Partial<ChatbotConfig> = {}) => {
+        const mergedConfig = { ...DEFAULT_CONFIG, ...config };
+
+        if (!mergedConfig.geminiApiKey) {
+          set({ error: "Gemini API key is required" });
+          return;
+        }
+
+                try {
+          const geminiService = new GeminiService(mergedConfig.geminiApiKey, mergedConfig);
+          const microphoneService = new MicrophoneService();
+          const analyticsService = new AnalyticsService();
+          const fileUploadService = new FileUploadService(mergedConfig);
+          
+          set({
+            config: mergedConfig,
+            geminiService,
+            microphoneService,
+            analyticsService,
+            fileUploadService,
+            microphoneState: microphoneService.getCurrentState(),
+            error: null,
+          });
+
+          // Track session start
+          analyticsService.trackSessionStart();
+
+          // Load conversation history if enabled
+          if (mergedConfig.enableConversationHistory) {
+            const history = StorageManager.loadChatHistory();
+            if (history.length > 0) {
+              set({ messages: history });
+            }
+          }
+        } catch (error: any) {
+          set({ error: error.message });
+        }
+      },
+
+              // Message actions
+        sendMessage: async (content: string, isVoice = false, attachments?: Attachment[]) => {
+          const { geminiService, config, messages, analyticsService } = get();
+          
+          if (!geminiService) {
+            set({ error: "Chatbot not initialized. Please check your API key." });
+            return;
+          }
+
+          if (!content.trim() && (!attachments || attachments.length === 0)) return;
+
+          const userMessage: ChatMessage = {
+            id: uuidv4(),
+            content: content.trim(),
+            role: "user",
+            timestamp: new Date(),
+            isVoice,
+            attachments,
+          };
+
+          set({
+            messages: [...messages, userMessage],
+            aiState: "thinking",
+            isLoading: true,
+            error: null,
+            interimTranscript: "",
+            pendingAttachments: [],
+          });
+
+          try {
+            // Track message sent
+            analyticsService?.trackMessageSent(isVoice, attachments);
+
+            // Get conversation history for context
+            const conversationHistory = config.enableConversationHistory
+              ? messages.slice(-config.maxHistoryLength!)
+              : [];
+
+            const startTime = Date.now();
+            const response = await geminiService.sendMessage(
+              content,
+              conversationHistory
+            );
+            const processingTime = Date.now() - startTime;
+            
+            const assistantMessage: ChatMessage = {
+              id: uuidv4(),
+              content: response.text,
+              role: "assistant",
+              timestamp: new Date(),
+              metadata: response.metadata,
+            };
+
+            const updatedMessages = [...get().messages, assistantMessage];
+            
+            set({
+              messages: updatedMessages,
+              aiState: "success",
+              isLoading: false,
+            });
+
+            // Track AI response
+            analyticsService?.trackAIResponse(
+              processingTime,
+              response.usage?.totalTokens || 0,
+              response.metadata?.model || "unknown"
+            );
+
+            // Save to localStorage if enabled
+            if (config.enableConversationHistory) {
+              StorageManager.saveChatHistory(updatedMessages);
+            }
+          } catch (error: any) {
+            set({
+              aiState: "error",
+              isLoading: false,
+              error: error.message || "Failed to send message",
+            });
+            
+            // Track error
+            analyticsService?.trackError(error.message, "send_message");
+          }
+        },
+
+      clearConversation: () => {
+        const { config } = get();
+        set({ messages: [] });
+
+        if (config.enableConversationHistory) {
+          StorageManager.clearChatHistory();
+        }
+      },
+
+      // UI actions
+      toggleChat: () => {
+        set((state) => ({ isOpen: !state.isOpen }));
+      },
+
+      openChat: () => {
+        set({ isOpen: true });
+      },
+
+      closeChat: () => {
+        set({ isOpen: false });
+      },
+
+      // Voice actions
+      startListening: async () => {
+        const { microphoneService } = get();
+
+        if (!microphoneService) {
+          set({ error: "Microphone service not available" });
+          return;
+        }
+
+        const onTranscript = (transcript: string, isFinal: boolean) => {
+          if (isFinal) {
+            get().sendMessage(transcript, true);
+          } else {
+            set({ interimTranscript: transcript });
+          }
+        };
+
+        const onError = (error: string) => {
+          set({ error });
+        };
+
+        const newState = await microphoneService.startListening(
+          onTranscript,
+          onError
+        );
+        set({ microphoneState: newState });
+      },
+
+      stopListening: () => {
+        const { microphoneService } = get();
+
+        if (microphoneService) {
+          const newState = microphoneService.stopListening();
+          set({
+            microphoneState: newState,
+            interimTranscript: "",
+          });
+        }
+      },
+
+      pauseListening: () => {
+        const { microphoneService } = get();
+
+        if (microphoneService) {
+          const newState = microphoneService.pauseListening();
+          set({ microphoneState: newState });
+        }
+      },
+
+      resumeListening: async () => {
+        const { microphoneService } = get();
+
+        if (!microphoneService) return;
+
+        const onTranscript = (transcript: string, isFinal: boolean) => {
+          if (isFinal) {
+            get().sendMessage(transcript, true);
+          } else {
+            set({ interimTranscript: transcript });
+          }
+        };
+
+        const onError = (error: string) => {
+          set({ error });
+        };
+
+        const newState = await microphoneService.resumeListening(
+          onTranscript,
+          onError
+        );
+        set({ microphoneState: newState });
+      },
+
+      // Error handling
+      retryLastMessage: async () => {
+        const { messages } = get();
+        const lastUserMessage = messages
+          .filter((msg) => msg.role === "user")
+          .pop();
+
+        if (lastUserMessage) {
+          set({ error: null });
+          await get().sendMessage(
+            lastUserMessage.content,
+            lastUserMessage.isVoice
+          );
+        }
+      },
+
+      clearError: () => {
+        set({ error: null });
+      },
+
+              // Configuration
+        updateConfig: (newConfig: Partial<ChatbotConfig>) => {
+          const currentConfig = get().config;
+          const updatedConfig = { ...currentConfig, ...newConfig };
+
+          set({ config: updatedConfig });
+          StorageManager.saveConfig(updatedConfig);
+
+          // Reinitialize if API key changed and is not empty
+          if (
+            newConfig.geminiApiKey &&
+            newConfig.geminiApiKey.trim() !== "" &&
+            newConfig.geminiApiKey !== currentConfig.geminiApiKey
+          ) {
+            get().initialize(updatedConfig);
+          }
+        },
+
+        // File upload actions
+        uploadFile: async (file: File) => {
+          const { fileUploadService, analyticsService } = get();
+          
+          if (!fileUploadService) {
+            throw new Error("File upload service not available");
+          }
+
+          try {
+            const attachment = await fileUploadService.uploadFile(file, (progress) => {
+              // Update upload progress
+              set((state) => ({
+                uploadProgress: state.uploadProgress.map((up) =>
+                  up.fileName === file.name ? { ...up, progress } : up
+                ),
+              }));
+            });
+
+            // Track file upload
+            analyticsService?.trackFileUpload(file.type, file.size);
+            
+            return attachment;
+          } catch (error: any) {
+            throw new Error(`Upload failed: ${error.message}`);
+          }
+        },
+
+        removeAttachment: (attachmentId: string) => {
+          set((state) => ({
+            pendingAttachments: state.pendingAttachments.filter(
+              (att) => att.id !== attachmentId
+            ),
+          }));
+        },
+
+        // Analytics
+        trackEvent: (event: string, data?: any) => {
+          const { analyticsService } = get();
+          analyticsService?.trackEvent(event, data);
+        },
+
+        getAnalytics: () => {
+          const { analyticsService } = get();
+          return analyticsService?.getAnalytics() || get().analytics;
+        },
+    }),
+    {
+      name: "portfolio-chatbot-storage",
+      partialize: (state) => ({
+        messages: state.messages,
+        config: state.config,
+      }),
+    }
+  )
+);

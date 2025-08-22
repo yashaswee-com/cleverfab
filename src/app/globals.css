@@ -1,0 +1,202 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222.2 84% 4.9%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96%;
+    --accent-foreground: 222.2 84% 4.9%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 84% 4.9%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 224.3 76.3% 94.1%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Chatbot specific styles */
+.chatbot-container {
+  @apply fixed z-50;
+}
+
+.chatbot-button {
+  @apply relative flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-all duration-200 hover:scale-105 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2;
+}
+
+.chatbot-button:active {
+  @apply scale-95;
+}
+
+.chatbot-window {
+  @apply fixed bottom-20 right-4 z-50 h-96 w-80 rounded-lg border bg-background shadow-xl transition-all duration-300;
+}
+
+.chatbot-messages {
+  @apply flex h-full flex-col overflow-hidden;
+}
+
+.chatbot-header {
+  @apply flex items-center justify-between border-b bg-muted/50 px-4 py-3;
+}
+
+.chatbot-messages-container {
+  @apply flex-1 overflow-y-auto p-4 space-y-4;
+}
+
+.chatbot-input-container {
+  @apply border-t bg-muted/30 p-4;
+}
+
+.chatbot-input {
+  @apply flex items-center gap-2;
+}
+
+.chatbot-textarea {
+  @apply flex-1 resize-none rounded-md border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary;
+}
+
+.chatbot-send-button {
+  @apply flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground transition-colors hover:bg-primary/90;
+}
+
+.chatbot-voice-button {
+  @apply flex h-8 w-8 items-center justify-center rounded-md border bg-background transition-colors hover:bg-muted;
+}
+
+.chatbot-voice-button.listening {
+  @apply bg-destructive text-destructive-foreground animate-pulse;
+}
+
+.chatbot-message {
+  @apply flex gap-3;
+}
+
+.chatbot-message.user {
+  @apply flex-row-reverse;
+}
+
+.chatbot-message-content {
+  @apply max-w-[80%] rounded-lg px-3 py-2 text-sm;
+}
+
+.chatbot-message.user .chatbot-message-content {
+  @apply bg-primary text-primary-foreground;
+}
+
+.chatbot-message.assistant .chatbot-message-content {
+  @apply bg-muted text-foreground;
+}
+
+.chatbot-message-time {
+  @apply text-xs text-muted-foreground mt-1;
+}
+
+.chatbot-typing-indicator {
+  @apply flex items-center gap-1 px-3 py-2;
+}
+
+.chatbot-typing-dot {
+  @apply h-2 w-2 rounded-full bg-muted-foreground animate-bounce;
+}
+
+.chatbot-typing-dot:nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.chatbot-typing-dot:nth-child(3) {
+  animation-delay: 0.2s;
+}
+
+.chatbot-error {
+  @apply rounded-md bg-destructive/10 border border-destructive/20 px-3 py-2 text-sm text-destructive;
+}
+
+.chatbot-clear-button {
+  @apply text-xs text-muted-foreground hover:text-foreground transition-colors;
+}
+
+/* Responsive design */
+@media (max-width: 640px) {
+  .chatbot-window {
+    @apply bottom-16 right-2 h-80 w-72;
+  }
+
+  .chatbot-button {
+    @apply h-12 w-12;
+  }
+}
+
+/* Animation classes */
+.chatbot-slide-in {
+  animation: slide-in 0.3s ease-out;
+}
+
+.chatbot-slide-out {
+  animation: slide-out 0.3s ease-out;
+}
+
+.chatbot-fade-in {
+  animation: fade-in 0.3s ease-out;
+}
+
+/* Voice input styles */
+.chatbot-voice-indicator {
+  @apply absolute inset-0 flex items-center justify-center rounded-full bg-destructive/20;
+}
+
+.chatbot-voice-pulse {
+  @apply absolute inset-0 rounded-full border-2 border-destructive animate-pulse-ring;
+}
+
+/* Loading states */
+.chatbot-loading {
+  @apply opacity-50 pointer-events-none;
+}
+
+.chatbot-loading-spinner {
+  @apply animate-spin h-4 w-4;
+}
