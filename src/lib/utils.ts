@@ -2,7 +2,11 @@ import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+  // First use clsx to merge the inputs
+  const merged = clsx(inputs);
+  // Split by spaces, remove duplicates, then join back
+  const uniqueClasses = [...new Set(merged.split(" "))].join(" ");
+  return twMerge(uniqueClasses);
 }
 
 export function formatTime(date: Date | string): string {
@@ -82,7 +86,7 @@ export function isValidApiKey(key: string): boolean {
 
 export function truncateText(text: string, maxLength: number): string {
   if (text.length <= maxLength) return text;
-  return text.slice(0, maxLength) + "...";
+  return text.slice(0, maxLength - 3) + "...";
 }
 
 export function sanitizeInput(input: string): string {

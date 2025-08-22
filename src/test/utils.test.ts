@@ -194,7 +194,7 @@ describe("Utility Functions", () => {
       const truncated = truncateText(longText, 20);
 
       expect(truncated.length).toBeLessThanOrEqual(23); // 20 + '...'
-      expect(truncated).toMatch(/...$/);
+      expect(truncated).toMatch(/\.\.\.$/);
     });
 
     it("should not truncate short text", () => {
@@ -202,7 +202,7 @@ describe("Utility Functions", () => {
       const result = truncateText(shortText, 20);
 
       expect(result).toBe(shortText);
-      expect(result).not.toMatch(/...$/);
+      expect(result).not.toMatch(/\.\.\.$/);
     });
 
     it("should handle exact length", () => {

@@ -11,6 +11,7 @@ describe("StorageManager", () => {
 
   afterEach(() => {
     localStorage.clear();
+    vi.restoreAllMocks();
   });
 
   describe("saveChatHistory", () => {
@@ -51,19 +52,29 @@ describe("StorageManager", () => {
         },
       ];
 
-      // Mock localStorage to throw an error
+      // Mock localStorage to throw an error during the actual operation
       const consoleSpy = vi
         .spyOn(console, "error")
         .mockImplementation(() => {});
-      vi.spyOn(localStorage, "setItem").mockImplementation(() => {
-        throw new Error("Storage error");
-      });
+
+      // Mock setItem to throw an error when called with the actual key
+      const setItemSpy = vi
+        .spyOn(localStorage, "setItem")
+        .mockImplementation((key, value) => {
+          if (key === "portfolio-chatbot-history") {
+            throw new Error("Storage error");
+          }
+          // Allow the test key to work for isAvailable check
+          return;
+        });
 
       expect(() => StorageManager.saveChatHistory(messages)).not.toThrow();
       expect(consoleSpy).toHaveBeenCalledWith(
         "Failed to save chat history:",
         expect.any(Error)
       );
+
+      setItemSpy.mockRestore();
     });
   });
 
@@ -107,9 +118,11 @@ describe("StorageManager", () => {
       const consoleSpy = vi
         .spyOn(console, "error")
         .mockImplementation(() => {});
-      vi.spyOn(localStorage, "getItem").mockImplementation(() => {
-        throw new Error("Storage error");
-      });
+      const getItemSpy = vi
+        .spyOn(localStorage, "getItem")
+        .mockImplementation(() => {
+          throw new Error("Storage error");
+        });
 
       const loaded = StorageManager.loadChatHistory();
       expect(loaded).toEqual([]);
@@ -117,6 +130,8 @@ describe("StorageManager", () => {
         "Failed to load chat history:",
         expect.any(Error)
       );
+
+      getItemSpy.mockRestore();
     });
 
     it("should handle invalid JSON gracefully", () => {
@@ -148,15 +163,25 @@ describe("StorageManager", () => {
       const consoleSpy = vi
         .spyOn(console, "error")
         .mockImplementation(() => {});
-      vi.spyOn(localStorage, "removeItem").mockImplementation(() => {
-        throw new Error("Storage error");
-      });
+
+      // Mock removeItem to throw an error when called with the actual key
+      const removeItemSpy = vi
+        .spyOn(localStorage, "removeItem")
+        .mockImplementation(key => {
+          if (key === "portfolio-chatbot-history") {
+            throw new Error("Storage error");
+          }
+          // Allow other keys to work normally
+          return;
+        });
 
       expect(() => StorageManager.clearChatHistory()).not.toThrow();
       expect(consoleSpy).toHaveBeenCalledWith(
         "Failed to clear chat history:",
         expect.any(Error)
       );
+
+      removeItemSpy.mockRestore();
     });
   });
 
@@ -220,10 +245,11 @@ describe("StorageManager", () => {
 
     it("should handle localStorage unavailability gracefully", () => {
       // Mock localStorage to be unavailable by making setItem throw
-      const originalSetItem = localStorage.setItem;
-      vi.spyOn(localStorage, "setItem").mockImplementation(() => {
-        throw new Error("localStorage not available");
-      });
+      const setItemSpy = vi
+        .spyOn(localStorage, "setItem")
+        .mockImplementation(() => {
+          throw new Error("localStorage not available");
+        });
 
       const consoleSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
 
@@ -239,8 +265,7 @@ describe("StorageManager", () => {
       StorageManager.saveChatHistory(messages);
       expect(consoleSpy).toHaveBeenCalledWith("localStorage is not available");
 
-      // Restore original setItem
-      localStorage.setItem = originalSetItem;
+      setItemSpy.mockRestore();
     });
   });
 });

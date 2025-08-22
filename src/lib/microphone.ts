@@ -13,11 +13,15 @@ export class MicrophoneService {
   }
 
   private checkSupport(): boolean {
+    const SpeechRecognition =
+      (globalThis as any).SpeechRecognition ||
+      (globalThis as any).webkitSpeechRecognition;
+
     return !!(
       navigator.mediaDevices &&
       typeof navigator.mediaDevices.getUserMedia === "function" &&
-      ("SpeechRecognition" in globalThis ||
-        "webkitSpeechRecognition" in globalThis)
+      SpeechRecognition &&
+      typeof SpeechRecognition === "function"
     );
   }
 
@@ -27,6 +31,12 @@ export class MicrophoneService {
     const SpeechRecognition =
       (globalThis as any).SpeechRecognition ||
       (globalThis as any).webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      console.warn("SpeechRecognition is not available");
+      return;
+    }
+
     this.recognition = new SpeechRecognition();
 
     this.recognition.continuous = true;
@@ -69,6 +79,11 @@ export class MicrophoneService {
     const hasPermission = await this.requestPermission();
     if (!hasPermission) {
       onError("Microphone permission is required for voice input");
+      return this.getCurrentState();
+    }
+
+    if (!this.recognition) {
+      onError("Speech recognition is not available");
       return this.getCurrentState();
     }
 
