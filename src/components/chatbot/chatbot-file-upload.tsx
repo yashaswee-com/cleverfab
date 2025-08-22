@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useRef, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Paperclip, X, Upload, File, Image, FileText } from "lucide-react";
 import { useChatbotStore } from "@/store/chatbot-store";
 import { Attachment } from "@/types/chatbot";
 import { cn } from "@/lib/utils";
+import { audioManager } from "@/lib/audio";
 
 const formatFileSize = (bytes: number) => {
   if (bytes === 0) return "0 Bytes";
@@ -48,8 +50,10 @@ export function ChatbotFileUpload({
         }
 
         onAttachmentsChange([...pendingAttachments, ...newAttachments]);
+        await audioManager.playMessageSent();
       } catch (error: any) {
         console.error("File upload failed:", error);
+        await audioManager.playError();
         // You could show a toast notification here
       } finally {
         setUploading(false);
@@ -89,11 +93,12 @@ export function ChatbotFileUpload({
   );
 
   const handleRemoveAttachment = useCallback(
-    (attachmentId: string) => {
+    async (attachmentId: string) => {
       removeAttachment(attachmentId);
       onAttachmentsChange(
         pendingAttachments.filter(att => att.id !== attachmentId)
       );
+      await audioManager.playError();
     },
     [removeAttachment, pendingAttachments, onAttachmentsChange]
   );
@@ -123,9 +128,14 @@ export function ChatbotFileUpload({
   }
 
   return (
-    <div className="space-y-2">
+    <motion.div
+      className="space-y-2"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+    >
       {/* File Upload Area */}
-      <div
+      <motion.div
         className={cn(
           "relative border-2 border-dashed rounded-lg p-4 text-center transition-colors",
           isDragOver
@@ -136,6 +146,9 @@ export function ChatbotFileUpload({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
+        whileHover={{ scale: 1.02 }}
+        whileTap={{ scale: 0.98 }}
+        animate={isDragOver ? { scale: 1.05 } : {}}
       >
         <input
           ref={fileInputReference}
@@ -148,60 +161,94 @@ export function ChatbotFileUpload({
         />
 
         <div className="flex flex-col items-center gap-2">
-          {uploading ? (
-            <>
-              <Upload className="h-6 w-6 animate-pulse text-primary" />
-              <p className="text-sm text-muted-foreground">Uploading...</p>
-            </>
-          ) : (
-            <>
-              <Paperclip className="h-6 w-6 text-muted-foreground" />
-              <div>
-                <p className="text-sm font-medium">
-                  Drop files here or click to upload
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Max size: {config.maxFileSize}MB
-                </p>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Attachments List */}
-      {pendingAttachments.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-xs font-medium text-muted-foreground">
-            Attachments ({pendingAttachments.length})
-          </p>
-          <div className="space-y-1">
-            {pendingAttachments.map(attachment => (
-              <div
-                key={attachment.id}
-                className="flex items-center gap-2 p-2 bg-muted/50 rounded-md"
+          <AnimatePresence mode="wait">
+            {uploading ? (
+              <motion.div
+                key="uploading"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ duration: 0.2 }}
               >
-                {getFileIcon(attachment.type)}
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">
-                    {attachment.name}
+                <motion.div
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                >
+                  <Upload className="h-6 w-6 text-primary" />
+                </motion.div>
+                <p className="text-sm text-muted-foreground">Uploading...</p>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="upload-ready"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ duration: 0.2 }}
+              >
+                <Paperclip className="h-6 w-6 text-muted-foreground" />
+                <div>
+                  <p className="text-sm font-medium">
+                    Drop files here or click to upload
                   </p>
-                  <p className="text-xs text-muted-foreground">
-                    {formatFileSize(attachment.size)}
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Max size: {config.maxFileSize}MB
                   </p>
                 </div>
-                <button
-                  onClick={() => handleRemoveAttachment(attachment.id)}
-                  className="p-1 hover:bg-muted rounded"
-                  disabled={disabled}
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </div>
-            ))}
-          </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
-      )}
-    </div>
+      </motion.div>
+
+      {/* Attachments List */}
+      <AnimatePresence>
+        {pendingAttachments.length > 0 && (
+          <motion.div
+            className="space-y-2"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            <p className="text-xs font-medium text-muted-foreground">
+              Attachments ({pendingAttachments.length})
+            </p>
+            <div className="space-y-1">
+              {pendingAttachments.map((attachment, index) => (
+                <motion.div
+                  key={attachment.id}
+                  className="flex items-center gap-2 p-2 bg-muted/50 rounded-md"
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 20 }}
+                  transition={{ delay: index * 0.1, duration: 0.2 }}
+                  whileHover={{ scale: 1.02 }}
+                >
+                  {getFileIcon(attachment.type)}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium truncate">
+                      {attachment.name}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {formatFileSize(attachment.size)}
+                    </p>
+                  </div>
+                  <motion.button
+                    onClick={() => handleRemoveAttachment(attachment.id)}
+                    className="p-1 hover:bg-muted rounded"
+                    disabled={disabled}
+                    whileHover={{ scale: 1.2 }}
+                    whileTap={{ scale: 0.9 }}
+                  >
+                    <X className="h-3 w-3" />
+                  </motion.button>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 }

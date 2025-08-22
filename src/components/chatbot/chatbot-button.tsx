@@ -9,28 +9,39 @@ interface ChatbotButtonProperties {
 }
 
 export function ChatbotButton({ onClick, isOpen }: ChatbotButtonProperties) {
-  return (
-    <button
-      onClick={onClick}
-      className={cn(
-        "chatbot-button",
-        isOpen && "bg-destructive hover:bg-destructive/90"
-      )}
-      aria-label={isOpen ? "Close chat" : "Open chat"}
-      title={isOpen ? "Close chat" : "Open chat"}
-    >
-      {isOpen ? (
-        <X className="h-6 w-6" />
-      ) : (
-        <MessageCircle className="h-6 w-6" />
-      )}
+  // Detect platform for keyboard shortcut
+  const isMac =
+    typeof navigator !== "undefined" &&
+    navigator.platform.toUpperCase().includes("MAC");
+  const shortcutKey = isMac ? "⌘" : "Ctrl";
 
-      {/* Notification badge */}
-      {!isOpen && (
-        <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center animate-pulse">
-          !
-        </span>
-      )}
-    </button>
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <button
+        onClick={onClick}
+        className={cn(
+          "chatbot-button",
+          isOpen && "bg-destructive hover:bg-destructive/90"
+        )}
+        aria-label={isOpen ? "Close chat" : "Open chat"}
+        title={isOpen ? "Close chat" : "Open chat"}
+      >
+        {isOpen ? (
+          <X className="h-6 w-6" />
+        ) : (
+          <MessageCircle className="h-6 w-6" />
+        )}
+
+        {/* Notification badge */}
+        {!isOpen && (
+          <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center animate-pulse">
+            !
+          </span>
+        )}
+      </button>
+
+      {/* Keyboard shortcut label */}
+      <span className="chatbot-shortcut-label">{shortcutKey} + C</span>
+    </div>
   );
 }

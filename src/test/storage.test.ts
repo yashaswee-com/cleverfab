@@ -60,7 +60,7 @@ describe("StorageManager", () => {
       // Mock setItem to throw an error when called with the actual key
       const setItemSpy = vi
         .spyOn(localStorage, "setItem")
-        .mockImplementation((key, value) => {
+        .mockImplementation(key => {
           if (key === "portfolio-chatbot-history") {
             throw new Error("Storage error");
           }

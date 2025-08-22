@@ -47,6 +47,8 @@ export interface ChatbotConfig {
   subtitle?: string;
   placeholder?: string;
   welcomeMessage?: string;
+  name?: string;
+  avatar?: string;
 
   // Features
   enableVoiceInput?: boolean;
@@ -54,6 +56,7 @@ export interface ChatbotConfig {
   maxHistoryLength?: number;
   enableFileUpload?: boolean;
   enableRichFormatting?: boolean;
+  enableMarkdown?: boolean;
   enableAnalytics?: boolean;
 
   // AI Configuration
@@ -217,11 +220,14 @@ export const DEFAULT_CONFIG: ChatbotConfig = {
   placeholder: "Type your message...",
   welcomeMessage:
     "Hello! I'm here to help. What would you like to know about my work?",
+  name: "AI Assistant",
+  avatar: "",
   enableVoiceInput: true,
   enableConversationHistory: true,
   maxHistoryLength: 50,
   enableFileUpload: true,
   enableRichFormatting: true,
+  enableMarkdown: true,
   enableAnalytics: false,
   customPrompt: "",
   systemMessage:

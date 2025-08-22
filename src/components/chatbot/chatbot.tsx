@@ -32,6 +32,26 @@ export function Chatbot() {
     }
   }, [error, clearError]);
 
+  // Handle keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      // Cmd/Ctrl + C to toggle chat
+      if ((event.metaKey || event.ctrlKey) && event.key === "c") {
+        event.preventDefault();
+        toggleChat();
+      }
+
+      // Escape to close chat
+      if (event.key === "Escape" && isOpen) {
+        event.preventDefault();
+        toggleChat();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, toggleChat]);
+
   // Don't render if no API key
   if (!config.geminiApiKey) {
     return null;

@@ -1,8 +1,15 @@
 "use client";
 
+import { useEffect } from "react";
+import { motion } from "framer-motion";
 import { ChatMessage } from "@/types/chatbot";
 import { getRelativeTime, cn } from "@/lib/utils";
 import { Mic, File, Image, FileText, ExternalLink } from "lucide-react";
+import { audioManager } from "@/lib/audio";
+import { ChatbotAvatar } from "./chatbot-avatar";
+import { ChatbotMarkdown } from "./chatbot-markdown";
+import { ChatbotCopyButton } from "./chatbot-copy-button";
+import { useChatbotStore } from "@/store/chatbot-store";
 
 const formatFileSize = (bytes: number) => {
   if (bytes === 0) return "0 Bytes";
@@ -21,7 +28,21 @@ interface ChatbotMessageProperties {
 }
 
 export function ChatbotMessage({ message }: ChatbotMessageProperties) {
+  const { config } = useChatbotStore();
   const isUser = message.role === "user";
+
+  // Play sound effect when message appears
+  useEffect(() => {
+    const playMessageSound = async () => {
+      await (isUser
+        ? audioManager.playMessageSent()
+        : audioManager.playMessageReceived());
+    };
+
+    // Small delay to ensure the message is rendered
+    const timer = setTimeout(playMessageSound, 100);
+    return () => clearTimeout(timer);
+  }, [isUser]);
 
   const getFileIcon = (type: string) => {
     switch (type) {
@@ -91,20 +112,82 @@ export function ChatbotMessage({ message }: ChatbotMessageProperties) {
   };
 
   return (
-    <div className={cn("chatbot-message", isUser ? "user" : "assistant")}>
-      <div className="chatbot-message-content">
-        <div className="flex items-start gap-2">
-          {message.isVoice && <Mic className="h-3 w-3 mt-0.5 flex-shrink-0" />}
-          <div className="flex-1">
-            <p className="whitespace-pre-wrap">{message.content}</p>
-            {renderAttachments()}
-            {renderMetadata()}
-            <p className="chatbot-message-time">
-              {getRelativeTime(message.timestamp)}
-            </p>
+    <motion.div
+      className={cn("chatbot-message", isUser ? "user" : "assistant")}
+      initial={{ opacity: 0, y: 20, scale: 0.95 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{
+        duration: 0.3,
+        ease: "easeOut",
+        type: "spring",
+        stiffness: 100,
+        damping: 15,
+      }}
+      whileHover={{ scale: 1.02 }}
+      layout
+    >
+      <motion.div
+        className="chatbot-message-content"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.1, duration: 0.2 }}
+      >
+        <div className="flex items-start gap-3">
+          <ChatbotAvatar
+            avatar={isUser ? undefined : config.avatar}
+            name={isUser ? undefined : config.name}
+            role={message.role}
+            size="sm"
+            className={isUser ? "order-2" : ""}
+          />
+          <div className="flex items-start gap-2 flex-1">
+            {message.isVoice && (
+              <motion.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+              >
+                <Mic className="h-3 w-3 mt-0.5 flex-shrink-0" />
+              </motion.div>
+            )}
+            <div className="flex-1">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex-1">
+                  {config.enableMarkdown ? (
+                    <ChatbotMarkdown
+                      content={message.content}
+                      className="text-sm"
+                    />
+                  ) : (
+                    <motion.p
+                      className="whitespace-pre-wrap text-sm"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: 0.15, duration: 0.3 }}
+                    >
+                      {message.content}
+                    </motion.p>
+                  )}
+                </div>
+                <ChatbotCopyButton
+                  content={message.content}
+                  className="flex-shrink-0 mt-1"
+                />
+              </div>
+              {renderAttachments()}
+              {renderMetadata()}
+              <motion.p
+                className="chatbot-message-time"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.3, duration: 0.2 }}
+              >
+                {getRelativeTime(message.timestamp)}
+              </motion.p>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

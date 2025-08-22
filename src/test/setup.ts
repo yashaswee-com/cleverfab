@@ -77,6 +77,30 @@ Object.defineProperty(globalThis, "matchMedia", {
   })),
 });
 
+// Mock URL.createObjectURL and URL.revokeObjectURL
+Object.defineProperty(globalThis, "URL", {
+  value: {
+    createObjectURL: vi.fn().mockReturnValue("blob:mock-url"),
+    revokeObjectURL: vi.fn(),
+  },
+  writable: true,
+});
+
+// Mock document.createElement for analytics export
+const originalCreateElement = document.createElement;
+document.createElement = vi.fn((tagName: string) => {
+  if (tagName === "a") {
+    return {
+      href: "",
+      download: "",
+      append: vi.fn(),
+      click: vi.fn(),
+      remove: vi.fn(),
+    } as any;
+  }
+  return originalCreateElement.call(document, tagName);
+});
+
 // Mock console methods to reduce noise in tests
 globalThis.console = {
   ...console,

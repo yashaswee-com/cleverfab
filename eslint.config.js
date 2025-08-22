@@ -56,6 +56,11 @@ export default [
         HTMLInputElement: "readonly",
         HTMLTextAreaElement: "readonly",
         HTMLDivElement: "readonly",
+        HTMLImageElement: "readonly",
+        AudioContext: "readonly",
+        AudioBuffer: "readonly",
+        KeyboardEvent: "readonly",
+        Event: "readonly",
 
         // Node.js globals
         process: "readonly",
