@@ -1,12 +1,10 @@
-"use client";
-
 import { useState, useEffect, useCallback, RefObject } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { audioManager } from "@/lib/audio";
 
 interface ChatbotScrollButtonProps {
-  messagesContainerRef?: RefObject<HTMLDivElement>;
+  messagesContainerRef?: RefObject<HTMLDivElement | null>;
 }
 
 export function ChatbotScrollButton({

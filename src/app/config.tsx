@@ -1,0 +1,15 @@
+export const config = {
+  geminiApiKey: "test-api-key-for-demo",
+  title: "Test Chatbot",
+  subtitle: "Testing in Next.js with React 19",
+  welcomeMessage:
+    "Hello! This is a test of our chatbot component in a Next.js project.",
+  enableVoiceInput: true,
+  enableFileUpload: true,
+  enableMarkdown: true,
+  theme: "auto" as const,
+  position: {
+    desktop: { bottom: "2rem", right: "2rem" },
+    mobile: { bottom: "1rem", right: "1rem" },
+  },
+};

@@ -5,7 +5,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Portfolio Chatbot Demo",
+  title: "Chatbot Demo",
   description:
     "A WhatsApp-style chatbot for portfolio websites with voice input and Gemini AI integration",
   keywords: [
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     "react",
     "nextjs",
   ],
-  authors: [{ name: "Your Name" }],
+  authors: [{ name: "Yashaswee Kesharwani" }],
   viewport: "width=device-width, initial-scale=1",
 };
 

@@ -1,5 +1,3 @@
-"use client";
-
 import { useState, useRef, useEffect } from "react";
 import { useChatbotStore } from "@/store/chatbot-store";
 import { ChatbotButton } from "@/components/chatbot/chatbot-button";

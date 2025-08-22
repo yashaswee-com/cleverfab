@@ -1,5 +1,3 @@
-"use client";
-
 import { motion } from "framer-motion";
 import { useChatbotStore } from "@/store/chatbot-store";
 import { ChatbotAvatar } from "./chatbot-avatar";

@@ -1,5 +1,3 @@
-"use client";
-
 import { ChatbotHeader } from "@/components/chatbot/chatbot-header";
 import { ChatbotMessages } from "@/components/chatbot/chatbot-messages";
 import { ChatbotInput } from "@/components/chatbot/chatbot-input";

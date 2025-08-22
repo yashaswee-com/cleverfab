@@ -1,5 +1,3 @@
-"use client";
-
 import { motion } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
