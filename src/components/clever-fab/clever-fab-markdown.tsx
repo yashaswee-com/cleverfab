@@ -3,12 +3,15 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { cn } from "@/lib/utils";
 
-interface ChatbotMarkdownProps {
+interface CleverFABMarkdownProps {
   content: string;
   className?: string;
 }
 
-export function ChatbotMarkdown({ content, className }: ChatbotMarkdownProps) {
+export function CleverFABMarkdown({
+  content,
+  className,
+}: CleverFABMarkdownProps) {
   return (
     <motion.div
       className={cn("prose prose-sm max-w-none", className)}

@@ -1,15 +1,15 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Send, Mic, MicOff, Loader2, Paperclip } from "lucide-react";
-import { useChatbotStore } from "@/store/chatbot-store";
-import { ChatbotFileUpload } from "./chatbot-file-upload";
-import { ChatbotScrollButton } from "./chatbot-scroll-button";
-import { ChatbotAudioVisualizer } from "./chatbot-audio-visualizer";
-import { Attachment } from "@/types/chatbot";
+import { useCleverFABStore } from "@/store/clever-fab-store";
+import { CleverFABFileUpload } from "./clever-fab-file-upload";
+import { CleverFABScrollButton } from "./clever-fab-scroll-button";
+import { CleverFABAudioVisualizer } from "./clever-fab-audio-visualizer";
+import { Attachment } from "@/types/clever-fab";
 import { cn } from "@/lib/utils";
 import { audioManager } from "@/lib/audio";
 
-export function ChatbotInput() {
+export function CleverFABInput() {
   const {
     sendMessageStreaming,
     startListening,
@@ -17,7 +17,7 @@ export function ChatbotInput() {
     microphoneState,
     isLoading,
     config,
-  } = useChatbotStore();
+  } = useCleverFABStore();
 
   const [inputValue, setInputValue] = useState("");
   const [isComposing, setIsComposing] = useState(false);
@@ -107,11 +107,11 @@ export function ChatbotInput() {
   };
 
   return (
-    <div className="chatbot-input-container relative">
+    <div className="clever-fab-input-container relative">
       {/* File Upload Section */}
       {showFileUpload && (
         <div className="mb-4">
-          <ChatbotFileUpload
+          <CleverFABFileUpload
             onAttachmentsChange={handleAttachmentsChange}
             disabled={isLoading}
           />
@@ -120,7 +120,7 @@ export function ChatbotInput() {
 
       <AnimatePresence mode="wait">
         {isRecording && config.enableVoiceInput && isVoiceSupported ? (
-          <ChatbotAudioVisualizer
+          <CleverFABAudioVisualizer
             isRecording={isRecording}
             onStopRecording={handleStopRecording}
             onSendRecording={handleSendRecording}
@@ -128,7 +128,7 @@ export function ChatbotInput() {
           />
         ) : (
           <motion.div
-            className="chatbot-input"
+            className="clever-fab-input"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
@@ -142,7 +142,7 @@ export function ChatbotInput() {
               onCompositionStart={() => setIsComposing(true)}
               onCompositionEnd={() => setIsComposing(false)}
               placeholder={config.placeholder || "Type your message..."}
-              className="chatbot-textarea"
+              className="clever-fab-textarea"
               rows={1}
               disabled={isLoading}
             />
@@ -154,7 +154,7 @@ export function ChatbotInput() {
                   onClick={handleFileUploadToggle}
                   disabled={isLoading}
                   className={cn(
-                    "chatbot-voice-button",
+                    "clever-fab-voice-button",
                     showFileUpload && "bg-primary text-primary-foreground"
                   )}
                   title="Attach files"
@@ -170,7 +170,7 @@ export function ChatbotInput() {
                   onClick={handleVoiceToggle}
                   disabled={isLoading}
                   className={cn(
-                    "chatbot-voice-button",
+                    "clever-fab-voice-button",
                     isListening && "listening"
                   )}
                   title={isListening ? "Stop listening" : "Start voice input"}
@@ -217,7 +217,7 @@ export function ChatbotInput() {
                 onClick={handleSend}
                 disabled={!canSend}
                 className={cn(
-                  "chatbot-send-button",
+                  "clever-fab-send-button",
                   !canSend && "opacity-50 cursor-not-allowed"
                 )}
                 title="Send message"
@@ -258,7 +258,7 @@ export function ChatbotInput() {
       </AnimatePresence>
 
       {/* Scroll to bottom button */}
-      <ChatbotScrollButton messagesContainerRef={messagesContainerRef} />
+      <CleverFABScrollButton messagesContainerRef={messagesContainerRef} />
     </div>
   );
 }

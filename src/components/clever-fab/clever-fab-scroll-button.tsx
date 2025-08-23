@@ -3,19 +3,21 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { audioManager } from "@/lib/audio";
 
-interface ChatbotScrollButtonProps {
+interface CleverFABScrollButtonProps {
   messagesContainerRef?: RefObject<HTMLDivElement | null>;
 }
 
-export function ChatbotScrollButton({
+export function CleverFABScrollButton({
   messagesContainerRef,
-}: ChatbotScrollButtonProps) {
+}: CleverFABScrollButtonProps) {
   const [isVisible, setIsVisible] = useState(false);
 
   const scrollToBottom = useCallback(async () => {
     const container =
       messagesContainerRef?.current ||
-      (document.querySelector(".chatbot-messages-container") as HTMLDivElement);
+      (document.querySelector(
+        ".clever-fab-messages-container"
+      ) as HTMLDivElement);
     if (container) {
       container.scrollTo({
         top: container.scrollHeight,
@@ -29,7 +31,9 @@ export function ChatbotScrollButton({
     // Find the messages container from the parent
     const container =
       messagesContainerRef?.current ||
-      (document.querySelector(".chatbot-messages-container") as HTMLDivElement);
+      (document.querySelector(
+        ".clever-fab-messages-container"
+      ) as HTMLDivElement);
     if (!container) return;
 
     const checkScrollPosition = () => {
@@ -58,7 +62,7 @@ export function ChatbotScrollButton({
       {isVisible && (
         <motion.button
           onClick={scrollToBottom}
-          className="chatbot-scroll-button"
+          className="clever-fab-scroll-button"
           aria-label="Scroll to bottom"
           initial={{ opacity: 0, scale: 0.8, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import type { MockedFunction } from "vitest";
 import { AnalyticsService } from "@/lib/analytics";
-import { AnalyticsEvent } from "@/types/chatbot";
+import { AnalyticsEvent } from "@/types/clever-fab";
 
 describe("AnalyticsService", () => {
   let analyticsService: AnalyticsService;
@@ -45,7 +45,10 @@ describe("AnalyticsService", () => {
         },
       ];
 
-      localStorage.setItem("chatbot-analytics", JSON.stringify(existingEvents));
+      localStorage.setItem(
+        "clever-fab-analytics",
+        JSON.stringify(existingEvents)
+      );
 
       const newService = new AnalyticsService();
       const analytics = newService.getAnalytics();
@@ -99,7 +102,7 @@ describe("AnalyticsService", () => {
     it("should save events to localStorage", () => {
       analyticsService.trackEvent("test_event");
 
-      const stored = localStorage.getItem("chatbot-analytics");
+      const stored = localStorage.getItem("clever-fab-analytics");
       expect(stored).toBeTruthy();
 
       const parsed = JSON.parse(stored!);
@@ -251,10 +254,10 @@ describe("AnalyticsService", () => {
 
     it("should clear localStorage", () => {
       analyticsService.trackEvent("test_event");
-      expect(localStorage.getItem("chatbot-analytics")).toBeTruthy();
+      expect(localStorage.getItem("clever-fab-analytics")).toBeTruthy();
 
       analyticsService.clearAnalytics();
-      expect(localStorage.getItem("chatbot-analytics")).toBeNull();
+      expect(localStorage.getItem("clever-fab-analytics")).toBeNull();
     });
   });
 
@@ -290,7 +293,7 @@ describe("AnalyticsService", () => {
     it("should save events to localStorage", () => {
       analyticsService.trackEvent("test_event");
 
-      const stored = localStorage.getItem("chatbot-analytics");
+      const stored = localStorage.getItem("clever-fab-analytics");
       expect(stored).toBeTruthy();
 
       const parsed = JSON.parse(stored!);

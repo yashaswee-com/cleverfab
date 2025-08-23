@@ -1,12 +1,15 @@
 import { MessageCircle, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-interface ChatbotButtonProperties {
+interface CleverFABButtonProperties {
   onClick: () => void;
   isOpen: boolean;
 }
 
-export function ChatbotButton({ onClick, isOpen }: ChatbotButtonProperties) {
+export function CleverFABButton({
+  onClick,
+  isOpen,
+}: CleverFABButtonProperties) {
   // Detect platform for keyboard shortcut
   const isMac =
     typeof navigator !== "undefined" &&
@@ -18,7 +21,7 @@ export function ChatbotButton({ onClick, isOpen }: ChatbotButtonProperties) {
       <button
         onClick={onClick}
         className={cn(
-          "chatbot-button",
+          "clever-fab-button",
           isOpen && "bg-destructive hover:bg-destructive/90"
         )}
         aria-label={isOpen ? "Close chat" : "Open chat"}
@@ -39,7 +42,7 @@ export function ChatbotButton({ onClick, isOpen }: ChatbotButtonProperties) {
       </button>
 
       {/* Keyboard shortcut label */}
-      <span className="chatbot-shortcut-label">{shortcutKey} + C</span>
+      <span className="clever-fab-shortcut-label">{shortcutKey} + C</span>
     </div>
   );
 }

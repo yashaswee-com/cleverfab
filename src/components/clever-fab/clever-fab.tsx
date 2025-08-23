@@ -1,11 +1,11 @@
 import { useState, useRef, useEffect } from "react";
-import { useChatbotStore } from "@/store/chatbot-store";
-import { ChatbotButton } from "@/components/chatbot/chatbot-button";
-import { ChatbotWindow } from "@/components/chatbot/chatbot-window";
+import { useCleverFABStore } from "@/store/clever-fab-store";
+import { CleverFABButton } from "@/components/clever-fab/clever-fab-button";
+import { CleverFABWindow } from "@/components/clever-fab/clever-fab-window";
 import { ttsService } from "@/lib/tts";
 
-export function Chatbot() {
-  const { isOpen, toggleChat, config, error, clearError } = useChatbotStore();
+export function CleverFAB() {
+  const { isOpen, toggleChat, config } = useCleverFABStore();
 
   const [isMobile, setIsMobile] = useState(false);
   const containerReference = useRef<HTMLDivElement>(null);
@@ -67,17 +67,17 @@ export function Chatbot() {
   return (
     <div
       ref={containerReference}
-      className="chatbot-container"
+      className="clever-fab-container"
       style={{
         bottom: position.bottom,
         right: position.right,
       }}
     >
       {/* Chat Window */}
-      {isOpen && <ChatbotWindow />}
+      {isOpen && <CleverFABWindow />}
 
       {/* Floating Action Button */}
-      <ChatbotButton onClick={toggleChat} isOpen={isOpen} />
+      <CleverFABButton onClick={toggleChat} isOpen={isOpen} />
 
       {/* Error messages are now displayed in the chat */}
     </div>

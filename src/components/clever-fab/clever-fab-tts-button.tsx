@@ -1,22 +1,22 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Volume2, VolumeX, Pause } from "lucide-react";
+import { Volume2, Pause } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ttsService } from "@/lib/tts";
 
-interface ChatbotTTSButtonProps {
+interface CleverFABTTSButtonProps {
   content: string;
   messageId: string;
   className?: string;
   disabled?: boolean;
 }
 
-export function ChatbotTTSButton({
+export function CleverFABTTSButton({
   content,
   messageId,
   className,
   disabled = false,
-}: ChatbotTTSButtonProps) {
+}: CleverFABTTSButtonProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [isSupported, setIsSupported] = useState(false);

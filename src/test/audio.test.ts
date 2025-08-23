@@ -72,7 +72,7 @@ describe("AudioManager", () => {
     });
 
     it("should load mute state from localStorage", () => {
-      localStorage.setItem("chatbot-mute-state", "true");
+      localStorage.setItem("clever-fab-mute-state", "true");
       const newAudioManager = new AudioManager();
       expect(newAudioManager.getMuted()).toBe(true);
     });
@@ -204,10 +204,10 @@ describe("AudioManager", () => {
 
     it("should save mute state to localStorage", () => {
       audioManager.setMuted(true);
-      expect(localStorage.getItem("chatbot-mute-state")).toBe("true");
+      expect(localStorage.getItem("clever-fab-mute-state")).toBe("true");
 
       audioManager.setMuted(false);
-      expect(localStorage.getItem("chatbot-mute-state")).toBe("false");
+      expect(localStorage.getItem("clever-fab-mute-state")).toBe("false");
     });
 
     it("should handle localStorage save errors gracefully", () => {

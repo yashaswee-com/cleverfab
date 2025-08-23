@@ -1,9 +1,13 @@
-import { Attachment, UploadResponse, ChatbotConfig } from "@/types/chatbot";
+import {
+  Attachment,
+  UploadResponse,
+  CleverFABConfig,
+} from "@/types/clever-fab";
 
 export class FileUploadService {
-  private config: ChatbotConfig;
+  private config: CleverFABConfig;
 
-  constructor(config: ChatbotConfig) {
+  constructor(config: CleverFABConfig) {
     this.config = config;
   }
 

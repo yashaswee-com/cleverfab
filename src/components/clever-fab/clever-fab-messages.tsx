@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
-import { useChatbotStore } from "@/store/chatbot-store";
-import { ChatbotMessage } from "./chatbot-message";
-import { ChatbotTypingIndicator } from "./chatbot-typing-indicator";
-import { ChatbotWelcome } from "./chatbot-welcome";
+import { useCleverFABStore } from "@/store/clever-fab-store";
+import { CleverFABMessage } from "./clever-fab-message";
+import { CleverFABTypingIndicator } from "./clever-fab-typing-indicator";
+import { CleverFABWelcome } from "./clever-fab-welcome";
 
-export function ChatbotMessages() {
-  const { messages, aiState, interimTranscript } = useChatbotStore();
+export function CleverFABMessages() {
+  const { messages, aiState, interimTranscript } = useCleverFABStore();
 
   const messagesEndReference = useRef<HTMLDivElement>(null);
 
@@ -15,17 +15,17 @@ export function ChatbotMessages() {
   }, [messages, aiState, interimTranscript]);
 
   return (
-    <div className="chatbot-messages-container">
-      {messages.length === 0 && aiState !== "thinking" && <ChatbotWelcome />}
+    <div className="clever-fab-messages-container">
+      {messages.length === 0 && aiState !== "thinking" && <CleverFABWelcome />}
 
       {messages.map(message => (
-        <ChatbotMessage key={message.id} message={message} />
+        <CleverFABMessage key={message.id} message={message} />
       ))}
 
       {/* Show interim transcript while voice input is active */}
       {interimTranscript && (
-        <div className="chatbot-message user">
-          <div className="chatbot-message-content">
+        <div className="clever-fab-message user">
+          <div className="clever-fab-message-content">
             <p className="text-muted-foreground italic">
               &quot;{interimTranscript}&quot;
             </p>
@@ -35,7 +35,7 @@ export function ChatbotMessages() {
       )}
 
       {/* Show typing indicator when AI is thinking */}
-      {aiState === "thinking" && <ChatbotTypingIndicator />}
+      {aiState === "thinking" && <CleverFABTypingIndicator />}
 
       {/* Invisible div for auto-scrolling */}
       <div ref={messagesEndReference} />

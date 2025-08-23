@@ -7,7 +7,7 @@ import {
   Clock,
   Download,
 } from "lucide-react";
-import { useChatbotStore } from "@/store/chatbot-store";
+import { useCleverFABStore } from "@/store/clever-fab-store";
 import { cn } from "@/lib/utils";
 
 const formatTime = (date: Date) => {
@@ -17,16 +17,16 @@ const formatTime = (date: Date) => {
   });
 };
 
-interface ChatbotAnalyticsProperties {
+interface CleverFABAnalyticsProperties {
   isOpen: boolean;
   onClose: () => void;
 }
 
-export function ChatbotAnalytics({
+export function CleverFABAnalytics({
   isOpen,
   onClose,
-}: ChatbotAnalyticsProperties) {
-  const { analytics, config, trackEvent } = useChatbotStore();
+}: CleverFABAnalyticsProperties) {
+  const { analytics, config, trackEvent } = useCleverFABStore();
   const [activeTab, setActiveTab] = useState<"overview" | "details">(
     "overview"
   );
@@ -66,7 +66,7 @@ export function ChatbotAnalytics({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `chatbot-analytics-${new Date().toISOString().split("T")[0]}.json`;
+    a.download = `clever-fab-analytics-${new Date().toISOString().split("T")[0]}.json`;
     document.body.append(a);
     a.click();
     a.remove();

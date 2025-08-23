@@ -11,15 +11,15 @@ npm install ai-chatbot-react
 ### 2. Import and Use
 
 ```jsx
-import React from 'react';
-import { Chatbot } from 'ai-chatbot-react';
-import 'ai-chatbot-react/react/styles';
+import React from "react";
+import { Chatbot } from "ai-chatbot-react";
+import "ai-chatbot-react/react/styles";
 
 function App() {
   return (
     <div>
       <h1>My Website</h1>
-      <Chatbot 
+      <Chatbot
         geminiApiKey="your-gemini-api-key"
         title="Chat with me"
         subtitle="Ask me anything!"
@@ -95,7 +95,7 @@ import '@ai-chatbot/react/styles';
 ## Browser Support
 
 - Chrome 88+
-- Firefox 85+ 
+- Firefox 85+
 - Safari 14+
 - Edge 88+
 
@@ -104,16 +104,19 @@ import '@ai-chatbot/react/styles';
 ### Common Issues
 
 1. **"Module not found" error**
+
    ```bash
    npm install @ai-chatbot/react
    ```
 
 2. **Styles not loading**
+
    ```jsx
-   import '@ai-chatbot/react/styles';
+   import "@ai-chatbot/react/styles";
    ```
 
 3. **TypeScript errors**
+
    ```jsx
    import type { ChatbotConfig } from '@ai-chatbot/react';
    ```

@@ -1,15 +1,15 @@
 import { motion } from "framer-motion";
-import { useChatbotStore } from "@/store/chatbot-store";
-import { ChatbotAvatar } from "./chatbot-avatar";
-import { ChatbotMarkdown } from "./chatbot-markdown";
-import { ChatbotCopyButton } from "./chatbot-copy-button";
+import { useCleverFABStore } from "@/store/clever-fab-store";
+import { CleverFABAvatar } from "./clever-fab-avatar";
+import { CleverFABMarkdown } from "./clever-fab-markdown";
+import { CleverFABCopyButton } from "./clever-fab-copy-button";
 
-export function ChatbotWelcome() {
-  const { config } = useChatbotStore();
+export function CleverFABWelcome() {
+  const { config } = useCleverFABStore();
 
   return (
     <motion.div
-      className="chatbot-message assistant"
+      className="clever-fab-message assistant"
       initial={{ opacity: 0, y: 30, scale: 0.9 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{
@@ -21,13 +21,13 @@ export function ChatbotWelcome() {
       }}
     >
       <motion.div
-        className="chatbot-message-content"
+        className="clever-fab-message-content"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2, duration: 0.3 }}
       >
         <div className="flex items-start gap-3">
-          <ChatbotAvatar
+          <CleverFABAvatar
             avatar={config.avatar}
             name={config.name}
             role="assistant"
@@ -37,7 +37,7 @@ export function ChatbotWelcome() {
             <div className="flex items-start justify-between gap-2">
               <div className="flex-1">
                 {config.enableMarkdown ? (
-                  <ChatbotMarkdown
+                  <CleverFABMarkdown
                     content={
                       config.welcomeMessage ||
                       "Hello! I'm here to help. What would you like to know?"
@@ -56,7 +56,7 @@ export function ChatbotWelcome() {
                   </motion.p>
                 )}
               </div>
-              <ChatbotCopyButton
+              <CleverFABCopyButton
                 content={
                   config.welcomeMessage ||
                   "Hello! I'm here to help. What would you like to know?"

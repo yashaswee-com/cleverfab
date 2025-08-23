@@ -1,11 +1,11 @@
 import { motion } from "framer-motion";
 import { useEffect } from "react";
 import { audioManager } from "@/lib/audio";
-import { ChatbotAvatar } from "./chatbot-avatar";
-import { useChatbotStore } from "@/store/chatbot-store";
+import { CleverFABAvatar } from "./clever-fab-avatar";
+import { useCleverFABStore } from "@/store/clever-fab-store";
 
-export function ChatbotTypingIndicator() {
-  const { config } = useChatbotStore();
+export function CleverFABTypingIndicator() {
+  const { config } = useCleverFABStore();
 
   useEffect(() => {
     const playTypingSound = async () => {
@@ -18,15 +18,15 @@ export function ChatbotTypingIndicator() {
 
   return (
     <motion.div
-      className="chatbot-typing-indicator"
+      className="clever-fab-typing-indicator"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
     >
-      <div className="chatbot-message assistant">
-        <div className="chatbot-message-content">
+      <div className="clever-fab-message assistant">
+        <div className="clever-fab-message-content">
           <div className="flex items-start gap-3">
-            <ChatbotAvatar
+            <CleverFABAvatar
               avatar={config.avatar}
               name={config.name}
               role="assistant"
@@ -36,7 +36,7 @@ export function ChatbotTypingIndicator() {
               {[0, 1, 2].map(index => (
                 <motion.div
                   key={index}
-                  className="chatbot-typing-dot"
+                  className="clever-fab-typing-dot"
                   animate={{
                     y: [0, -8, 0],
                     scale: [1, 1.2, 1],

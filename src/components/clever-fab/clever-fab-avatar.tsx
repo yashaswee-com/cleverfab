@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { Bot, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-interface ChatbotAvatarProps {
+interface CleverFABAvatarProps {
   avatar?: string;
   name?: string;
   role: "user" | "assistant" | "error";
@@ -10,13 +10,13 @@ interface ChatbotAvatarProps {
   className?: string;
 }
 
-export function ChatbotAvatar({
+export function CleverFABAvatar({
   avatar,
   name,
   role,
   size = "md",
   className,
-}: ChatbotAvatarProps) {
+}: CleverFABAvatarProps) {
   const sizeClasses = {
     sm: "h-6 w-6",
     md: "h-8 w-8",

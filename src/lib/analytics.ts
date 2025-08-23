@@ -1,4 +1,8 @@
-import { AnalyticsData, AnalyticsEvent, STORAGE_KEYS } from "@/types/chatbot";
+import {
+  AnalyticsData,
+  AnalyticsEvent,
+  STORAGE_KEYS,
+} from "@/types/clever-fab";
 
 export class AnalyticsService {
   private sessionId: string;

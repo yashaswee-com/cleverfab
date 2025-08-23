@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trash2, Volume2, VolumeX } from "lucide-react";
-import { useChatbotStore } from "@/store/chatbot-store";
-import { ChatbotAnalytics } from "./chatbot-analytics";
-import { ChatbotAvatar } from "./chatbot-avatar";
+import { useCleverFABStore } from "@/store/clever-fab-store";
+import { CleverFABAnalytics } from "./clever-fab-analytics";
+import { CleverFABAvatar } from "./clever-fab-avatar";
 import { audioManager } from "@/lib/audio";
 
-export function ChatbotHeader() {
-  const { config, clearConversation, messages } = useChatbotStore();
+export function CleverFABHeader() {
+  const { config, clearConversation, messages } = useCleverFABStore();
 
   const [showAnalytics, setShowAnalytics] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -25,9 +25,9 @@ export function ChatbotHeader() {
 
   return (
     <>
-      <div className="chatbot-header">
+      <div className="clever-fab-header">
         <div className="flex items-center gap-3 flex-1">
-          <ChatbotAvatar
+          <CleverFABAvatar
             avatar={config.avatar}
             name={config.name}
             role="assistant"
@@ -47,7 +47,7 @@ export function ChatbotHeader() {
           {/* Mute Button */}
           <motion.button
             onClick={handleMuteToggle}
-            className="chatbot-clear-button p-1"
+            className="clever-fab-clear-button p-1"
             title={isMuted ? "Unmute sounds" : "Mute sounds"}
             aria-label={isMuted ? "Unmute sounds" : "Mute sounds"}
             whileHover={{ scale: 1.1 }}
@@ -82,7 +82,7 @@ export function ChatbotHeader() {
           {/* {config.enableAnalytics && (
             <button
               onClick={() => setShowAnalytics(true)}
-              className="chatbot-clear-button p-1"
+              className="clever-fab-clear-button p-1"
               title="View analytics"
               aria-label="View analytics"
             >
@@ -93,7 +93,7 @@ export function ChatbotHeader() {
           {hasMessages && (
             <button
               onClick={clearConversation}
-              className="chatbot-clear-button p-1"
+              className="clever-fab-clear-button p-1"
               title="Clear conversation"
               aria-label="Clear conversation"
             >
@@ -104,7 +104,7 @@ export function ChatbotHeader() {
       </div>
 
       {/* Analytics Modal */}
-      <ChatbotAnalytics
+      <CleverFABAnalytics
         isOpen={showAnalytics}
         onClose={() => setShowAnalytics(false)}
       />

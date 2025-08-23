@@ -1,15 +1,15 @@
 {
-  "name": "chatbot",
-  "author": "Yashaswee Kesharwani",
+  "name": "clever-fab",
+  "author": "CleverFab",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/career-yashaswee/chat-bot.git"
+    "url": "https://github.com/cleverfab/agent.git"
   },
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A modern, customizable feature-rich AI chatbot component for React applications with voice input, file upload, and Gemini AI integration",
+  "description": "Turn your impressesion → product conversations in 30 seconds or less. Float a clever ai agent onto your landing page today",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -73,7 +73,8 @@
     "vitest": "^1.0.0"
   },
   "keywords": [
-    "chatbot",
+    "clever-fab",
+    "cleverfab",
     "ai",
     "gemini",
     "voice-input",

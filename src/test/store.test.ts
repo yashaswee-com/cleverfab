@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
-import { useChatbotStore } from "@/store/chatbot-store";
-import { ChatMessage, Attachment, ChatbotConfig } from "@/types/chatbot";
+import { useCleverFABStore } from "@/store/clever-fab-store";
+import { ChatMessage, Attachment, CleverFABConfig } from "@/types/clever-fab";
 
 // Mock the services
 vi.mock("@/lib/gemini", () => ({
@@ -52,7 +52,7 @@ vi.mock("@/lib/analytics", () => ({
   })),
 }));
 
-describe("ChatbotStore", () => {
+describe("CleverFABStore", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
@@ -64,7 +64,7 @@ describe("ChatbotStore", () => {
 
   describe("initialization", () => {
     it("should initialize with default config", () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
 
       expect(store.messages).toEqual([]);
       expect(store.config.title).toBe("Chat with me");
@@ -73,15 +73,15 @@ describe("ChatbotStore", () => {
     });
 
     it("should initialize with custom config", () => {
-      const customConfig: Partial<ChatbotConfig> = {
+      const customConfig: Partial<CleverFABConfig> = {
         title: "Custom Bot",
         name: "Custom",
         enableFileUpload: false,
         enableAnalytics: false,
       };
 
-      useChatbotStore.getState().initialize(customConfig);
-      const store = useChatbotStore.getState();
+      useCleverFABStore.getState().initialize(customConfig);
+      const store = useCleverFABStore.getState();
 
       expect(store.config.title).toBe("Custom Bot");
       expect(store.config.name).toBe("Custom");
@@ -92,7 +92,7 @@ describe("ChatbotStore", () => {
 
   describe("message management", () => {
     it("should add user message", async () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
 
       await store.sendMessage("Hello", false);
 
@@ -102,7 +102,7 @@ describe("ChatbotStore", () => {
     });
 
     it("should add assistant message", async () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
 
       await store.sendMessage("Hello", false);
 
@@ -112,7 +112,7 @@ describe("ChatbotStore", () => {
     });
 
     it("should handle message with attachments", async () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
       const attachments: Attachment[] = [
         {
           id: "1",
@@ -130,7 +130,7 @@ describe("ChatbotStore", () => {
     });
 
     it("should handle voice messages", async () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
 
       await store.sendMessage("Voice message", true);
 
@@ -138,7 +138,7 @@ describe("ChatbotStore", () => {
     });
 
     it("should clear messages", () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
 
       // Add some messages first
       store.sendMessage("Hello", false);
@@ -150,7 +150,7 @@ describe("ChatbotStore", () => {
 
   describe("file upload", () => {
     it("should upload file successfully", async () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
       const file = new File(["test content"], "test.txt", {
         type: "text/plain",
       });
@@ -167,7 +167,7 @@ describe("ChatbotStore", () => {
     });
 
     it("should handle upload progress", async () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
       const file = new File(["test content"], "test.txt", {
         type: "text/plain",
       });
@@ -179,7 +179,7 @@ describe("ChatbotStore", () => {
     });
 
     it("should track file upload analytics", async () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
       const file = new File(["test content"], "test.txt", {
         type: "text/plain",
       });
@@ -193,7 +193,7 @@ describe("ChatbotStore", () => {
     });
 
     it("should handle upload errors", async () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
       const file = new File(["test content"], "test.txt", {
         type: "text/plain",
       });
@@ -211,7 +211,7 @@ describe("ChatbotStore", () => {
     });
 
     it("should remove attachment", () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
 
       // Add a pending attachment
       store.pendingAttachments = [
@@ -233,7 +233,7 @@ describe("ChatbotStore", () => {
 
   describe("voice input", () => {
     it("should start listening", async () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
 
       await store.startListening();
 
@@ -244,7 +244,7 @@ describe("ChatbotStore", () => {
     });
 
     it("should stop listening", async () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
 
       await store.stopListening();
 
@@ -255,7 +255,7 @@ describe("ChatbotStore", () => {
     });
 
     it("should get microphone state", () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
 
       const state = store.microphoneState;
 
@@ -269,7 +269,7 @@ describe("ChatbotStore", () => {
 
   describe("analytics", () => {
     it("should track events", () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
 
       store.trackEvent("test_event", { data: "value" });
 
@@ -280,7 +280,7 @@ describe("ChatbotStore", () => {
     });
 
     it("should get analytics", () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
 
       const analytics = store.getAnalytics();
 
@@ -292,7 +292,7 @@ describe("ChatbotStore", () => {
     });
 
     it("should clear analytics", () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
 
       store.clearAnalytics();
 
@@ -302,7 +302,7 @@ describe("ChatbotStore", () => {
 
   describe("configuration", () => {
     it("should update config", () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
 
       store.updateConfig({
         title: "Updated Bot",
@@ -314,7 +314,7 @@ describe("ChatbotStore", () => {
     });
 
     it("should reset config", () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
 
       // Change config first
       store.updateConfig({ title: "Changed Bot" });
@@ -328,7 +328,7 @@ describe("ChatbotStore", () => {
 
   describe("loading states", () => {
     it("should set loading state", () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
 
       store.setLoading(true);
       expect(store.isLoading).toBe(true);
@@ -338,7 +338,7 @@ describe("ChatbotStore", () => {
     });
 
     it("should handle error state", () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
 
       store.setError("Test error");
       expect(store.error).toBe("Test error");
@@ -350,11 +350,11 @@ describe("ChatbotStore", () => {
 
   describe("persistence", () => {
     it("should persist messages to localStorage", async () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
 
       await store.sendMessage("Test message", false);
 
-      const stored = localStorage.getItem("chatbot-storage");
+      const stored = localStorage.getItem("clever-fab-storage");
       expect(stored).toBeTruthy();
 
       const parsed = JSON.parse(stored!);
@@ -372,7 +372,7 @@ describe("ChatbotStore", () => {
       ];
 
       localStorage.setItem(
-        "chatbot-storage",
+        "clever-fab-storage",
         JSON.stringify({
           state: { messages, config: {} },
           version: 0,
@@ -380,7 +380,7 @@ describe("ChatbotStore", () => {
       );
 
       // Create new store instance
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
 
       expect(store.messages).toHaveLength(1);
       expect(store.messages[0].content).toBe("Hello");
@@ -389,7 +389,7 @@ describe("ChatbotStore", () => {
 
   describe("edge cases", () => {
     it("should handle missing services gracefully", () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
 
       // Mock services to be null
       store.fileUploadService = null;
@@ -400,7 +400,7 @@ describe("ChatbotStore", () => {
     });
 
     it("should handle concurrent operations", async () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
 
       const promises = [
         store.sendMessage("Message 1", false),
@@ -414,7 +414,7 @@ describe("ChatbotStore", () => {
     });
 
     it("should handle large messages", async () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
       const largeMessage = "x".repeat(10_000);
 
       await store.sendMessage(largeMessage, false);
@@ -423,7 +423,7 @@ describe("ChatbotStore", () => {
     });
 
     it("should handle special characters in messages", async () => {
-      const store = useChatbotStore.getState();
+      const store = useCleverFABStore.getState();
       const specialMessage = "Hello, world! 🚀\nNew line\tTab";
 
       await store.sendMessage(specialMessage, false);

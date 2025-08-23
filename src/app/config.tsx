@@ -1,9 +1,9 @@
 export const config = {
   geminiApiKey: "AIzaSyB08EQOnpDadZaS8d1XN7s_cyAn1EKqPfY",
-  title: "Test Chatbot",
+  title: "Test CleverFAB",
   subtitle: "Testing in Next.js with React 19",
   welcomeMessage:
-    "Hello! This is a test of our chatbot component in a Next.js project.",
+    "Hello! This is a test of our CleverFAB component in a Next.js project.",
   enableVoiceInput: true,
   enableFileUpload: true,
   enableMarkdown: true,

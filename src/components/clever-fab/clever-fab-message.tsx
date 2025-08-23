@@ -1,15 +1,15 @@
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { ChatMessage } from "@/types/chatbot";
+import { ChatMessage } from "@/types/clever-fab";
 import { getRelativeTime, cn } from "@/lib/utils";
 import { Mic, File, Image, FileText, ExternalLink } from "lucide-react";
 import { audioManager } from "@/lib/audio";
-import { ChatbotAvatar } from "./chatbot-avatar";
-import { ChatbotMarkdown } from "./chatbot-markdown";
-import { ChatbotCopyButton } from "./chatbot-copy-button";
-import { ChatbotTTSButton } from "./chatbot-tts-button";
-import { ChatbotErrorMessage } from "./chatbot-error-message";
-import { useChatbotStore } from "@/store/chatbot-store";
+import { CleverFABAvatar } from "./clever-fab-avatar";
+import { CleverFABMarkdown } from "./clever-fab-markdown";
+import { CleverFABCopyButton } from "./clever-fab-copy-button";
+import { CleverFABTTSButton } from "./clever-fab-tts-button";
+import { CleverFABErrorMessage } from "./clever-fab-error-message";
+import { useCleverFABStore } from "@/store/clever-fab-store";
 
 const formatFileSize = (bytes: number) => {
   if (bytes === 0) return "0 Bytes";
@@ -23,12 +23,12 @@ const formatFileSize = (bytes: number) => {
   );
 };
 
-interface ChatbotMessageProperties {
+interface CleverFABMessageProperties {
   message: ChatMessage;
 }
 
-export function ChatbotMessage({ message }: ChatbotMessageProperties) {
-  const { config } = useChatbotStore();
+export function CleverFABMessage({ message }: CleverFABMessageProperties) {
+  const { config } = useCleverFABStore();
   const isUser = message.role === "user";
   const isError = message.role === "error";
 
@@ -116,7 +116,7 @@ export function ChatbotMessage({ message }: ChatbotMessageProperties) {
   // Render error message
   if (isError) {
     return (
-      <ChatbotErrorMessage
+      <CleverFABErrorMessage
         error={message.content}
         errorCode={message.errorCode}
         errorTitle={message.errorTitle}
@@ -126,7 +126,7 @@ export function ChatbotMessage({ message }: ChatbotMessageProperties) {
 
   return (
     <motion.div
-      className={cn("chatbot-message", isUser ? "user" : "assistant")}
+      className={cn("clever-fab-message", isUser ? "user" : "assistant")}
       initial={{ opacity: 0, y: 20, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{
@@ -140,13 +140,13 @@ export function ChatbotMessage({ message }: ChatbotMessageProperties) {
       layout
     >
       <motion.div
-        className="chatbot-message-content"
+        className="clever-fab-message-content"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.1, duration: 0.2 }}
       >
         <div className="flex items-start gap-3">
-          <ChatbotAvatar
+          <CleverFABAvatar
             avatar={isUser ? undefined : config.avatar}
             name={isUser ? undefined : config.name}
             role={message.role}
@@ -167,7 +167,7 @@ export function ChatbotMessage({ message }: ChatbotMessageProperties) {
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1">
                   {config.enableMarkdown ? (
-                    <ChatbotMarkdown
+                    <CleverFABMarkdown
                       content={message.content}
                       className="text-sm"
                     />
@@ -183,12 +183,12 @@ export function ChatbotMessage({ message }: ChatbotMessageProperties) {
                   )}
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0 mt-1">
-                  <ChatbotTTSButton
+                  <CleverFABTTSButton
                     content={message.content}
                     messageId={message.id}
                     className="flex-shrink-0"
                   />
-                  <ChatbotCopyButton
+                  <CleverFABCopyButton
                     content={message.content}
                     className="flex-shrink-0"
                   />
@@ -197,7 +197,7 @@ export function ChatbotMessage({ message }: ChatbotMessageProperties) {
               {renderAttachments()}
               {renderMetadata()}
               <motion.p
-                className="chatbot-message-time"
+                className="clever-fab-message-time"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.3, duration: 0.2 }}

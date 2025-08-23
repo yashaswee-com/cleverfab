@@ -1,8 +1,8 @@
 import { useState, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Paperclip, X, Upload, File, Image, FileText } from "lucide-react";
-import { useChatbotStore } from "@/store/chatbot-store";
-import { Attachment } from "@/types/chatbot";
+import { useCleverFABStore } from "@/store/clever-fab-store";
+import { Attachment } from "@/types/clever-fab";
 import { cn } from "@/lib/utils";
 import { audioManager } from "@/lib/audio";
 
@@ -18,17 +18,17 @@ const formatFileSize = (bytes: number) => {
   );
 };
 
-interface ChatbotFileUploadProperties {
+interface CleverFABFileUploadProperties {
   onAttachmentsChange: (attachments: Attachment[]) => void;
   disabled?: boolean;
 }
 
-export function ChatbotFileUpload({
+export function CleverFABFileUpload({
   onAttachmentsChange,
   disabled,
-}: ChatbotFileUploadProperties) {
+}: CleverFABFileUploadProperties) {
   const { config, uploadFile, removeAttachment, pendingAttachments } =
-    useChatbotStore();
+    useCleverFABStore();
   const [isDragOver, setIsDragOver] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileInputReference = useRef<HTMLInputElement>(null);

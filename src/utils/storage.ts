@@ -1,4 +1,4 @@
-import { ChatMessage, STORAGE_KEYS, ChatbotConfig } from "@/types/chatbot";
+import { ChatMessage, STORAGE_KEYS, CleverFABConfig } from "@/types/clever-fab";
 
 export class StorageManager {
   private static isAvailable(): boolean {
@@ -66,7 +66,7 @@ export class StorageManager {
     }
   }
 
-  static saveConfig(config: ChatbotConfig): void {
+  static saveConfig(config: CleverFABConfig): void {
     if (!this.isAvailable()) {
       console.warn("localStorage is not available");
       return;
@@ -79,7 +79,7 @@ export class StorageManager {
     }
   }
 
-  static loadConfig(): ChatbotConfig | null {
+  static loadConfig(): CleverFABConfig | null {
     if (!this.isAvailable()) {
       console.warn("localStorage is not available");
       return null;

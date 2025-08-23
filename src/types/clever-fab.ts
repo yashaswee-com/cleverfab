@@ -27,7 +27,7 @@ export interface MessageMetadata {
   maxTokens?: number;
 }
 
-export interface ChatbotConfig {
+export interface CleverFABConfig {
   // API Configuration
   geminiApiKey: string;
   apiEndpoint?: string;
@@ -95,7 +95,7 @@ export interface MicrophoneState {
   isSupported: boolean;
 }
 
-export interface ChatbotState {
+export interface CleverFABState {
   messages: ChatMessage[];
   aiState: AIState;
   microphoneState: MicrophoneState;
@@ -124,7 +124,7 @@ export interface AnalyticsData {
   lastActivity: Date;
 }
 
-export interface ChatbotActions {
+export interface CleverFABActions {
   // Message actions
   sendMessage: (
     content: string,
@@ -161,15 +161,15 @@ export interface ChatbotActions {
   clearError: () => void;
 
   // Configuration
-  initialize: (config?: Partial<ChatbotConfig>) => void;
-  updateConfig: (config: Partial<ChatbotConfig>) => void;
+  initialize: (config?: Partial<CleverFABConfig>) => void;
+  updateConfig: (config: Partial<CleverFABConfig>) => void;
 
   // Analytics
   trackEvent: (event: string, data?: any) => void;
   getAnalytics: () => AnalyticsData;
 }
 
-export interface ChatbotStore extends ChatbotState, ChatbotActions {}
+export interface CleverFABStore extends CleverFABState, CleverFABActions {}
 
 // API Response types
 export interface GeminiResponse {
@@ -207,13 +207,13 @@ export interface AnalyticsEvent {
 
 // Local Storage keys
 export const STORAGE_KEYS = {
-  CHAT_HISTORY: "chatbot-history",
-  CONFIG: "chatbot-config",
-  ANALYTICS: "chatbot-analytics",
+  CHAT_HISTORY: "clever-fab-history",
+  CONFIG: "clever-fab-config",
+  ANALYTICS: "clever-fab-analytics",
 } as const;
 
 // Default configuration
-export const DEFAULT_CONFIG: ChatbotConfig = {
+export const DEFAULT_CONFIG: CleverFABConfig = {
   geminiApiKey: "",
   position: {
     desktop: {

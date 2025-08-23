@@ -1,27 +1,27 @@
 import { motion } from "framer-motion";
 import { AlertCircle, X } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { ChatbotAvatar } from "./chatbot-avatar";
-import { useChatbotStore } from "@/store/chatbot-store";
 
-interface ChatbotErrorMessageProperties {
+import { CleverFABAvatar } from "./clever-fab-avatar";
+import { useCleverFABStore } from "@/store/clever-fab-store";
+
+interface CleverFABErrorMessageProperties {
   error: string;
   errorCode?: string;
   errorTitle?: string;
   onDismiss?: () => void;
 }
 
-export function ChatbotErrorMessage({ 
-  error, 
-  errorCode, 
+export function CleverFABErrorMessage({
+  error,
+  errorCode,
   errorTitle = "Error",
-  onDismiss 
-}: ChatbotErrorMessageProperties) {
-  const { config } = useChatbotStore();
+  onDismiss,
+}: CleverFABErrorMessageProperties) {
+  const { config } = useCleverFABStore();
 
   return (
     <motion.div
-      className="chatbot-message assistant"
+      className="clever-fab-message assistant"
       initial={{ opacity: 0, y: 20, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{
@@ -34,13 +34,13 @@ export function ChatbotErrorMessage({
       layout
     >
       <motion.div
-        className="chatbot-message-content"
+        className="clever-fab-message-content"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.1, duration: 0.2 }}
       >
         <div className="flex items-start gap-3">
-          <ChatbotAvatar
+          <CleverFABAvatar
             avatar={config.avatar}
             name={config.name}
             role="assistant"

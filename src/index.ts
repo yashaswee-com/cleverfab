@@ -1,52 +1,52 @@
-// Main Chatbot Component
-export { Chatbot } from "./components/chatbot/chatbot";
+// Main CleverFAB Component
+export { CleverFAB } from "./components/clever-fab/clever-fab";
 
 // Provider Component
-export { ChatbotProvider } from "./components/chatbot/chatbot-provider";
+export { CleverFABProvider } from "./components/clever-fab/clever-fab-provider";
 
 // Individual Components (for advanced usage)
-export { ChatbotButton } from "./components/chatbot/chatbot-button";
-export { ChatbotWindow } from "./components/chatbot/chatbot-window";
-export { ChatbotMessages } from "./components/chatbot/chatbot-messages";
-export { ChatbotMessage } from "./components/chatbot/chatbot-message";
-export { ChatbotInput } from "./components/chatbot/chatbot-input";
-export { ChatbotHeader } from "./components/chatbot/chatbot-header";
-export { ChatbotAvatar } from "./components/chatbot/chatbot-avatar";
-export { ChatbotTypingIndicator } from "./components/chatbot/chatbot-typing-indicator";
-export { ChatbotScrollButton } from "./components/chatbot/chatbot-scroll-button";
-export { ChatbotCopyButton } from "./components/chatbot/chatbot-copy-button";
-export { ChatbotTTSButton } from "./components/chatbot/chatbot-tts-button";
-export { ChatbotFileUpload } from "./components/chatbot/chatbot-file-upload";
-export { ChatbotAudioVisualizer } from "./components/chatbot/chatbot-audio-visualizer";
-export { ChatbotWelcome } from "./components/chatbot/chatbot-welcome";
-export { ChatbotMarkdown } from "./components/chatbot/chatbot-markdown";
-export { ChatbotAnalytics } from "./components/chatbot/chatbot-analytics";
-export { ChatbotErrorMessage } from "./components/chatbot/chatbot-error-message";
+export { CleverFABButton } from "./components/clever-fab/clever-fab-button";
+export { CleverFABWindow } from "./components/clever-fab/clever-fab-window";
+export { CleverFABMessages } from "./components/clever-fab/clever-fab-messages";
+export { CleverFABMessage } from "./components/clever-fab/clever-fab-message";
+export { CleverFABInput } from "./components/clever-fab/clever-fab-input";
+export { CleverFABHeader } from "./components/clever-fab/clever-fab-header";
+export { CleverFABAvatar } from "./components/clever-fab/clever-fab-avatar";
+export { CleverFABTypingIndicator } from "./components/clever-fab/clever-fab-typing-indicator";
+export { CleverFABScrollButton } from "./components/clever-fab/clever-fab-scroll-button";
+export { CleverFABCopyButton } from "./components/clever-fab/clever-fab-copy-button";
+export { CleverFABTTSButton } from "./components/clever-fab/clever-fab-tts-button";
+export { CleverFABFileUpload } from "./components/clever-fab/clever-fab-file-upload";
+export { CleverFABAudioVisualizer } from "./components/clever-fab/clever-fab-audio-visualizer";
+export { CleverFABWelcome } from "./components/clever-fab/clever-fab-welcome";
+export { CleverFABMarkdown } from "./components/clever-fab/clever-fab-markdown";
+export { CleverFABAnalytics } from "./components/clever-fab/clever-fab-analytics";
+export { CleverFABErrorMessage } from "./components/clever-fab/clever-fab-error-message";
 
 // Store and Hooks
-export { useChatbotStore } from "./store/chatbot-store";
+export { useCleverFABStore } from "./store/clever-fab-store";
 
 // Types
 export type {
   ChatMessage,
   Attachment,
   MessageMetadata,
-  ChatbotConfig,
+  CleverFABConfig,
   AIState,
   MicrophoneState,
-  ChatbotState,
+  CleverFABState,
   UploadProgress,
   AnalyticsData,
-  ChatbotActions,
-  ChatbotStore,
+  CleverFABActions,
+  CleverFABStore,
   GeminiResponse,
   APIError,
   UploadResponse,
   AnalyticsEvent,
-} from "./types/chatbot";
+} from "./types/clever-fab";
 
 // Constants
-export { DEFAULT_CONFIG, STORAGE_KEYS } from "./types/chatbot";
+export { DEFAULT_CONFIG, STORAGE_KEYS } from "./types/clever-fab";
 
 // Services
 export { GeminiService } from "./lib/gemini";
@@ -59,3 +59,8 @@ export { StorageManager } from "./utils/storage";
 
 // Utilities
 export * from "./lib/utils";
+
+// Legacy exports for backward compatibility
+export { CleverFAB as Chatbot } from "./components/clever-fab/clever-fab";
+export { CleverFABProvider as ChatbotProvider } from "./components/clever-fab/clever-fab-provider";
+export { useCleverFABStore as useChatbotStore } from "./store/clever-fab-store";

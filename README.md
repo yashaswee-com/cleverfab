@@ -1,4 +1,4 @@
-# AI Chatbot React Component
+# CleverFAB React Component
 
 A modern, feature-rich AI chatbot component for React applications with voice input, file upload, and Gemini AI integration.
 
@@ -9,6 +9,7 @@ This repository contains a comprehensive React component library for building AI
 ## Features
 
 ### Core Functionality
+
 - **Voice Input**: Speech-to-text functionality with real-time audio visualization
 - **File Upload**: Support for images, documents, and other file types
 - **Markdown Support**: Rich text formatting with code highlighting
@@ -16,12 +17,14 @@ This repository contains a comprehensive React component library for building AI
 - **Analytics**: Built-in usage tracking and analytics capabilities
 
 ### User Experience
+
 - **Responsive Design**: Mobile-first design with touch support
 - **Customizable UI**: Tailwind CSS with dark/light theme support
 - **Keyboard Shortcuts**: Cmd/Ctrl+C to toggle, Escape to close
 - **Accessibility**: WCAG compliant with screen reader support
 
 ### Technical Features
+
 - **TypeScript**: Full TypeScript support with comprehensive type definitions
 - **React 19 Compatible**: Updated to support React 19 and React DOM 19
 - **Modular Architecture**: Loosely coupled components for easy customization
@@ -30,7 +33,7 @@ This repository contains a comprehensive React component library for building AI
 ## Installation
 
 ```bash
-npm install ai-chatbot-react
+npm install clever-fab
 ```
 
 **Prerequisites**: This package requires React 19+ as a peer dependency.
@@ -40,14 +43,14 @@ npm install ai-chatbot-react
 ### Basic Implementation
 
 ```tsx
-import { Chatbot } from "ai-chatbot-react";
-import "ai-chatbot-react/styles";
+import { CleverFAB } from "clever-fab";
+import "clever-fab/styles";
 
 function App() {
   return (
     <div>
       <h1>My Application</h1>
-      <Chatbot
+      <CleverFAB
         geminiApiKey="your-gemini-api-key"
         title="Chat with me"
         subtitle="Ask me anything!"
@@ -83,12 +86,12 @@ const config = {
 
 function App() {
   return (
-    <ChatbotProvider config={config}>
+    <CleverFABProvider config={config}>
       <div>
         <h1>My Portfolio</h1>
-        <Chatbot />
+        <CleverFAB />
       </div>
-    </ChatbotProvider>
+    </CleverFABProvider>
   );
 }
 ```
@@ -96,16 +99,16 @@ function App() {
 ### Direct Store Usage
 
 ```tsx
-import { useChatbotStore } from "ai-chatbot-react";
+import { useCleverFABStore } from "clever-fab";
 
 function MyComponent() {
   const { messages, sendMessage, isOpen, toggleChat, initialize } =
-    useChatbotStore();
+    useCleverFABStore();
 
   useEffect(() => {
     initialize({
       geminiApiKey: "your-api-key",
-      title: "Custom Chatbot",
+      title: "Custom CleverFAB",
     });
   }, []);
 
@@ -128,56 +131,56 @@ function MyComponent() {
 
 ### Core Configuration
 
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `geminiApiKey` | `string` | `""` | **Required** Your Gemini API key |
-| `apiEndpoint` | `string` | `undefined` | Custom API endpoint |
-| `title` | `string` | `"Chat with me"` | Chatbot title |
-| `subtitle` | `string` | `"Ask me anything about my work"` | Chatbot subtitle |
-| `welcomeMessage` | `string` | `"Hello! I'm here to help..."` | Initial welcome message |
-| `name` | `string` | `"AI Assistant"` | Bot name |
-| `avatar` | `string` | `""` | Bot avatar URL |
+| Parameter        | Type     | Default                           | Description                      |
+| ---------------- | -------- | --------------------------------- | -------------------------------- |
+| `geminiApiKey`   | `string` | `""`                              | **Required** Your Gemini API key |
+| `apiEndpoint`    | `string` | `undefined`                       | Custom API endpoint              |
+| `title`          | `string` | `"Chat with me"`                  | Chatbot title                    |
+| `subtitle`       | `string` | `"Ask me anything about my work"` | Chatbot subtitle                 |
+| `welcomeMessage` | `string` | `"Hello! I'm here to help..."`    | Initial welcome message          |
+| `name`           | `string` | `"AI Assistant"`                  | Bot name                         |
+| `avatar`         | `string` | `""`                              | Bot avatar URL                   |
 
 ### UI Configuration
 
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `position` | `object` | See below | Chatbot position |
-| `theme` | `"light" \| "dark" \| "auto"` | `"auto"` | UI theme |
-| `primaryColor` | `string` | `"#3b82f6"` | Primary color |
-| `accentColor` | `string` | `"#1d4ed8"` | Accent color |
-| `borderRadius` | `string` | `"0.5rem"` | Border radius |
-| `fontSize` | `string` | `"14px"` | Font size |
+| Parameter      | Type                          | Default     | Description      |
+| -------------- | ----------------------------- | ----------- | ---------------- |
+| `position`     | `object`                      | See below   | Chatbot position |
+| `theme`        | `"light" \| "dark" \| "auto"` | `"auto"`    | UI theme         |
+| `primaryColor` | `string`                      | `"#3b82f6"` | Primary color    |
+| `accentColor`  | `string`                      | `"#1d4ed8"` | Accent color     |
+| `borderRadius` | `string`                      | `"0.5rem"`  | Border radius    |
+| `fontSize`     | `string`                      | `"14px"`    | Font size        |
 
 ### Feature Configuration
 
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `enableVoiceInput` | `boolean` | `true` | Enable voice input |
-| `enableFileUpload` | `boolean` | `true` | Enable file upload |
-| `enableMarkdown` | `boolean` | `true` | Enable markdown rendering |
-| `enableConversationHistory` | `boolean` | `true` | Save chat history |
-| `enableAnalytics` | `boolean` | `false` | Enable analytics |
-| `enableRichFormatting` | `boolean` | `true` | Enable rich text |
+| Parameter                   | Type      | Default | Description               |
+| --------------------------- | --------- | ------- | ------------------------- |
+| `enableVoiceInput`          | `boolean` | `true`  | Enable voice input        |
+| `enableFileUpload`          | `boolean` | `true`  | Enable file upload        |
+| `enableMarkdown`            | `boolean` | `true`  | Enable markdown rendering |
+| `enableConversationHistory` | `boolean` | `true`  | Save chat history         |
+| `enableAnalytics`           | `boolean` | `false` | Enable analytics          |
+| `enableRichFormatting`      | `boolean` | `true`  | Enable rich text          |
 
 ### AI Configuration
 
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `customPrompt` | `string` | `""` | Custom system prompt |
-| `systemMessage` | `string` | Default message | System message |
-| `temperature` | `number` | `0.7` | AI response randomness |
-| `maxTokens` | `number` | `1000` | Maximum response length |
-| `model` | `string` | `"gemini-2.0-flash"` | AI model to use |
+| Parameter       | Type     | Default              | Description             |
+| --------------- | -------- | -------------------- | ----------------------- |
+| `customPrompt`  | `string` | `""`                 | Custom system prompt    |
+| `systemMessage` | `string` | Default message      | System message          |
+| `temperature`   | `number` | `0.7`                | AI response randomness  |
+| `maxTokens`     | `number` | `1000`               | Maximum response length |
+| `model`         | `string` | `"gemini-2.0-flash"` | AI model to use         |
 
 ### File Upload Configuration
 
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `maxFileSize` | `number` | `10` | Max file size in MB |
-| `allowedFileTypes` | `string[]` | See below | Allowed file extensions |
-| `enableImageUpload` | `boolean` | `true` | Allow image uploads |
-| `enableDocumentUpload` | `boolean` | `true` | Allow document uploads |
+| Parameter              | Type       | Default   | Description             |
+| ---------------------- | ---------- | --------- | ----------------------- |
+| `maxFileSize`          | `number`   | `10`      | Max file size in MB     |
+| `allowedFileTypes`     | `string[]` | See below | Allowed file extensions |
+| `enableImageUpload`    | `boolean`  | `true`    | Allow image uploads     |
+| `enableDocumentUpload` | `boolean`  | `true`    | Allow document uploads  |
 
 ## Default Values
 
@@ -209,26 +212,28 @@ allowedFileTypes: [
 
 ### Components
 
-#### `Chatbot`
+#### `CleverFAB`
 
-The main chatbot component that renders the complete chat interface.
+The main CleverFAB component that renders the complete chat interface.
 
 **Props:**
-- `config?: Partial<ChatbotConfig>` - Configuration object
 
-#### `ChatbotProvider`
+- `config?: Partial<CleverFABConfig>` - Configuration object
+
+#### `CleverFABProvider`
 
 Provider component for global configuration management.
 
 **Props:**
-- `config: ChatbotConfig` - Configuration object
+
+- `config: CleverFABConfig` - Configuration object
 - `children: ReactNode` - Child components
 
 ### Hooks
 
-#### `useChatbotStore()`
+#### `useCleverFABStore()`
 
-Returns the chatbot store with all state and actions.
+Returns the CleverFAB store with all state and actions.
 
 **Returns:**
 
@@ -251,8 +256,8 @@ Returns the chatbot store with all state and actions.
   startListening: () => Promise<void>
   stopListening: () => void
   uploadFile: (file: File) => Promise<Attachment>
-  initialize: (config?: Partial<ChatbotConfig>) => void
-  updateConfig: (config: Partial<ChatbotConfig>) => void
+  initialize: (config?: Partial<CleverFABConfig>) => void
+  updateConfig: (config: Partial<CleverFABConfig>) => void
 }
 ```
 
@@ -282,24 +287,24 @@ Manages local storage operations for conversation history.
 
 ```
 src/
-├── components/chatbot/          # Chatbot UI components
-│   ├── chatbot.tsx             # Main chatbot component
-│   ├── chatbot-provider.tsx    # Context provider
-│   ├── chatbot-window.tsx      # Chat window container
-│   ├── chatbot-messages.tsx    # Messages display
-│   ├── chatbot-input.tsx       # Input interface
-│   ├── chatbot-file-upload.tsx # File upload component
-│   └── ...                     # Additional UI components
-├── lib/                        # Core services
-│   ├── gemini.ts              # Gemini AI integration
-│   ├── microphone.ts          # Voice input handling
-│   ├── analytics.ts           # Analytics service
-│   ├── file-upload.ts         # File upload service
-│   └── utils.ts               # Utility functions
-├── store/                     # State management
-│   └── chatbot-store.ts       # Zustand store
+├── components/clever-fab/      # CleverFAB UI components
+│   ├── clever-fab.tsx         # Main CleverFAB component
+│   ├── clever-fab-provider.tsx # Context provider
+│   ├── clever-fab-window.tsx  # Chat window container
+│   ├── clever-fab-messages.tsx # Messages display
+│   ├── clever-fab-input.tsx   # Input interface
+│   ├── clever-fab-file-upload.tsx # File upload component
+│   └── ...                    # Additional UI components
+├── lib/                       # Core services
+│   ├── gemini.ts             # Gemini AI integration
+│   ├── microphone.ts         # Voice input handling
+│   ├── analytics.ts          # Analytics service
+│   ├── file-upload.ts        # File upload service
+│   └── utils.ts              # Utility functions
+├── store/                    # State management
+│   └── clever-fab-store.ts    # Zustand store
 ├── types/                     # TypeScript definitions
-│   └── chatbot.ts             # Core types
+│   └── clever-fab.ts          # Core types
 ├── utils/                     # Utilities
 │   └── storage.ts             # Storage utilities
 └── index.ts                   # Public API exports
@@ -310,7 +315,7 @@ src/
 The component uses Tailwind CSS for styling. Import the required styles:
 
 ```tsx
-import "ai-chatbot-react/styles";
+import "clever-fab/styles";
 ```
 
 ### Custom Styling
@@ -318,9 +323,9 @@ import "ai-chatbot-react/styles";
 Customize the appearance using CSS custom properties:
 
 ```css
-.chatbot-container {
-  --chatbot-primary-color: #your-color;
-  --chatbot-accent-color: #your-accent;
+.clever-fab-container {
+  --clever-fab-primary-color: #your-color;
+  --clever-fab-accent-color: #your-accent;
 }
 ```
 
@@ -351,7 +356,7 @@ Customize the appearance using CSS custom properties:
 ### Portfolio Website Integration
 
 ```tsx
-<Chatbot
+<CleverFAB
   geminiApiKey={process.env.REACT_APP_GEMINI_API_KEY}
   title="Let's Chat!"
   subtitle="Ask me about my projects and experience"
@@ -363,7 +368,7 @@ Customize the appearance using CSS custom properties:
 ### Customer Support Implementation
 
 ```tsx
-<Chatbot
+<CleverFAB
   geminiApiKey={process.env.REACT_APP_GEMINI_API_KEY}
   title="Customer Support"
   subtitle="How can we help you today?"
@@ -377,7 +382,7 @@ Customize the appearance using CSS custom properties:
 ### E-commerce Assistant
 
 ```tsx
-<Chatbot
+<CleverFAB
   geminiApiKey={process.env.REACT_APP_GEMINI_API_KEY}
   title="Shopping Assistant"
   subtitle="Need help finding something?"
@@ -399,8 +404,8 @@ Customize the appearance using CSS custom properties:
 
 ```bash
 # Clone the repository
-git clone https://github.com/career-yashaswee/chat-bot.git
-cd chat-bot
+git clone https://github.com/career-yashaswee/clever-fab.git
+cd clever-fab
 
 # Install dependencies
 npm install
@@ -454,11 +459,11 @@ Verify you're importing from the correct package:
 
 ```tsx
 // Correct
-import { Chatbot } from "ai-chatbot-react";
-import "ai-chatbot-react/styles";
+import { CleverFAB } from "clever-fab";
+import "clever-fab/styles";
 
 // Incorrect
-import { Chatbot } from "@ai-chatbot/react";
+import { CleverFAB } from "@clever-fab/react";
 ```
 
 ### Build Issues
@@ -474,8 +479,8 @@ npm install --legacy-peer-deps
 For support and questions:
 
 - Email: career.yashaswee@gmail.com
-- Issues: [GitHub Issues](https://github.com/career-yashaswee/chat-bot/issues)
-- Documentation: [GitHub Wiki](https://github.com/career-yashaswee/chat-bot/wiki)
+- Issues: [GitHub Issues](https://github.com/career-yashaswee/clever-fab/issues)
+- Documentation: [GitHub Wiki](https://github.com/career-yashaswee/clever-fab/wiki)
 
 ## Acknowledgments
 

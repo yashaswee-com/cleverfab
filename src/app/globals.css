@@ -58,120 +58,120 @@
   }
 }
 
-/* Chatbot specific styles */
-.chatbot-container {
+/* CleverFAB specific styles */
+.clever-fab-container {
   @apply fixed z-50;
 }
 
-.chatbot-button {
+.clever-fab-button {
   @apply relative flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-all duration-200 hover:scale-105 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2;
 }
 
-.chatbot-button:active {
+.clever-fab-button:active {
   @apply scale-95;
 }
 
-.chatbot-window {
+.clever-fab-window {
   @apply fixed bottom-20 right-4 z-50 h-96 w-80 rounded-lg border bg-background shadow-xl transition-all duration-300;
 }
 
-.chatbot-messages {
+.clever-fab-messages {
   @apply flex h-full flex-col overflow-hidden;
 }
 
-.chatbot-header {
+.clever-fab-header {
   @apply flex items-center justify-between border-b bg-muted/50 px-4 py-3;
 }
 
-.chatbot-messages-container {
+.clever-fab-messages-container {
   @apply flex-1 overflow-y-auto p-4 space-y-4 relative;
 }
 
-.chatbot-input-container {
+.clever-fab-input-container {
   @apply border-t bg-muted/30 p-4;
 }
 
-.chatbot-input {
+.clever-fab-input {
   @apply flex items-center gap-2;
 }
 
-.chatbot-textarea {
+.clever-fab-textarea {
   @apply flex-1 resize-none rounded-md border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary;
 }
 
-.chatbot-send-button {
+.clever-fab-send-button {
   @apply flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground transition-colors hover:bg-primary/90;
 }
 
-.chatbot-voice-button {
+.clever-fab-voice-button {
   @apply flex h-8 w-8 items-center justify-center rounded-md border bg-background transition-colors hover:bg-muted;
 }
 
-.chatbot-voice-button.listening {
+.clever-fab-voice-button.listening {
   @apply bg-destructive text-destructive-foreground animate-pulse;
 }
 
-.chatbot-message {
+.clever-fab-message {
   @apply flex gap-3;
 }
 
-.chatbot-message.user {
+.clever-fab-message.user {
   @apply flex-row-reverse;
 }
 
-.chatbot-message-content {
+.clever-fab-message-content {
   @apply max-w-[80%] rounded-lg px-3 py-2 text-sm;
 }
 
-.chatbot-message.user .chatbot-message-content {
+.clever-fab-message.user .clever-fab-message-content {
   @apply bg-primary text-primary-foreground;
 }
 
-.chatbot-message.assistant .chatbot-message-content {
+.clever-fab-message.assistant .clever-fab-message-content {
   @apply bg-muted text-foreground;
 }
 
-.chatbot-message-time {
+.clever-fab-message-time {
   @apply text-xs text-muted-foreground mt-1;
 }
 
-.chatbot-typing-indicator {
+.clever-fab-typing-indicator {
   @apply flex items-center gap-1 px-3 py-2;
 }
 
-.chatbot-typing-dot {
+.clever-fab-typing-dot {
   @apply h-2 w-2 rounded-full bg-muted-foreground animate-bounce;
 }
 
-.chatbot-typing-dot:nth-child(2) {
+.clever-fab-typing-dot:nth-child(2) {
   animation-delay: 0.1s;
 }
 
-.chatbot-typing-dot:nth-child(3) {
+.clever-fab-typing-dot:nth-child(3) {
   animation-delay: 0.2s;
 }
 
-.chatbot-error {
+.clever-fab-error {
   @apply rounded-md bg-destructive/10 border border-destructive/20 px-3 py-2 text-sm text-destructive;
 }
 
-.chatbot-clear-button {
+.clever-fab-clear-button {
   @apply text-xs text-muted-foreground hover:text-foreground transition-colors;
 }
 
 /* Responsive design */
 @media (max-width: 640px) {
-  .chatbot-window {
+  .clever-fab-window {
     @apply bottom-16 right-2 h-80 w-72;
   }
 
-  .chatbot-button {
+  .clever-fab-button {
     @apply h-12 w-12;
   }
 }
 
 /* Keyboard shortcut labels */
-.chatbot-shortcut-label {
+.clever-fab-shortcut-label {
   @apply text-xs text-muted-foreground font-mono bg-muted/50 px-1.5 py-0.5 rounded text-center select-none;
 }
 
@@ -240,41 +240,41 @@
 }
 
 /* Animation classes */
-.chatbot-slide-in {
+.clever-fab-slide-in {
   animation: slide-in 0.3s ease-out;
 }
 
-.chatbot-slide-out {
+.clever-fab-slide-out {
   animation: slide-out 0.3s ease-out;
 }
 
-.chatbot-fade-in {
+.clever-fab-fade-in {
   animation: fade-in 0.3s ease-out;
 }
 
 /* Voice input styles */
-.chatbot-voice-indicator {
+.clever-fab-voice-indicator {
   @apply absolute inset-0 flex items-center justify-center rounded-full bg-destructive/20;
 }
 
-.chatbot-voice-pulse {
+.clever-fab-voice-pulse {
   @apply absolute inset-0 rounded-full border-2 border-destructive animate-pulse-ring;
 }
 
 /* Loading states */
-.chatbot-loading {
+.clever-fab-loading {
   @apply opacity-50 pointer-events-none;
 }
 
-.chatbot-loading-spinner {
+.clever-fab-loading-spinner {
   @apply animate-spin h-4 w-4;
 }
 
 /* Scroll to bottom button */
-.chatbot-scroll-button {
+.clever-fab-scroll-button {
   @apply absolute -top-5 right-4 z-50 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-all duration-200 hover:scale-105 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2;
 }
 
-.chatbot-scroll-button:active {
+.clever-fab-scroll-button:active {
   @apply scale-95;
 }

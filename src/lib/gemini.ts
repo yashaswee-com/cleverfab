@@ -1,5 +1,5 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { ChatMessage, GeminiResponse, APIError } from "@/types/chatbot";
+import { ChatMessage, GeminiResponse, APIError } from "@/types/clever-fab";
 
 export interface StreamingCallback {
   onChunk: (chunk: string) => void;

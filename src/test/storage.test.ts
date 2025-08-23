@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { StorageManager } from "@/utils/storage";
-import { ChatMessage } from "@/types/chatbot";
+import { ChatMessage } from "@/types/clever-fab";
 
 describe("StorageManager", () => {
   beforeEach(() => {
@@ -33,7 +33,7 @@ describe("StorageManager", () => {
 
       StorageManager.saveChatHistory(messages);
 
-      const stored = localStorage.getItem("chatbot-history");
+      const stored = localStorage.getItem("clever-fab-history");
       expect(stored).toBeTruthy();
 
       const parsed = JSON.parse(stored!);
@@ -61,7 +61,7 @@ describe("StorageManager", () => {
       const setItemSpy = vi
         .spyOn(localStorage, "setItem")
         .mockImplementation(key => {
-          if (key === "chatbot-history") {
+          if (key === "clever-fab-history") {
             throw new Error("Storage error");
           }
           // Allow the test key to work for isAvailable check
@@ -95,7 +95,7 @@ describe("StorageManager", () => {
         },
       ];
 
-      localStorage.setItem("chatbot-history", JSON.stringify(messages));
+      localStorage.setItem("clever-fab-history", JSON.stringify(messages));
 
       const loaded = StorageManager.loadChatHistory();
 
@@ -132,7 +132,7 @@ describe("StorageManager", () => {
     });
 
     it("should handle invalid JSON gracefully", () => {
-      localStorage.setItem("chatbot-history", "invalid json");
+      localStorage.setItem("clever-fab-history", "invalid json");
 
       const consoleSpy = vi
         .spyOn(console, "error")
@@ -149,11 +149,11 @@ describe("StorageManager", () => {
 
   describe("clearChatHistory", () => {
     it("should remove chat history from localStorage", () => {
-      localStorage.setItem("chatbot-history", "test data");
+      localStorage.setItem("clever-fab-history", "test data");
 
       StorageManager.clearChatHistory();
 
-      expect(localStorage.getItem("chatbot-history")).toBeNull();
+      expect(localStorage.getItem("clever-fab-history")).toBeNull();
     });
 
     it("should handle localStorage errors gracefully", () => {
@@ -165,7 +165,7 @@ describe("StorageManager", () => {
       const removeItemSpy = vi
         .spyOn(localStorage, "removeItem")
         .mockImplementation(key => {
-          if (key === "chatbot-history") {
+          if (key === "clever-fab-history") {
             throw new Error("Storage error");
           }
           // Allow other keys to work normally
@@ -195,7 +195,7 @@ describe("StorageManager", () => {
 
       StorageManager.saveConfig(config);
 
-      const stored = localStorage.getItem("chatbot-config");
+      const stored = localStorage.getItem("clever-fab-config");
       expect(stored).toBeTruthy();
 
       const parsed = JSON.parse(stored!);
@@ -211,7 +211,7 @@ describe("StorageManager", () => {
         title: "Test Chat",
       };
 
-      localStorage.setItem("chatbot-config", JSON.stringify(config));
+      localStorage.setItem("clever-fab-config", JSON.stringify(config));
 
       const loaded = StorageManager.loadConfig();
 

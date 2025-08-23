@@ -1,4 +1,4 @@
-import { MicrophoneState } from "@/types/chatbot";
+import { MicrophoneState } from "@/types/clever-fab";
 
 export class MicrophoneService {
   private mediaRecorder: MediaRecorder | null = null;

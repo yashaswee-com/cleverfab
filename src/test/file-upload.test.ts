@@ -1,16 +1,16 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { FileUploadService } from "@/lib/file-upload";
-import { ChatbotConfig } from "@/types/chatbot";
+import { CleverFABConfig } from "@/types/clever-fab";
 
 describe("FileUploadService", () => {
   let fileUploadService: FileUploadService;
-  let mockConfig: ChatbotConfig;
+  let mockConfig: CleverFABConfig;
 
   beforeEach(() => {
     vi.clearAllMocks();
 
     mockConfig = {
-      title: "Test Chatbot",
+      title: "Test CleverFAB",
       name: "Test Bot",
       avatar: "🤖",
       model: "gemini-pro",

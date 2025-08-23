@@ -3,15 +3,15 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Copy, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-interface ChatbotCopyButtonProps {
+interface CleverFABCopyButtonProps {
   content: string;
   className?: string;
 }
 
-export function ChatbotCopyButton({
+export function CleverFABCopyButton({
   content,
   className,
-}: ChatbotCopyButtonProps) {
+}: CleverFABCopyButtonProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {

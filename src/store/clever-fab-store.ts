@@ -2,13 +2,13 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { v4 as uuidv4 } from "uuid";
 import {
-  ChatbotStore,
+  CleverFABStore,
   ChatMessage,
-  ChatbotConfig,
+  CleverFABConfig,
   DEFAULT_CONFIG,
   Attachment,
   APIError,
-} from "@/types/chatbot";
+} from "@/types/clever-fab";
 import { StorageManager } from "@/utils/storage";
 import { GeminiService } from "@/lib/gemini";
 import { MicrophoneService } from "@/lib/microphone";
@@ -16,16 +16,16 @@ import { AnalyticsService } from "@/lib/analytics";
 import { FileUploadService } from "@/lib/file-upload";
 import { ttsService } from "@/lib/tts";
 
-interface ChatbotStoreState extends ChatbotStore {
-  config: ChatbotConfig;
+interface CleverFABStoreState extends CleverFABStore {
+  config: CleverFABConfig;
   geminiService: GeminiService | null;
   microphoneService: MicrophoneService | null;
   analyticsService: AnalyticsService | null;
   fileUploadService: FileUploadService | null;
   interimTranscript: string;
   pendingAttachments: Attachment[];
-  initialize: (config?: Partial<ChatbotConfig>) => void;
-  updateConfig: (config: Partial<ChatbotConfig>) => void;
+  initialize: (config?: Partial<CleverFABConfig>) => void;
+  updateConfig: (config: Partial<CleverFABConfig>) => void;
   clearMessages: () => void;
   clearAnalytics: () => void;
   resetConfig: () => void;
@@ -38,7 +38,7 @@ interface ChatbotStoreState extends ChatbotStore {
   ) => void;
 }
 
-export const useChatbotStore = create<ChatbotStoreState>()(
+export const useCleverFABStore = create<CleverFABStoreState>()(
   persist(
     (set, get) => ({
       // Initial state
@@ -72,7 +72,7 @@ export const useChatbotStore = create<ChatbotStoreState>()(
       },
 
       // Initialize services
-      initialize: (config: Partial<ChatbotConfig> = {}) => {
+      initialize: (config: Partial<CleverFABConfig> = {}) => {
         const mergedConfig = { ...DEFAULT_CONFIG, ...config };
 
         if (!mergedConfig.geminiApiKey) {
@@ -531,7 +531,7 @@ export const useChatbotStore = create<ChatbotStoreState>()(
       },
 
       // Configuration
-      updateConfig: (newConfig: Partial<ChatbotConfig>) => {
+      updateConfig: (newConfig: Partial<CleverFABConfig>) => {
         const currentConfig = get().config;
         const updatedConfig = { ...currentConfig, ...newConfig };
 
@@ -628,7 +628,7 @@ export const useChatbotStore = create<ChatbotStoreState>()(
       },
     }),
     {
-      name: "chatbot-storage",
+      name: "clever-fab-storage",
       partialize: state => ({
         messages: state.messages,
         config: state.config,

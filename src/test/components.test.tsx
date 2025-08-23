@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { ChatbotScrollButton } from "@/components/chatbot/chatbot-scroll-button";
-import { ChatbotFileUpload } from "@/components/chatbot/chatbot-file-upload";
-import { ChatbotTypingIndicator } from "@/components/chatbot/chatbot-typing-indicator";
-import { ChatbotAnalytics } from "@/components/chatbot/chatbot-analytics";
-import { useChatbotStore } from "@/store/chatbot-store";
+import { CleverFABScrollButton } from "@/components/clever-fab/clever-fab-scroll-button";
+import { CleverFABFileUpload } from "@/components/clever-fab/clever-fab-file-upload";
+import { CleverFABTypingIndicator } from "@/components/clever-fab/clever-fab-typing-indicator";
+import { CleverFABAnalytics } from "@/components/clever-fab/clever-fab-analytics";
+import { useCleverFABStore } from "@/store/clever-fab-store";
 import { audioManager } from "@/lib/audio";
 
 // Mock the audio manager
@@ -17,9 +17,9 @@ vi.mock("@/lib/audio", () => ({
   },
 }));
 
-// Mock the chatbot store
-vi.mock("@/store/chatbot-store", () => ({
-  useChatbotStore: vi.fn(),
+// Mock the clever-fab store
+vi.mock("@/store/clever-fab-store", () => ({
+  useCleverFABStore: vi.fn(),
 }));
 
 // Mock framer-motion
@@ -47,7 +47,7 @@ vi.mock("lucide-react", () => ({
   ExternalLink: () => <div data-testid="external-link">🔗</div>,
 }));
 
-describe("ChatbotScrollButton", () => {
+describe("CleverFABScrollButton", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
@@ -84,7 +84,7 @@ describe("ChatbotScrollButton", () => {
 
     vi.spyOn(document, "querySelector").mockReturnValue(mockContainer as any);
 
-    render(<ChatbotScrollButton />);
+    render(<CleverFABScrollButton />);
 
     expect(screen.getByLabelText("Scroll to bottom")).toBeInTheDocument();
   });
@@ -101,7 +101,7 @@ describe("ChatbotScrollButton", () => {
 
     vi.spyOn(document, "querySelector").mockReturnValue(mockContainer as any);
 
-    render(<ChatbotScrollButton />);
+    render(<CleverFABScrollButton />);
 
     expect(screen.queryByLabelText("Scroll to bottom")).not.toBeInTheDocument();
   });
@@ -118,7 +118,7 @@ describe("ChatbotScrollButton", () => {
 
     vi.spyOn(document, "querySelector").mockReturnValue(mockContainer as any);
 
-    render(<ChatbotScrollButton />);
+    render(<CleverFABScrollButton />);
 
     const button = screen.getByLabelText("Scroll to bottom");
     fireEvent.click(button);
@@ -135,11 +135,11 @@ describe("ChatbotScrollButton", () => {
   it("should handle missing container gracefully", () => {
     vi.spyOn(document, "querySelector").mockReturnValue(null);
 
-    expect(() => render(<ChatbotScrollButton />)).not.toThrow();
+    expect(() => render(<CleverFABScrollButton />)).not.toThrow();
   });
 });
 
-describe("ChatbotFileUpload", () => {
+describe("CleverFABFileUpload", () => {
   const mockOnAttachmentsChange = vi.fn();
   const mockConfig = {
     enableFileUpload: true,
@@ -150,7 +150,7 @@ describe("ChatbotFileUpload", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    (useChatbotStore as any).mockReturnValue({
+    (useCleverFABStore as any).mockReturnValue({
       config: mockConfig,
       uploadFile: vi.fn(),
       removeAttachment: vi.fn(),
@@ -160,7 +160,7 @@ describe("ChatbotFileUpload", () => {
 
   it("should render file upload component when enabled", () => {
     render(
-      <ChatbotFileUpload
+      <CleverFABFileUpload
         onAttachmentsChange={mockOnAttachmentsChange}
         disabled={false}
       />
@@ -171,7 +171,7 @@ describe("ChatbotFileUpload", () => {
   });
 
   it("should not render when file upload is disabled", () => {
-    (useChatbotStore as any).mockReturnValue({
+    (useCleverFABStore as any).mockReturnValue({
       config: { ...mockConfig, enableFileUpload: false },
       uploadFile: vi.fn(),
       removeAttachment: vi.fn(),
@@ -179,7 +179,7 @@ describe("ChatbotFileUpload", () => {
     });
 
     render(
-      <ChatbotFileUpload
+      <CleverFABFileUpload
         onAttachmentsChange={mockOnAttachmentsChange}
         disabled={false}
       />
@@ -198,7 +198,7 @@ describe("ChatbotFileUpload", () => {
       mimeType: "text/plain",
     });
 
-    (useChatbotStore as any).mockReturnValue({
+    (useCleverFABStore as any).mockReturnValue({
       config: mockConfig,
       uploadFile: mockUploadFile,
       removeAttachment: vi.fn(),
@@ -206,7 +206,7 @@ describe("ChatbotFileUpload", () => {
     });
 
     render(
-      <ChatbotFileUpload
+      <CleverFABFileUpload
         onAttachmentsChange={mockOnAttachmentsChange}
         disabled={false}
       />
@@ -234,7 +234,7 @@ describe("ChatbotFileUpload", () => {
       mimeType: "text/plain",
     });
 
-    (useChatbotStore as any).mockReturnValue({
+    (useCleverFABStore as any).mockReturnValue({
       config: mockConfig,
       uploadFile: mockUploadFile,
       removeAttachment: vi.fn(),
@@ -242,7 +242,7 @@ describe("ChatbotFileUpload", () => {
     });
 
     render(
-      <ChatbotFileUpload
+      <CleverFABFileUpload
         onAttachmentsChange={mockOnAttachmentsChange}
         disabled={false}
       />
@@ -264,7 +264,7 @@ describe("ChatbotFileUpload", () => {
       .fn()
       .mockRejectedValue(new Error("Upload failed"));
 
-    (useChatbotStore as any).mockReturnValue({
+    (useCleverFABStore as any).mockReturnValue({
       config: mockConfig,
       uploadFile: mockUploadFile,
       removeAttachment: vi.fn(),
@@ -272,7 +272,7 @@ describe("ChatbotFileUpload", () => {
     });
 
     render(
-      <ChatbotFileUpload
+      <CleverFABFileUpload
         onAttachmentsChange={mockOnAttachmentsChange}
         disabled={false}
       />
@@ -300,7 +300,7 @@ describe("ChatbotFileUpload", () => {
       },
     ];
 
-    (useChatbotStore as any).mockReturnValue({
+    (useCleverFABStore as any).mockReturnValue({
       config: mockConfig,
       uploadFile: vi.fn(),
       removeAttachment: vi.fn(),
@@ -308,7 +308,7 @@ describe("ChatbotFileUpload", () => {
     });
 
     render(
-      <ChatbotFileUpload
+      <CleverFABFileUpload
         onAttachmentsChange={mockOnAttachmentsChange}
         disabled={false}
       />
@@ -330,7 +330,7 @@ describe("ChatbotFileUpload", () => {
       },
     ];
 
-    (useChatbotStore as any).mockReturnValue({
+    (useCleverFABStore as any).mockReturnValue({
       config: mockConfig,
       uploadFile: vi.fn(),
       removeAttachment: mockRemoveAttachment,
@@ -338,7 +338,7 @@ describe("ChatbotFileUpload", () => {
     });
 
     render(
-      <ChatbotFileUpload
+      <CleverFABFileUpload
         onAttachmentsChange={mockOnAttachmentsChange}
         disabled={false}
       />
@@ -352,11 +352,11 @@ describe("ChatbotFileUpload", () => {
   });
 });
 
-describe("ChatbotTypingIndicator", () => {
+describe("CleverFABTypingIndicator", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    (useChatbotStore as any).mockReturnValue({
+    (useCleverFABStore as any).mockReturnValue({
       config: {
         avatar: "🤖",
         name: "Test Bot",
@@ -365,7 +365,7 @@ describe("ChatbotTypingIndicator", () => {
   });
 
   it("should render typing indicator", () => {
-    render(<ChatbotTypingIndicator />);
+    render(<CleverFABTypingIndicator />);
 
     expect(screen.getByText("🤖")).toBeInTheDocument();
   });
@@ -373,7 +373,7 @@ describe("ChatbotTypingIndicator", () => {
   it("should play typing sound periodically", async () => {
     vi.useFakeTimers();
 
-    render(<ChatbotTypingIndicator />);
+    render(<CleverFABTypingIndicator />);
 
     vi.advanceTimersByTime(2000);
 
@@ -383,7 +383,7 @@ describe("ChatbotTypingIndicator", () => {
   });
 });
 
-describe("ChatbotAnalytics", () => {
+describe("CleverFABAnalytics", () => {
   const mockAnalytics = {
     events: [
       {
@@ -400,11 +400,11 @@ describe("ChatbotAnalytics", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    (useChatbotStore as any).mockReturnValue({
+    (useCleverFABStore as any).mockReturnValue({
       analytics: mockAnalytics,
       config: {
         enableAnalytics: true,
-        title: "Test Chatbot",
+        title: "Test CleverFAB",
         model: "gemini-pro",
       },
       trackEvent: vi.fn(),
@@ -412,7 +412,7 @@ describe("ChatbotAnalytics", () => {
   });
 
   it("should render analytics when enabled and open", () => {
-    render(<ChatbotAnalytics isOpen={true} onClose={vi.fn()} />);
+    render(<CleverFABAnalytics isOpen={true} onClose={vi.fn()} />);
 
     expect(screen.getByText("Analytics")).toBeInTheDocument();
     expect(screen.getByText("Overview")).toBeInTheDocument();
@@ -420,25 +420,25 @@ describe("ChatbotAnalytics", () => {
   });
 
   it("should not render when disabled", () => {
-    (useChatbotStore as any).mockReturnValue({
+    (useCleverFABStore as any).mockReturnValue({
       analytics: mockAnalytics,
       config: { enableAnalytics: false },
       trackEvent: vi.fn(),
     });
 
-    render(<ChatbotAnalytics isOpen={true} onClose={vi.fn()} />);
+    render(<CleverFABAnalytics isOpen={true} onClose={vi.fn()} />);
 
     expect(screen.queryByText("Analytics")).not.toBeInTheDocument();
   });
 
   it("should not render when closed", () => {
-    render(<ChatbotAnalytics isOpen={false} onClose={vi.fn()} />);
+    render(<CleverFABAnalytics isOpen={false} onClose={vi.fn()} />);
 
     expect(screen.queryByText("Analytics")).not.toBeInTheDocument();
   });
 
   it("should handle tab switching", () => {
-    render(<ChatbotAnalytics isOpen={true} onClose={vi.fn()} />);
+    render(<CleverFABAnalytics isOpen={true} onClose={vi.fn()} />);
 
     const detailsTab = screen.getByText("Details");
     fireEvent.click(detailsTab);
@@ -448,17 +448,17 @@ describe("ChatbotAnalytics", () => {
 
   it("should handle export functionality", () => {
     const mockTrackEvent = vi.fn();
-    (useChatbotStore as any).mockReturnValue({
+    (useCleverFABStore as any).mockReturnValue({
       analytics: mockAnalytics,
       config: {
         enableAnalytics: true,
-        title: "Test Chatbot",
+        title: "Test CleverFAB",
         model: "gemini-pro",
       },
       trackEvent: mockTrackEvent,
     });
 
-    render(<ChatbotAnalytics isOpen={true} onClose={vi.fn()} />);
+    render(<CleverFABAnalytics isOpen={true} onClose={vi.fn()} />);
 
     const exportButton = screen.getByText("Export");
     fireEvent.click(exportButton);
@@ -468,7 +468,7 @@ describe("ChatbotAnalytics", () => {
 
   it("should handle close functionality", () => {
     const mockOnClose = vi.fn();
-    render(<ChatbotAnalytics isOpen={true} onClose={mockOnClose} />);
+    render(<CleverFABAnalytics isOpen={true} onClose={mockOnClose} />);
 
     const closeButton = screen.getByRole("button", { name: /close/i });
     fireEvent.click(closeButton);

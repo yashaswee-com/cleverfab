@@ -13,7 +13,7 @@ const AudioVisualizer = dynamic(
   { ssr: false }
 );
 
-interface ChatbotAudioVisualizerProps {
+interface CleverFABAudioVisualizerProps {
   isRecording: boolean;
   onStopRecording: () => void;
   onSendRecording: () => void;
@@ -21,13 +21,13 @@ interface ChatbotAudioVisualizerProps {
   className?: string;
 }
 
-export function ChatbotAudioVisualizer({
+export function CleverFABAudioVisualizer({
   isRecording,
   onStopRecording,
   onSendRecording,
   onCancelRecording,
   className,
-}: ChatbotAudioVisualizerProps) {
+}: CleverFABAudioVisualizerProps) {
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [isClient, setIsClient] = useState(false);
