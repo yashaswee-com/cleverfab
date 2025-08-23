@@ -7,6 +7,9 @@ declare global {
   }
 }
 
+// Import TTS service for conflict management
+import { ttsService } from "./tts";
+
 export class AudioManager {
   private audioContext: AudioContext | null = null;
   private sounds: Map<string, AudioBuffer> = new Map();
@@ -52,6 +55,9 @@ export class AudioManager {
     if (!this.audioContext || this.isMuted) return;
 
     try {
+      // Stop any playing TTS to avoid conflicts
+      ttsService.stop();
+
       // Resume audio context if suspended
       if (this.audioContext.state === "suspended") {
         await this.audioContext.resume();

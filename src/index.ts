@@ -15,6 +15,7 @@ export { ChatbotAvatar } from "./components/chatbot/chatbot-avatar";
 export { ChatbotTypingIndicator } from "./components/chatbot/chatbot-typing-indicator";
 export { ChatbotScrollButton } from "./components/chatbot/chatbot-scroll-button";
 export { ChatbotCopyButton } from "./components/chatbot/chatbot-copy-button";
+export { ChatbotTTSButton } from "./components/chatbot/chatbot-tts-button";
 export { ChatbotFileUpload } from "./components/chatbot/chatbot-file-upload";
 export { ChatbotAudioVisualizer } from "./components/chatbot/chatbot-audio-visualizer";
 export { ChatbotWelcome } from "./components/chatbot/chatbot-welcome";
@@ -48,9 +49,11 @@ export { DEFAULT_CONFIG, STORAGE_KEYS } from "./types/chatbot";
 
 // Services
 export { GeminiService } from "./lib/gemini";
+export type { StreamingCallback } from "./lib/gemini";
 export { MicrophoneService } from "./lib/microphone";
 export { AnalyticsService } from "./lib/analytics";
 export { FileUploadService } from "./lib/file-upload";
+export { TTSService, ttsService } from "./lib/tts";
 export { StorageManager } from "./utils/storage";
 
 // Utilities

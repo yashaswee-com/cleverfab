@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { useChatbotStore } from "@/store/chatbot-store";
 import { ChatbotButton } from "@/components/chatbot/chatbot-button";
 import { ChatbotWindow } from "@/components/chatbot/chatbot-window";
+import { ttsService } from "@/lib/tts";
 
 export function Chatbot() {
   const { isOpen, toggleChat, config, error, clearError } = useChatbotStore();
@@ -49,6 +50,20 @@ export function Chatbot() {
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, toggleChat]);
+
+  // Cleanup TTS when component unmounts or chat closes
+  useEffect(() => {
+    return () => {
+      ttsService.stop();
+    };
+  }, []);
+
+  // Stop TTS when chat closes
+  useEffect(() => {
+    if (!isOpen) {
+      ttsService.stop();
+    }
+  }, [isOpen]);
 
   // Don't render if no API key
   if (!config.geminiApiKey) {

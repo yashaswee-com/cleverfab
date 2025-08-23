@@ -129,6 +129,11 @@ export interface ChatbotActions {
     isVoice?: boolean,
     attachments?: Attachment[]
   ) => Promise<void>;
+  sendMessageStreaming: (
+    content: string,
+    isVoice?: boolean,
+    attachments?: Attachment[]
+  ) => Promise<void>;
   clearConversation: () => void;
 
   // UI actions

@@ -7,6 +7,7 @@ import { audioManager } from "@/lib/audio";
 import { ChatbotAvatar } from "./chatbot-avatar";
 import { ChatbotMarkdown } from "./chatbot-markdown";
 import { ChatbotCopyButton } from "./chatbot-copy-button";
+import { ChatbotTTSButton } from "./chatbot-tts-button";
 import { useChatbotStore } from "@/store/chatbot-store";
 
 const formatFileSize = (bytes: number) => {
@@ -167,10 +168,17 @@ export function ChatbotMessage({ message }: ChatbotMessageProperties) {
                     </motion.p>
                   )}
                 </div>
-                <ChatbotCopyButton
-                  content={message.content}
-                  className="flex-shrink-0 mt-1"
-                />
+                <div className="flex items-center gap-1 flex-shrink-0 mt-1">
+                  <ChatbotTTSButton
+                    content={message.content}
+                    messageId={message.id}
+                    className="flex-shrink-0"
+                  />
+                  <ChatbotCopyButton
+                    content={message.content}
+                    className="flex-shrink-0"
+                  />
+                </div>
               </div>
               {renderAttachments()}
               {renderMetadata()}

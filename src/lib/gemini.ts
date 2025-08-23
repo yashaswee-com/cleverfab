@@ -1,6 +1,12 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { ChatMessage, GeminiResponse, APIError } from "@/types/chatbot";
 
+export interface StreamingCallback {
+  onChunk: (chunk: string) => void;
+  onComplete: (fullText: string, metadata: any) => void;
+  onError: (error: APIError) => void;
+}
+
 export class GeminiService {
   private genAI: GoogleGenerativeAI;
   private model: any;
@@ -99,6 +105,83 @@ export class GeminiService {
       };
 
       throw apiError;
+    }
+  }
+
+  async sendMessageStreaming(
+    content: string,
+    conversationHistory: ChatMessage[] = [],
+    callback: StreamingCallback,
+    customPrompt?: string
+  ): Promise<void> {
+    try {
+      const startTime = Date.now();
+
+      // Format conversation history for Gemini
+      const formattedHistory =
+        this.formatMessagesForGemini(conversationHistory);
+
+      // Prepare the message content with custom prompt if provided
+      let messageContent = content;
+      if (customPrompt || this.config.customPrompt) {
+        messageContent = `${customPrompt || this.config.customPrompt}\n\nUser: ${content}`;
+      }
+
+      // Add system message if configured
+      if (this.config.systemMessage) {
+        formattedHistory.unshift({
+          role: "user",
+          parts: [{ text: `System: ${this.config.systemMessage}` }],
+        });
+      }
+
+      // Start a new chat with the conversation history
+      this.chat = this.model.startChat({
+        history: formattedHistory,
+        generationConfig: {
+          maxOutputTokens: this.config.maxTokens || 1000,
+          temperature: this.config.temperature || 0.7,
+        },
+      });
+
+      // Send the current message and get streaming response
+      const result = await this.chat.sendMessageStream(messageContent);
+      let fullText = "";
+
+      for await (const chunk of result.stream) {
+        const chunkText = chunk.text();
+        if (chunkText) {
+          fullText += chunkText;
+          callback.onChunk(chunkText);
+        }
+      }
+
+      const processingTime = Date.now() - startTime;
+
+      const metadata = {
+        processingTime,
+        model: this.config.model || "gemini-2.0-flash",
+        temperature: this.config.temperature || 0.7,
+        maxTokens: this.config.maxTokens || 1000,
+        usage: {
+          promptTokens: result.response?.usageMetadata?.promptTokenCount || 0,
+          responseTokens:
+            result.response?.usageMetadata?.candidatesTokenCount || 0,
+          totalTokens: result.response?.usageMetadata?.totalTokenCount || 0,
+        },
+      };
+
+      callback.onComplete(fullText, metadata);
+    } catch (error: any) {
+      console.error("Gemini API streaming error:", error);
+
+      const apiError: APIError = {
+        message: this.handleGeminiError(error),
+        code: error.code || "UNKNOWN_ERROR",
+        status: error.status || 500,
+      };
+
+      callback.onError(apiError);
     }
   }
 

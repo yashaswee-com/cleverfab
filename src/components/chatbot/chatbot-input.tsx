@@ -11,7 +11,7 @@ import { audioManager } from "@/lib/audio";
 
 export function ChatbotInput() {
   const {
-    sendMessage,
+    sendMessageStreaming,
     startListening,
     stopListening,
     microphoneState,
@@ -53,7 +53,7 @@ export function ChatbotInput() {
     }
 
     try {
-      await sendMessage(message, false, attachments);
+      await sendMessageStreaming(message, false, attachments);
       await audioManager.playMessageSent();
     } catch {
       await audioManager.playError();

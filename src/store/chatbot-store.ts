@@ -7,12 +7,14 @@ import {
   ChatbotConfig,
   DEFAULT_CONFIG,
   Attachment,
+  APIError,
 } from "@/types/chatbot";
 import { StorageManager } from "@/utils/storage";
 import { GeminiService } from "@/lib/gemini";
 import { MicrophoneService } from "@/lib/microphone";
 import { AnalyticsService } from "@/lib/analytics";
 import { FileUploadService } from "@/lib/file-upload";
+import { ttsService } from "@/lib/tts";
 
 interface ChatbotStoreState extends ChatbotStore {
   config: ChatbotConfig;
@@ -196,6 +198,133 @@ export const useChatbotStore = create<ChatbotStoreState>()(
         }
       },
 
+      sendMessageStreaming: async (
+        content: string,
+        isVoice = false,
+        attachments?: Attachment[]
+      ) => {
+        const { geminiService, config, messages, analyticsService } = get();
+
+        if (!geminiService) {
+          set({ error: "Chatbot not initialized. Please check your API key." });
+          return;
+        }
+
+        if (!content.trim() && (!attachments || attachments.length === 0))
+          return;
+
+        const userMessage: ChatMessage = {
+          id: uuidv4(),
+          content: content.trim(),
+          role: "user",
+          timestamp: new Date(),
+          isVoice,
+          attachments,
+        };
+
+        const assistantMessageId = uuidv4();
+        const assistantMessage: ChatMessage = {
+          id: assistantMessageId,
+          content: "",
+          role: "assistant",
+          timestamp: new Date(),
+        };
+
+        set({
+          messages: [...messages, userMessage, assistantMessage],
+          aiState: "thinking",
+          isLoading: true,
+          error: null,
+          interimTranscript: "",
+          pendingAttachments: [],
+        });
+
+        try {
+          // Track message sent
+          analyticsService?.trackMessageSent(isVoice, attachments);
+
+          // Get conversation history for context
+          const conversationHistory = config.enableConversationHistory
+            ? messages.slice(-config.maxHistoryLength!)
+            : [];
+
+          const startTime = Date.now();
+          let fullText = "";
+
+          await geminiService.sendMessageStreaming(
+            content,
+            conversationHistory,
+            {
+              onChunk: (chunk: string) => {
+                fullText += chunk;
+                set(state => ({
+                  messages: state.messages.map(msg =>
+                    msg.id === assistantMessageId
+                      ? { ...msg, content: fullText }
+                      : msg
+                  ),
+                }));
+              },
+              onComplete: (text: string, metadata: any) => {
+                const processingTime = Date.now() - startTime;
+                const finalMessage: ChatMessage = {
+                  id: assistantMessageId,
+                  content: text,
+                  role: "assistant",
+                  timestamp: new Date(),
+                  metadata: {
+                    ...metadata,
+                    processingTime,
+                  },
+                };
+
+                set(state => ({
+                  messages: state.messages.map(msg =>
+                    msg.id === assistantMessageId ? finalMessage : msg
+                  ),
+                  aiState: "success",
+                  isLoading: false,
+                }));
+
+                // Track AI response
+                analyticsService?.trackAIResponse(
+                  processingTime,
+                  metadata.usage?.totalTokens || 0,
+                  metadata.model || "unknown"
+                );
+
+                // Save to localStorage if enabled
+                if (config.enableConversationHistory) {
+                  const updatedMessages = get().messages.map(msg =>
+                    msg.id === assistantMessageId ? finalMessage : msg
+                  );
+                  StorageManager.saveChatHistory(updatedMessages);
+                }
+              },
+              onError: (error: APIError) => {
+                set({
+                  aiState: "error",
+                  isLoading: false,
+                  error: error.message || "Failed to send message",
+                });
+
+                // Track error
+                analyticsService?.trackError(error.message, "send_message_streaming");
+              },
+            }
+          );
+        } catch (error: any) {
+          set({
+            aiState: "error",
+            isLoading: false,
+            error: error.message || "Failed to send message",
+          });
+
+          // Track error
+          analyticsService?.trackError(error.message, "send_message_streaming");
+        }
+      },
+
       clearConversation: () => {
         const { config } = get();
         set({ messages: [] });
@@ -237,6 +366,8 @@ export const useChatbotStore = create<ChatbotStoreState>()(
       },
 
       closeChat: () => {
+        // Stop any playing TTS when closing chat
+        ttsService.stop();
         set({ isOpen: false });
       },
 
@@ -407,6 +538,19 @@ export const useChatbotStore = create<ChatbotStoreState>()(
       getAnalytics: () => {
         const { analyticsService } = get();
         return analyticsService?.getAnalytics() || get().analytics;
+      },
+
+      // TTS actions
+      stopTTS: () => {
+        ttsService.stop();
+      },
+
+      getTTSState: () => {
+        return ttsService.getPlayingState();
+      },
+
+      isTTSSupported: () => {
+        return ttsService.isSupported();
       },
     }),
     {
