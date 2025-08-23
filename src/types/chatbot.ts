@@ -1,11 +1,13 @@
 export interface ChatMessage {
   id: string;
   content: string;
-  role: "user" | "assistant";
+  role: "user" | "assistant" | "error";
   timestamp: Date;
   isVoice?: boolean;
   attachments?: Attachment[];
   metadata?: MessageMetadata;
+  errorCode?: string;
+  errorTitle?: string;
 }
 
 export interface Attachment {

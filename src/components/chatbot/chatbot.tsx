@@ -21,15 +21,7 @@ export function Chatbot() {
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
-  // Clear error after 5 seconds
-  useEffect(() => {
-    if (error) {
-      const timer = setTimeout(() => {
-        clearError();
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [error, clearError]);
+  // Error messages are now displayed in the chat, no need for auto-clearing
 
   // Handle keyboard shortcuts
   useEffect(() => {
@@ -87,22 +79,7 @@ export function Chatbot() {
       {/* Floating Action Button */}
       <ChatbotButton onClick={toggleChat} isOpen={isOpen} />
 
-      {/* Error Toast */}
-      {error && (
-        <div className="fixed top-4 right-4 z-50 max-w-sm">
-          <div className="chatbot-error">
-            <div className="flex items-center justify-between">
-              <span>{error}</span>
-              <button
-                onClick={clearError}
-                className="ml-2 text-destructive hover:text-destructive/80"
-              >
-                ×
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Error messages are now displayed in the chat */}
     </div>
   );
 }

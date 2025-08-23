@@ -21,6 +21,7 @@ export { ChatbotAudioVisualizer } from "./components/chatbot/chatbot-audio-visua
 export { ChatbotWelcome } from "./components/chatbot/chatbot-welcome";
 export { ChatbotMarkdown } from "./components/chatbot/chatbot-markdown";
 export { ChatbotAnalytics } from "./components/chatbot/chatbot-analytics";
+export { ChatbotErrorMessage } from "./components/chatbot/chatbot-error-message";
 
 // Store and Hooks
 export { useChatbotStore } from "./store/chatbot-store";

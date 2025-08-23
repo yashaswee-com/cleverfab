@@ -31,6 +31,11 @@ interface ChatbotStoreState extends ChatbotStore {
   resetConfig: () => void;
   setLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
+  addErrorMessage: (
+    error: string,
+    errorCode?: string,
+    errorTitle?: string
+  ) => void;
 }
 
 export const useChatbotStore = create<ChatbotStoreState>()(
@@ -71,7 +76,11 @@ export const useChatbotStore = create<ChatbotStoreState>()(
         const mergedConfig = { ...DEFAULT_CONFIG, ...config };
 
         if (!mergedConfig.geminiApiKey) {
-          set({ error: "Gemini API key is required" });
+          get().addErrorMessage(
+            "Gemini API key is required",
+            "API_KEY_MISSING",
+            "Configuration Error"
+          );
           return;
         }
 
@@ -105,7 +114,11 @@ export const useChatbotStore = create<ChatbotStoreState>()(
             }
           }
         } catch (error: any) {
-          set({ error: error.message });
+          get().addErrorMessage(
+            error.message,
+            "INITIALIZATION_ERROR",
+            "Initialization Error"
+          );
         }
       },
 
@@ -118,7 +131,11 @@ export const useChatbotStore = create<ChatbotStoreState>()(
         const { geminiService, config, messages, analyticsService } = get();
 
         if (!geminiService) {
-          set({ error: "Chatbot not initialized. Please check your API key." });
+          get().addErrorMessage(
+            "Chatbot not initialized. Please check your API key.",
+            "SERVICE_NOT_INITIALIZED",
+            "Service Error"
+          );
           return;
         }
 
@@ -190,8 +207,14 @@ export const useChatbotStore = create<ChatbotStoreState>()(
           set({
             aiState: "error",
             isLoading: false,
-            error: error.message || "Failed to send message",
           });
+
+          // Add error message to chat
+          get().addErrorMessage(
+            error.message || "Failed to send message",
+            error.code || "SEND_MESSAGE_ERROR",
+            "Message Error"
+          );
 
           // Track error
           analyticsService?.trackError(error.message, "send_message");
@@ -305,8 +328,14 @@ export const useChatbotStore = create<ChatbotStoreState>()(
                 set({
                   aiState: "error",
                   isLoading: false,
-                  error: error.message || "Failed to send message",
                 });
+
+                // Add error message to chat
+                get().addErrorMessage(
+                  error.message || "Failed to send message",
+                  error.code || "STREAMING_ERROR",
+                  "Streaming Error"
+                );
 
                 // Track error
                 analyticsService?.trackError(
@@ -320,8 +349,14 @@ export const useChatbotStore = create<ChatbotStoreState>()(
           set({
             aiState: "error",
             isLoading: false,
-            error: error.message || "Failed to send message",
           });
+
+          // Add error message to chat
+          get().addErrorMessage(
+            error.message || "Failed to send message",
+            error.code || "STREAMING_ERROR",
+            "Streaming Error"
+          );
 
           // Track error
           analyticsService?.trackError(error.message, "send_message_streaming");
@@ -359,6 +394,26 @@ export const useChatbotStore = create<ChatbotStoreState>()(
         set({ error });
       },
 
+      addErrorMessage: (
+        error: string,
+        errorCode?: string,
+        errorTitle?: string
+      ) => {
+        const errorMessage: ChatMessage = {
+          id: uuidv4(),
+          content: error,
+          role: "error",
+          timestamp: new Date(),
+          errorCode,
+          errorTitle,
+        };
+
+        set(state => ({
+          messages: [...state.messages, errorMessage],
+          error: null, // Clear the global error state
+        }));
+      },
+
       // UI actions
       toggleChat: () => {
         set(state => ({ isOpen: !state.isOpen }));
@@ -379,7 +434,11 @@ export const useChatbotStore = create<ChatbotStoreState>()(
         const { microphoneService } = get();
 
         if (!microphoneService) {
-          set({ error: "Microphone service not available" });
+          get().addErrorMessage(
+            "Microphone service not available",
+            "MICROPHONE_SERVICE_UNAVAILABLE",
+            "Voice Service Error"
+          );
           return;
         }
 
@@ -437,7 +496,7 @@ export const useChatbotStore = create<ChatbotStoreState>()(
         };
 
         const onError = (error: string) => {
-          set({ error });
+          get().addErrorMessage(error, "VOICE_ERROR", "Voice Input Error");
         };
 
         const newState = await microphoneService.resumeListening(
@@ -497,7 +556,13 @@ export const useChatbotStore = create<ChatbotStoreState>()(
         const { fileUploadService, analyticsService } = get();
 
         if (!fileUploadService) {
-          throw new Error("File upload service not available");
+          const errorMessage = "File upload service not available";
+          get().addErrorMessage(
+            errorMessage,
+            "FILE_UPLOAD_SERVICE_UNAVAILABLE",
+            "File Service Error"
+          );
+          throw new Error(errorMessage);
         }
 
         try {
@@ -520,7 +585,13 @@ export const useChatbotStore = create<ChatbotStoreState>()(
 
           return attachment;
         } catch (error: any) {
-          throw new Error(`Upload failed: ${error.message}`);
+          const errorMessage = `Upload failed: ${error.message}`;
+          get().addErrorMessage(
+            errorMessage,
+            "UPLOAD_ERROR",
+            "File Upload Error"
+          );
+          throw new Error(errorMessage);
         }
       },
 

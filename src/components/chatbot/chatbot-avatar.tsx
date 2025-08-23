@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 interface ChatbotAvatarProps {
   avatar?: string;
   name?: string;
-  role: "user" | "assistant";
+  role: "user" | "assistant" | "error";
   size?: "sm" | "md" | "lg";
   className?: string;
 }
@@ -30,7 +30,9 @@ export function ChatbotAvatar({
   };
 
   const isUser = role === "user";
-  const displayName = name || (isUser ? "You" : "AI Assistant");
+  const isError = role === "error";
+  const displayName =
+    name || (isUser ? "You" : isError ? "Error" : "AI Assistant");
 
   return (
     <motion.div

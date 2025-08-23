@@ -8,6 +8,7 @@ import { ChatbotAvatar } from "./chatbot-avatar";
 import { ChatbotMarkdown } from "./chatbot-markdown";
 import { ChatbotCopyButton } from "./chatbot-copy-button";
 import { ChatbotTTSButton } from "./chatbot-tts-button";
+import { ChatbotErrorMessage } from "./chatbot-error-message";
 import { useChatbotStore } from "@/store/chatbot-store";
 
 const formatFileSize = (bytes: number) => {
@@ -29,10 +30,12 @@ interface ChatbotMessageProperties {
 export function ChatbotMessage({ message }: ChatbotMessageProperties) {
   const { config } = useChatbotStore();
   const isUser = message.role === "user";
+  const isError = message.role === "error";
 
   // Play sound effect when message appears
   useEffect(() => {
     const playMessageSound = async () => {
+      if (isError) return; // Don't play sound for error messages
       await (isUser
         ? audioManager.playMessageSent()
         : audioManager.playMessageReceived());
@@ -41,7 +44,7 @@ export function ChatbotMessage({ message }: ChatbotMessageProperties) {
     // Small delay to ensure the message is rendered
     const timer = setTimeout(playMessageSound, 100);
     return () => clearTimeout(timer);
-  }, [isUser]);
+  }, [isUser, isError]);
 
   const getFileIcon = (type: string) => {
     switch (type) {
@@ -109,6 +112,17 @@ export function ChatbotMessage({ message }: ChatbotMessageProperties) {
       </div>
     );
   };
+
+  // Render error message
+  if (isError) {
+    return (
+      <ChatbotErrorMessage
+        error={message.content}
+        errorCode={message.errorCode}
+        errorTitle={message.errorTitle}
+      />
+    );
+  }
 
   return (
     <motion.div
