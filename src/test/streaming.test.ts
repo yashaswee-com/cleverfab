@@ -56,7 +56,10 @@ describe("GeminiService Streaming", () => {
       await geminiService.sendMessageStreaming("Hello", [], callback);
 
       expect(chunks).toEqual(["Hello ", "world", "!"]);
-      expect(callback.onComplete).toHaveBeenCalledWith("Hello world!", expect.any(Object));
+      expect(callback.onComplete).toHaveBeenCalledWith(
+        "Hello world!",
+        expect.any(Object)
+      );
       expect(callback.onError).not.toHaveBeenCalled();
     });
 
@@ -79,9 +82,11 @@ describe("GeminiService Streaming", () => {
 
       await geminiService.sendMessageStreaming("Hello", [], callback);
 
-      expect(callback.onError).toHaveBeenCalledWith(expect.objectContaining({
-        message: expect.any(String),
-      }));
+      expect(callback.onError).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: expect.any(String),
+        })
+      );
       expect(callback.onComplete).not.toHaveBeenCalled();
     });
 
@@ -120,7 +125,10 @@ describe("GeminiService Streaming", () => {
       await geminiService.sendMessageStreaming("Hello", [], callback);
 
       expect(chunks).toEqual(["Hello", " world"]);
-      expect(callback.onComplete).toHaveBeenCalledWith("Hello world", expect.any(Object));
+      expect(callback.onComplete).toHaveBeenCalledWith(
+        "Hello world",
+        expect.any(Object)
+      );
     });
   });
 });

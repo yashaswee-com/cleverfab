@@ -6,8 +6,8 @@ export class TTSService {
   private currentMessageId: string | null = null;
 
   constructor() {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      this.speechSynthesis = window.speechSynthesis;
+    if (globalThis.window !== undefined && "speechSynthesis" in globalThis) {
+      this.speechSynthesis = globalThis.speechSynthesis;
 
       // Handle speech synthesis state changes
       this.speechSynthesis.addEventListener("start", () => {

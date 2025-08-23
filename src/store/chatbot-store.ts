@@ -309,7 +309,10 @@ export const useChatbotStore = create<ChatbotStoreState>()(
                 });
 
                 // Track error
-                analyticsService?.trackError(error.message, "send_message_streaming");
+                analyticsService?.trackError(
+                  error.message,
+                  "send_message_streaming"
+                );
               },
             }
           );

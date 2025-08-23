@@ -34,12 +34,12 @@ describe("TTSService", () => {
     vi.clearAllMocks();
 
     // Mock global objects
-    global.window = {
-      ...global.window,
+    globalThis.window = {
+      ...globalThis.window,
       speechSynthesis: mockSpeechSynthesis,
     };
 
-    global.SpeechSynthesisUtterance = MockSpeechSynthesisUtterance as any;
+    globalThis.SpeechSynthesisUtterance = MockSpeechSynthesisUtterance as any;
 
     // Create new service instance
     ttsService = new TTSService();
@@ -56,7 +56,7 @@ describe("TTSService", () => {
 
     it("should return false when speechSynthesis is not available", () => {
       // Remove speechSynthesis from window
-      delete (global.window as any).speechSynthesis;
+      delete (globalThis.window as any).speechSynthesis;
       const newService = new TTSService();
       expect(newService.isSupported()).toBe(false);
     });
@@ -95,7 +95,7 @@ describe("TTSService", () => {
     });
 
     it("should return false when speechSynthesis is not supported", () => {
-      delete (global.window as any).speechSynthesis;
+      delete (globalThis.window as any).speechSynthesis;
       const newService = new TTSService();
       const result = newService.speak("Hello", "test-message");
       expect(result).toBe(false);
@@ -230,7 +230,7 @@ describe("TTSService", () => {
     });
 
     it("should return empty array when speechSynthesis is not supported", () => {
-      delete (global.window as any).speechSynthesis;
+      delete (globalThis.window as any).speechSynthesis;
       const newService = new TTSService();
       const voices = newService.getVoices();
       expect(voices).toEqual([]);
