@@ -1,13 +1,18 @@
 export interface ChatMessage {
   id: string;
   content: string;
-  role: "user" | "assistant" | "error";
+  role: "user" | "assistant" | "error" | "custom";
   timestamp: Date;
   isVoice?: boolean;
   attachments?: Attachment[];
   metadata?: MessageMetadata;
   errorCode?: string;
   errorTitle?: string;
+  widget?: string;
+  widgetProps?: Record<string, any>;
+  delay?: number;
+  withAvatar?: boolean;
+  customType?: string;
 }
 
 export interface Attachment {
@@ -84,6 +89,72 @@ export interface CleverFABConfig {
   // Analytics
   enableUsageTracking?: boolean;
   analyticsEndpoint?: string;
+
+  // Widget System Configuration
+  widgets?: Widget[];
+  customComponents?: CustomComponents;
+  customStyles?: CustomStyles;
+  customMessages?: CustomMessages;
+  state?: Record<string, any>;
+  initialMessages?: ChatMessage[];
+}
+
+// Widget System Types
+export interface Widget {
+  widgetName: string;
+  widgetFunc: (props: WidgetProps) => React.ReactElement;
+  props?: Record<string, any>;
+  mapStateToProps?: string[];
+}
+
+export interface WidgetProps {
+  scrollIntoView: () => void;
+  setState: (stateUpdater: (prevState: any) => any) => void;
+  actionProvider: any;
+  actions: any;
+  state: any;
+  payload?: any;
+  [key: string]: any;
+}
+
+export interface CustomComponents {
+  header?: (props?: any) => React.ReactElement;
+  botAvatar?: (props?: any) => React.ReactElement;
+  botChatMessage?: (props?: any) => React.ReactElement;
+  userAvatar?: (props?: any) => React.ReactElement;
+  userChatMessage?: (props?: any) => React.ReactElement;
+}
+
+export interface CustomStyles {
+  botMessageBox?: {
+    backgroundColor?: string;
+    color?: string;
+    borderRadius?: string;
+    padding?: string;
+    margin?: string;
+  };
+  chatButton?: {
+    backgroundColor?: string;
+    color?: string;
+    borderRadius?: string;
+    padding?: string;
+  };
+  userMessageBox?: {
+    backgroundColor?: string;
+    color?: string;
+    borderRadius?: string;
+    padding?: string;
+    margin?: string;
+  };
+  header?: {
+    backgroundColor?: string;
+    color?: string;
+    padding?: string;
+  };
+}
+
+export interface CustomMessages {
+  [key: string]: (props: any) => React.ReactElement;
 }
 
 export type AIState = "idle" | "thinking" | "error" | "retry" | "success";

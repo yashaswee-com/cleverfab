@@ -37,5 +37,10 @@
     ".next/types/**/*.ts",
     "vitest.config.ts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules",
+    "react-chatbot-kit-master",
+    "langgraphjs",
+    "langchainjs"
+  ]
 }

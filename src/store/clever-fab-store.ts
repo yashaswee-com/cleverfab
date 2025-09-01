@@ -8,6 +8,9 @@ import {
   DEFAULT_CONFIG,
   Attachment,
   APIError,
+  Widget,
+  CustomComponents,
+  CustomMessages,
 } from "@/types/clever-fab";
 import { StorageManager } from "@/utils/storage";
 import { GeminiService } from "@/lib/gemini";
@@ -15,6 +18,11 @@ import { MicrophoneService } from "@/lib/microphone";
 import { AnalyticsService } from "@/lib/analytics";
 import { FileUploadService } from "@/lib/file-upload";
 import { ttsService } from "@/lib/tts";
+import { WidgetRegistry } from "@/lib/widget-registry";
+import { ActionProvider } from "@/lib/action-provider";
+import { MessageParser } from "@/lib/message-parser";
+import { createChatBotMessage, createCustomMessage } from "@/lib/message-utils";
+import { WIDGET_REGISTRY } from "@/components/widgets";
 
 interface CleverFABStoreState extends CleverFABStore {
   config: CleverFABConfig;
@@ -22,6 +30,11 @@ interface CleverFABStoreState extends CleverFABStore {
   microphoneService: MicrophoneService | null;
   analyticsService: AnalyticsService | null;
   fileUploadService: FileUploadService | null;
+  widgetRegistry: WidgetRegistry | null;
+  actionProvider: ActionProvider | null;
+  messageParser: MessageParser | null;
+  customComponents: CustomComponents | null;
+  customMessages: CustomMessages | null;
   interimTranscript: string;
   pendingAttachments: Attachment[];
   initialize: (config?: Partial<CleverFABConfig>) => void;
@@ -36,6 +49,11 @@ interface CleverFABStoreState extends CleverFABStore {
     errorCode?: string,
     errorTitle?: string
   ) => void;
+  // Widget system methods
+  registerWidget: (widget: Widget) => void;
+  getWidget: (widgetName: string) => React.ReactElement | null;
+  addAction: (name: string, action: (...args: any[]) => void) => void;
+  parseMessage: (message: string) => void;
 }
 
 export const useCleverFABStore = create<CleverFABStoreState>()(
@@ -58,6 +76,11 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
       microphoneService: null,
       analyticsService: null,
       fileUploadService: null,
+      widgetRegistry: null,
+      actionProvider: null,
+      messageParser: null,
+      customComponents: null,
+      customMessages: null,
       interimTranscript: "",
       pendingAttachments: [],
       uploadProgress: [],
@@ -93,12 +116,110 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
           const analyticsService = new AnalyticsService();
           const fileUploadService = new FileUploadService(mergedConfig);
 
+          // Initialize widget system
+          const widgetRegistry = new WidgetRegistry(
+            setStateFunc => set(setStateFunc),
+            null // Will be set after action provider is created
+          );
+
+          // Register default widgets
+          for (const [name, widgetFunc] of Object.entries(WIDGET_REGISTRY)) {
+            widgetRegistry.addWidget({
+              widgetName: name,
+              widgetFunc,
+            });
+          }
+
+          // Register custom widgets from config
+          if (mergedConfig.widgets) {
+            for (const widget of mergedConfig.widgets) {
+              widgetRegistry.addWidget(widget);
+            }
+          }
+
+          // Create action provider
+          const actionProvider = new ActionProvider(
+            createChatBotMessage,
+            setStateFunc => set(setStateFunc),
+            createCustomMessage,
+            { current: get() } as React.MutableRefObject<CleverFABStore>
+          );
+
+          // Add default actions
+          actionProvider.addAction("handleHello", () => {
+            actionProvider.addChatBotMessage("Hello! Nice to meet you.");
+          });
+
+          actionProvider.addAction("handleGoodbye", () => {
+            actionProvider.addChatBotMessage("Goodbye! Have a great day!");
+          });
+
+          actionProvider.addAction("handleHelp", () => {
+            actionProvider.addChatBotMessage(
+              "I'm here to help! What can I assist you with?"
+            );
+          });
+
+          actionProvider.addAction("handleDogPicture", () => {
+            actionProvider.addChatBotMessage(
+              "Here's a nice dog picture for you!",
+              {
+                widget: "dogPicture",
+              }
+            );
+          });
+
+          actionProvider.addAction("handleCalculator", () => {
+            actionProvider.addChatBotMessage("Here's a calculator for you!", {
+              widget: "calculator",
+            });
+          });
+
+          actionProvider.addAction("handleWeather", () => {
+            actionProvider.addChatBotMessage(
+              "I can help you with weather information!",
+              {
+                widget: "customMessage",
+                widgetProps: {
+                  title: "🌤️ Weather",
+                  content: "Weather widget functionality coming soon!",
+                },
+              }
+            );
+          });
+
+          // Add sendMessage action
+          actionProvider.addAction("sendMessage", (message: string) => {
+            get().sendMessage(message);
+          });
+
+          // Create message parser
+          const messageParser = new MessageParser(actionProvider, {
+            current: get(),
+          } as React.MutableRefObject<CleverFABStore>);
+
+          // Update widget registry with action provider
+          widgetRegistry.addWidget = (
+            widget: Widget,
+            parentProps: Record<string, any> = {}
+          ) => {
+            widgetRegistry.addWidget(widget, {
+              ...parentProps,
+              actionProvider,
+            });
+          };
+
           set({
             config: mergedConfig,
             geminiService,
             microphoneService,
             analyticsService,
             fileUploadService,
+            widgetRegistry,
+            actionProvider,
+            messageParser,
+            customComponents: mergedConfig.customComponents || null,
+            customMessages: mergedConfig.customMessages || null,
             microphoneState: microphoneService.getCurrentState(),
             error: null,
           });
@@ -112,6 +233,16 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
             if (history.length > 0) {
               set({ messages: history });
             }
+          }
+
+          // Add initial messages if configured
+          if (mergedConfig.initialMessages) {
+            const initialMessages = mergedConfig.initialMessages.map(msg => ({
+              ...msg,
+              id: uuidv4(),
+              timestamp: new Date(),
+            }));
+            set({ messages: [...get().messages, ...initialMessages] });
           }
         } catch (error: any) {
           get().addErrorMessage(
@@ -625,6 +756,50 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
 
       isTTSSupported: () => {
         return ttsService.isSupported();
+      },
+
+      // Widget system methods
+      registerWidget: (widget: Widget) => {
+        const { widgetRegistry } = get();
+        if (widgetRegistry) {
+          widgetRegistry.addWidget(widget);
+        }
+      },
+
+      getWidget: (widgetName: string) => {
+        const { widgetRegistry, messages, aiState } = get();
+        if (!widgetRegistry) return null;
+
+        return widgetRegistry.getWidget(widgetName, {
+          messages,
+          aiState,
+          scrollIntoView: () => {
+            // Scroll to bottom implementation
+            const messagesContainer = document.querySelector(
+              ".messages-container"
+            );
+            if (messagesContainer) {
+              messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+          },
+        });
+      },
+
+      addAction: (name: string, action: (...args: any[]) => void) => {
+        const { actionProvider } = get();
+        if (actionProvider) {
+          actionProvider.addAction(name, action);
+        }
+      },
+
+      parseMessage: (message: string) => {
+        const { messageParser } = get();
+        if (messageParser) {
+          messageParser.parse(message);
+        } else {
+          // Fallback to direct AI processing
+          get().sendMessage(message);
+        }
       },
     }),
     {

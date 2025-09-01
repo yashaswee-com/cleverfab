@@ -43,10 +43,40 @@ export type {
   APIError,
   UploadResponse,
   AnalyticsEvent,
+  // Widget system types
+  Widget,
+  WidgetProps,
+  CustomComponents,
+  CustomStyles,
+  CustomMessages,
 } from "./types/clever-fab";
 
 // Constants
 export { DEFAULT_CONFIG, STORAGE_KEYS } from "./types/clever-fab";
+
+// Widget System
+export { WidgetRegistry } from "./lib/widget-registry";
+export { ActionProvider } from "./lib/action-provider";
+export { MessageParser } from "./lib/message-parser";
+export {
+  createChatBotMessage,
+  createUserMessage,
+  createCustomMessage,
+  createErrorMessage,
+} from "./lib/message-utils";
+
+// Built-in Widgets
+export {
+  DogPictureWidget,
+  CalculatorWidget,
+  CustomMessageWidget,
+  WelcomeMessageWidget,
+  InfoMessageWidget,
+  WIDGET_REGISTRY,
+} from "./components/widgets";
+
+// Example Configuration
+export { widgetConfigExample } from "./examples/widget-config-example";
 
 // Services
 export { GeminiService } from "./lib/gemini";

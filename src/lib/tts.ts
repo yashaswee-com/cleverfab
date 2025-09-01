@@ -1,4 +1,32 @@
 // Text-to-Speech service using browser's built-in speech synthesis
+
+// Type declarations for SpeechSynthesis APIs
+interface SpeechSynthesis {
+  speak(utterance: SpeechSynthesisUtterance): void;
+  cancel(): void;
+  pause(): void;
+  resume(): void;
+  getVoices(): SpeechSynthesisVoice[];
+  addEventListener(type: string, listener: (event: Event) => void): void;
+  removeEventListener(type: string, listener: (event: Event) => void): void;
+}
+
+interface SpeechSynthesisUtterance {
+  text: string;
+  rate: number;
+  pitch: number;
+  volume: number;
+  voice: SpeechSynthesisVoice | null;
+  addEventListener(type: string, listener: (event: Event) => void): void;
+  removeEventListener(type: string, listener: (event: Event) => void): void;
+}
+
+interface SpeechSynthesisVoice {
+  name: string;
+  lang: string;
+  default: boolean;
+}
+
 export class TTSService {
   private speechSynthesis: SpeechSynthesis | null = null;
   private currentUtterance: SpeechSynthesisUtterance | null = null;
@@ -66,7 +94,9 @@ export class TTSService {
     this.stop();
 
     // Create new utterance
-    this.currentUtterance = new SpeechSynthesisUtterance(text);
+    this.currentUtterance = new (globalThis as any).SpeechSynthesisUtterance(
+      text
+    );
     this.currentMessageId = messageId;
 
     // Set default options

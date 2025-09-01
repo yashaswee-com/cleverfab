@@ -126,6 +126,9 @@ export default [
       "build/",
       "dist/",
       "next-env.d.ts",
+      "react-chatbot-kit-master",
+      "langgraphjs",
+      "langchainjs",
     ],
   },
 ];

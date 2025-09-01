@@ -28,9 +28,12 @@ interface CleverFABMessageProperties {
 }
 
 export function CleverFABMessage({ message }: CleverFABMessageProperties) {
-  const { config } = useCleverFABStore();
+  const { config, getWidget, customComponents, customMessages } =
+    useCleverFABStore();
   const isUser = message.role === "user";
   const isError = message.role === "error";
+  const isCustom = message.role === "custom";
+  const hasWidget = message.widget && !isUser;
 
   // Play sound effect when message appears
   useEffect(() => {
@@ -113,6 +116,48 @@ export function CleverFABMessage({ message }: CleverFABMessageProperties) {
     );
   };
 
+  // Render widget if present
+  const renderWidget = () => {
+    if (!hasWidget) return null;
+
+    const widget = getWidget(message.widget!);
+    if (!widget) return null;
+
+    return (
+      <motion.div
+        className="mt-3"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2, duration: 0.3 }}
+      >
+        {widget}
+      </motion.div>
+    );
+  };
+
+  // Render custom message if it's a custom type
+  const renderCustomMessage = () => {
+    if (!isCustom || !message.customType) return null;
+
+    const CustomMessageComponent = customMessages?.[message.customType];
+    if (!CustomMessageComponent) return null;
+
+    return (
+      <motion.div
+        className="mt-3"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2, duration: 0.3 }}
+      >
+        <CustomMessageComponent
+          message={message}
+          config={config}
+          {...message.widgetProps}
+        />
+      </motion.div>
+    );
+  };
+
   // Render error message
   if (isError) {
     return (
@@ -120,6 +165,34 @@ export function CleverFABMessage({ message }: CleverFABMessageProperties) {
         error={message.content}
         errorCode={message.errorCode}
         errorTitle={message.errorTitle}
+      />
+    );
+  }
+
+  // Use custom components if provided
+  const CustomUserMessage = customComponents?.userChatMessage;
+  const CustomBotMessage = customComponents?.botChatMessage;
+
+  if (isUser && CustomUserMessage) {
+    return (
+      <CustomUserMessage
+        message={message}
+        config={config}
+        renderAttachments={renderAttachments}
+        renderMetadata={renderMetadata}
+      />
+    );
+  }
+
+  if (!isUser && CustomBotMessage) {
+    return (
+      <CustomBotMessage
+        message={message}
+        config={config}
+        renderAttachments={renderAttachments}
+        renderMetadata={renderMetadata}
+        renderWidget={renderWidget}
+        renderCustomMessage={renderCustomMessage}
       />
     );
   }
@@ -166,7 +239,7 @@ export function CleverFABMessage({ message }: CleverFABMessageProperties) {
             <div className="flex-1">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1">
-                  {config.enableMarkdown ? (
+                  {config.enableMarkdown && !isCustom ? (
                     <CleverFABMarkdown
                       content={message.content}
                       className="text-sm"
@@ -196,6 +269,8 @@ export function CleverFABMessage({ message }: CleverFABMessageProperties) {
               </div>
               {renderAttachments()}
               {renderMetadata()}
+              {renderWidget()}
+              {renderCustomMessage()}
               <motion.p
                 className="clever-fab-message-time"
                 initial={{ opacity: 0 }}
