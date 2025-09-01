@@ -42,5 +42,6 @@
     "react-chatbot-kit-master",
     "langgraphjs",
     "langchainjs"
+    "agent-chat-ui",
   ]
 }

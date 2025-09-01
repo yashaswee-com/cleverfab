@@ -11,6 +11,7 @@ import {
   Widget,
   CustomComponents,
   CustomMessages,
+  WidgetProps,
 } from "@/types/clever-fab";
 import { StorageManager } from "@/utils/storage";
 import { GeminiService } from "@/lib/gemini";
@@ -126,7 +127,9 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
           for (const [name, widgetFunc] of Object.entries(WIDGET_REGISTRY)) {
             widgetRegistry.addWidget({
               widgetName: name,
-              widgetFunc,
+              widgetFunc: widgetFunc as (
+                props: WidgetProps
+              ) => React.ReactElement,
             });
           }
 

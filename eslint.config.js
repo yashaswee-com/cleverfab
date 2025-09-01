@@ -129,6 +129,7 @@ export default [
       "react-chatbot-kit-master",
       "langgraphjs",
       "langchainjs",
+      "agent-chat-ui",
     ],
   },
 ];
