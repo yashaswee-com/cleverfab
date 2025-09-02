@@ -42,7 +42,7 @@ export function CleverFABButton({
       </button>
 
       {/* Keyboard shortcut label */}
-      <span className="clever-fab-shortcut-label">{shortcutKey} + C</span>
+      <span className="clever-fab-shortcut-label">{shortcutKey} + B</span>
     </div>
   );
 }

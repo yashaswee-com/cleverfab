@@ -78,6 +78,25 @@ export class FileUploadService {
       // For demo purposes, we'll simulate file upload
       // In a real implementation, you would upload to your server or cloud storage
       const attachment = await this.simulateFileUpload(file, onProgress);
+
+      // If RAG is enabled and this is a document file, process it for RAG
+      if (this.config.enableRAG && this.isDocumentFile(file)) {
+        try {
+          // Import the store dynamically to avoid circular dependencies
+          const { useCleverFABStore } = await import(
+            "@/store/clever-fab-store"
+          );
+          const store = useCleverFABStore.getState();
+
+          if (store.ragService && store.ragService.isReady()) {
+            await store.processDocument(file);
+          }
+        } catch (ragError) {
+          console.warn("Failed to process document for RAG:", ragError);
+          // Don't throw here, just log the warning
+        }
+      }
+
       return attachment;
     } catch (error) {
       throw new Error(`Failed to upload file: ${error}`);

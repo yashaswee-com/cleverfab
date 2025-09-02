@@ -4,6 +4,7 @@ import { Trash2, Volume2, VolumeX } from "lucide-react";
 import { useCleverFABStore } from "@/store/clever-fab-store";
 import { CleverFABAnalytics } from "./analytics";
 import { CleverFABAvatar } from "./avatar";
+import { CleverFABRAGToggle } from "./rag-toggle";
 import { audioManager } from "@/lib/audio";
 
 export function CleverFABHeader() {
@@ -44,6 +45,9 @@ export function CleverFABHeader() {
         </div>
 
         <div className="flex items-center gap-2">
+          {/* RAG Toggle */}
+          <CleverFABRAGToggle />
+
           {/* Mute Button */}
           <motion.button
             onClick={handleMuteToggle}

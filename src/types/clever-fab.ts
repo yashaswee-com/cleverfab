@@ -30,6 +30,7 @@ export interface MessageMetadata {
   model?: string;
   temperature?: number;
   maxTokens?: number;
+  ragEnabled?: boolean;
 }
 
 export interface CleverFABConfig {
@@ -44,6 +45,10 @@ export interface CleverFABConfig {
   apiKey: string;
   apiEndpoint?: string;
   model?: string;
+
+  // RAG Configuration
+  enableRAG?: boolean;
+  ragConfig?: RAGConfig;
 
   // UI Configuration
   position: {
@@ -164,6 +169,78 @@ export interface CustomMessages {
   [key: string]: (props: any) => React.ReactElement;
 }
 
+// RAG Configuration Types
+export interface RAGConfig {
+  // Vector Store Configuration
+  vectorStore: {
+    type: "chroma" | "memory" | "pinecone" | "weaviate";
+    config: VectorStoreConfig;
+  };
+
+  // Embedding Configuration
+  embeddings: {
+    provider: "openai" | "cohere" | "huggingface" | "google";
+    model?: string;
+    apiKey?: string;
+  };
+
+  // Document Processing Configuration
+  documentProcessing: {
+    chunkSize: number;
+    chunkOverlap: number;
+    splitter: "recursive" | "character" | "token";
+  };
+
+  // Retrieval Configuration
+  retrieval: {
+    k: number; // Number of documents to retrieve
+    searchType: "similarity" | "mmr" | "similarity_score_threshold";
+    filter?: Record<string, any>;
+  };
+
+  // RAG Chain Configuration
+  ragChain: {
+    promptTemplate?: string;
+    temperature?: number;
+    maxTokens?: number;
+  };
+
+  // Advanced Features (for future extension)
+  features?: {
+    enableMemory?: boolean;
+    enableContext?: boolean;
+    enableHybridSearch?: boolean;
+    enableReRanking?: boolean;
+  };
+}
+
+export interface VectorStoreConfig {
+  // ChromaDB Configuration
+  chroma?: {
+    url: string;
+    collectionName: string;
+    apiKey?: string;
+  };
+
+  // Memory Vector Store (no additional config needed)
+  memory?: Record<string, never>;
+
+  // Pinecone Configuration
+  pinecone?: {
+    apiKey: string;
+    environment: string;
+    indexName: string;
+    namespace?: string;
+  };
+
+  // Weaviate Configuration
+  weaviate?: {
+    url: string;
+    apiKey?: string;
+    className: string;
+  };
+}
+
 export type AIState = "idle" | "thinking" | "error" | "retry" | "success";
 
 export interface MicrophoneState {
@@ -182,6 +259,9 @@ export interface CleverFABState {
   error: string | null;
   uploadProgress: UploadProgress[];
   analytics: AnalyticsData;
+
+  // RAG State
+  ragState: RAGState;
 }
 
 export interface UploadProgress {
@@ -200,6 +280,15 @@ export interface AnalyticsData {
   fileUploads: number;
   sessionStartTime: Date;
   lastActivity: Date;
+}
+
+export interface RAGState {
+  isEnabled: boolean;
+  isProcessing: boolean;
+  documentsCount: number;
+  lastProcessedDocument?: string;
+  vectorStoreReady: boolean;
+  error?: string;
 }
 
 export interface CleverFABActions {
@@ -245,6 +334,12 @@ export interface CleverFABActions {
   // Analytics
   trackEvent: (event: string, data?: any) => void;
   getAnalytics: () => AnalyticsData;
+
+  // RAG Actions
+  toggleRAG: () => void;
+  processDocument: (file: File) => Promise<void>;
+  clearRAGDocuments: () => void;
+  getRAGState: () => RAGState;
 }
 
 export interface CleverFABStore extends CleverFABState, CleverFABActions {}
@@ -344,4 +439,47 @@ export const DEFAULT_CONFIG: CleverFABConfig = {
   fontSize: "14px",
   enableUsageTracking: false,
   analyticsEndpoint: "",
+
+  // RAG Configuration
+  enableRAG: false,
+  ragConfig: {
+    vectorStore: {
+      type: "memory",
+      config: {
+        memory: {} as Record<string, never>,
+      },
+    },
+    embeddings: {
+      provider: "openai",
+      model: "text-embedding-3-small",
+    },
+    documentProcessing: {
+      chunkSize: 1000,
+      chunkOverlap: 200,
+      splitter: "recursive",
+    },
+    retrieval: {
+      k: 5,
+      searchType: "similarity",
+    },
+    ragChain: {
+      promptTemplate: `Use the following pieces of context to answer the question at the end.
+If you don't know the answer, just say that you don't know, don't try to make up an answer.
+Use three sentences maximum and keep the answer as concise as possible.
+
+Context: {context}
+
+Question: {question}
+
+Helpful Answer:`,
+      temperature: 0.7,
+      maxTokens: 1000,
+    },
+    features: {
+      enableMemory: false,
+      enableContext: false,
+      enableHybridSearch: false,
+      enableReRanking: false,
+    },
+  },
 };

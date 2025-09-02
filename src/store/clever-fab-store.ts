@@ -24,11 +24,13 @@ import { ActionProvider } from "@/lib/action-provider";
 import { MessageParser } from "@/lib/message-parser";
 import { createChatBotMessage, createCustomMessage } from "@/lib/message-utils";
 import { WIDGET_REGISTRY } from "@/components/widgets";
+import { RAGService } from "@/lib/rag-service";
 
 interface CleverFABStoreState extends CleverFABStore {
   config: CleverFABConfig;
   llmService: LLMService | null;
   microphoneService: MicrophoneService | null;
+  ragService: RAGService | null;
   analyticsService: AnalyticsService | null;
   fileUploadService: FileUploadService | null;
   widgetRegistry: WidgetRegistry | null;
@@ -75,6 +77,7 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
       config: DEFAULT_CONFIG,
       llmService: null,
       microphoneService: null,
+      ragService: null,
       analyticsService: null,
       fileUploadService: null,
       widgetRegistry: null,
@@ -93,6 +96,12 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
         fileUploads: 0,
         sessionStartTime: new Date(),
         lastActivity: new Date(),
+      },
+      ragState: {
+        isEnabled: false,
+        isProcessing: false,
+        documentsCount: 0,
+        vectorStoreReady: false,
       },
 
       // Initialize services
@@ -122,6 +131,26 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
           const microphoneService = new MicrophoneService();
           const analyticsService = new AnalyticsService();
           const fileUploadService = new FileUploadService(mergedConfig);
+
+          // Initialize RAG service if enabled
+          let ragService: RAGService | null = null;
+          if (mergedConfig.enableRAG && mergedConfig.ragConfig) {
+            try {
+              ragService = new RAGService({
+                ragConfig: mergedConfig.ragConfig,
+                llm: llmService.getModel(),
+              });
+              // Set RAG service in LLM service
+              llmService.setRAGService(ragService);
+            } catch (ragError) {
+              console.warn("Failed to initialize RAG service:", ragError);
+              get().addErrorMessage(
+                `RAG initialization failed: ${ragError instanceof Error ? ragError.message : "Unknown error"}`,
+                "RAG_INIT_ERROR",
+                "RAG Error"
+              );
+            }
+          }
 
           // Initialize widget system
           const widgetRegistry = new WidgetRegistry(
@@ -222,6 +251,7 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
             config: mergedConfig,
             llmService,
             microphoneService,
+            ragService,
             analyticsService,
             fileUploadService,
             widgetRegistry,
@@ -807,12 +837,73 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
           get().sendMessage(message);
         }
       },
+
+      // RAG Actions
+      toggleRAG: () => {
+        const { ragService } = get();
+        if (ragService) {
+          ragService.toggle();
+          set({ ragState: ragService.getState() });
+        }
+      },
+
+      processDocument: async (file: File) => {
+        const { ragService } = get();
+        if (!ragService) {
+          throw new Error("RAG service not available");
+        }
+
+        try {
+          set(state => ({
+            ragState: { ...state.ragState, isProcessing: true },
+          }));
+
+          await ragService.processDocument(file);
+
+          set({ ragState: ragService.getState() });
+        } catch (error) {
+          set(state => ({
+            ragState: {
+              ...state.ragState,
+              isProcessing: false,
+              error: error instanceof Error ? error.message : "Unknown error",
+            },
+          }));
+          throw error;
+        }
+      },
+
+      clearRAGDocuments: async () => {
+        const { ragService } = get();
+        if (!ragService) {
+          throw new Error("RAG service not available");
+        }
+
+        try {
+          await ragService.clearDocuments();
+          set({ ragState: ragService.getState() });
+        } catch (error) {
+          set(state => ({
+            ragState: {
+              ...state.ragState,
+              error: error instanceof Error ? error.message : "Unknown error",
+            },
+          }));
+          throw error;
+        }
+      },
+
+      getRAGState: () => {
+        const { ragService } = get();
+        return ragService ? ragService.getState() : get().ragState;
+      },
     }),
     {
       name: "clever-fab-storage",
       partialize: state => ({
         messages: state.messages,
         config: state.config,
+        ragState: state.ragState,
       }),
     }
   )

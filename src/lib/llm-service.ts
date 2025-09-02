@@ -11,6 +11,7 @@ import {
   AIMessage,
   SystemMessage,
 } from "@langchain/core/messages";
+import { RAGService } from "./rag-service";
 
 export interface StreamingCallback {
   onChunk: (chunk: string) => void;
@@ -33,6 +34,7 @@ export class LLMService {
   private model: BaseLanguageModel | GoogleGenerativeAI;
   private config: LLMConfig;
   private isGoogleProvider: boolean;
+  private ragService: RAGService | null = null;
 
   constructor(config: LLMConfig) {
     this.config = config;
@@ -43,6 +45,27 @@ export class LLMService {
     }
 
     this.model = this.createModel();
+  }
+
+  /**
+   * Set the RAG service for this LLM service
+   */
+  setRAGService(ragService: RAGService): void {
+    this.ragService = ragService;
+  }
+
+  /**
+   * Get the RAG service
+   */
+  getRAGService(): RAGService | null {
+    return this.ragService;
+  }
+
+  /**
+   * Get the language model
+   */
+  getModel(): BaseLanguageModel {
+    return this.model as BaseLanguageModel;
   }
 
   private createModel(): BaseLanguageModel | GoogleGenerativeAI {
@@ -133,6 +156,30 @@ export class LLMService {
   ): Promise<LLMResponse> {
     try {
       const startTime = Date.now();
+
+      // Check if RAG is enabled and ready
+      if (this.ragService && this.ragService.isReady()) {
+        try {
+          // Use RAG to get context-aware response
+          const ragResponse = await this.ragService.query(content);
+          return {
+            text: ragResponse,
+            metadata: {
+              model: this.config.model || "unknown",
+              temperature: this.config.temperature || 0.7,
+              maxTokens: this.config.maxTokens || 1000,
+              processingTime: Date.now() - startTime,
+              ragEnabled: true,
+            },
+          };
+        } catch (ragError) {
+          console.warn(
+            "RAG query failed, falling back to regular LLM:",
+            ragError
+          );
+          // Fall back to regular LLM if RAG fails
+        }
+      }
 
       // Prepare the message content with custom prompt if provided
       let messageContent = content;
@@ -247,8 +294,6 @@ export class LLMService {
     customPrompt?: string
   ): Promise<void> {
     try {
-      const startTime = Date.now();
-
       // Prepare the message content with custom prompt if provided
       let messageContent = content;
       if (customPrompt || this.config.customPrompt) {

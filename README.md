@@ -6,6 +6,8 @@ Turn your impression → product conversations in 30 seconds or less. Float a cl
 
 CleverFAB is a modern, feature-rich AI chatbot component for React applications that transforms your landing page into an interactive conversation hub. Built with React 19, TypeScript, and LangChain, it provides a complete solution for integrating conversational AI into web applications with voice input, text-to-speech, file upload, and seamless AI interactions.
 
+**🚀 New in v2.0**: Full LangChain integration with support for multiple LLM providers (OpenAI, Anthropic, Groq, Mistral, Ollama, Google Gemini) and advanced customization options including custom widgets, components, and styling.
+
 ## ✨ Key Features
 
 ### 🎯 Core Functionality
@@ -100,19 +102,140 @@ function App() {
 }
 ```
 
+## 🔗 LangChain Integration
+
+CleverFAB now supports multiple LLM providers through LangChain, giving you the flexibility to choose the best AI model for your needs.
+
+### Supported Providers
+
+#### OpenAI
+
+```tsx
+import { CleverFAB } from "clever-fab";
+
+const config = {
+  llmProvider: "openai",
+  apiKey: "your-openai-api-key",
+  model: "gpt-4", // or gpt-3.5-turbo, gpt-4-turbo, etc.
+  temperature: 0.7,
+  maxTokens: 1000,
+};
+
+<CleverFAB {...config} />;
+```
+
+#### Anthropic (Claude)
+
+```tsx
+const config = {
+  llmProvider: "anthropic",
+  apiKey: "your-anthropic-api-key",
+  model: "claude-3-sonnet-20240229", // or claude-3-haiku-20240307, claude-3-opus-20240229
+  temperature: 0.7,
+  maxTokens: 1000,
+};
+```
+
+#### Groq (Fast Inference)
+
+```tsx
+const config = {
+  llmProvider: "groq",
+  apiKey: "your-groq-api-key",
+  model: "llama3-8b-8192", // or llama3-70b-8192, mixtral-8x7b-32768
+  temperature: 0.7,
+  maxTokens: 1000,
+};
+```
+
+#### Mistral
+
+```tsx
+const config = {
+  llmProvider: "mistral",
+  apiKey: "your-mistral-api-key",
+  model: "mistral-small-latest", // or mistral-large-latest, mistral-nemo
+  temperature: 0.7,
+  maxTokens: 1000,
+};
+```
+
+#### Ollama (Local Models)
+
+```tsx
+const config = {
+  llmProvider: "ollama",
+  model: "llama2", // or any model you have installed locally
+  apiEndpoint: "http://localhost:11434", // Default Ollama endpoint
+  temperature: 0.7,
+  maxTokens: 1000,
+};
+```
+
+#### Google Gemini (Legacy Support)
+
+```tsx
+const config = {
+  llmProvider: "google",
+  apiKey: "your-google-api-key",
+  model: "gemini-2.0-flash", // or gemini-1.5-pro, gemini-1.5-flash
+  temperature: 0.7,
+  maxTokens: 1000,
+};
+```
+
+### Environment Variables
+
+For production deployments, use environment variables for API keys:
+
+```bash
+# .env.local
+OPENAI_API_KEY=your-openai-api-key
+ANTHROPIC_API_KEY=your-anthropic-api-key
+GROQ_API_KEY=your-groq-api-key
+MISTRAL_API_KEY=your-mistral-api-key
+GOOGLE_API_KEY=your-google-api-key
+```
+
+```tsx
+const config = {
+  llmProvider: "openai",
+  apiKey: process.env.OPENAI_API_KEY || "",
+  model: "gpt-4",
+  // ... other config
+};
+```
+
+### Provider-Specific Notes
+
+- **OpenAI**: Models: `gpt-3.5-turbo`, `gpt-4`, `gpt-4-turbo`, `gpt-4o` - Good balance of cost and performance
+- **Anthropic**: Models: `claude-3-haiku-20240307`, `claude-3-sonnet-20240229`, `claude-3-opus-20240229` - Excellent for complex reasoning
+- **Groq**: Models: `llama3-8b-8192`, `llama3-70b-8192`, `mixtral-8x7b-32768` - Very fast inference
+- **Mistral**: Models: `mistral-small-latest`, `mistral-large-latest`, `mistral-nemo` - Good performance/cost ratio
+- **Ollama**: Run models locally - No API costs, requires local installation
+- **Google Gemini**: Models: `gemini-2.0-flash`, `gemini-1.5-pro`, `gemini-1.5-flash` - Good for multimodal tasks
+
 ## 🎛️ Configuration Options
 
 ### Core Configuration
 
-| Parameter        | Type     | Default                           | Description                      |
-| ---------------- | -------- | --------------------------------- | -------------------------------- |
-| `geminiApiKey`   | `string` | `""`                              | **Required** Your Gemini API key |
-| `apiEndpoint`    | `string` | `undefined`                       | Custom API endpoint              |
-| `title`          | `string` | `"Chat with me"`                  | Chatbot title                    |
-| `subtitle`       | `string` | `"Ask me anything about my work"` | Chatbot subtitle                 |
-| `welcomeMessage` | `string` | `"Hello! I'm here to help..."`    | Initial welcome message          |
-| `name`           | `string` | `"AI Assistant"`                  | Bot name                         |
-| `avatar`         | `string` | `""`                              | Bot avatar URL                   |
+| Parameter        | Type     | Default                           | Description                                                                  |
+| ---------------- | -------- | --------------------------------- | ---------------------------------------------------------------------------- |
+| `llmProvider`    | `string` | `"google"`                        | **Required** LLM provider (openai, anthropic, groq, mistral, ollama, google) |
+| `apiKey`         | `string` | `""`                              | **Required** API key for the selected provider                               |
+| `model`          | `string` | Provider default                  | Model name (provider-specific)                                               |
+| `apiEndpoint`    | `string` | Provider default                  | Custom API endpoint                                                          |
+| `title`          | `string` | `"Chat with me"`                  | Chatbot title                                                                |
+| `subtitle`       | `string` | `"Ask me anything about my work"` | Chatbot subtitle                                                             |
+| `welcomeMessage` | `string` | `"Hello! I'm here to help..."`    | Initial welcome message                                                      |
+| `name`           | `string` | `"AI Assistant"`                  | Bot name                                                                     |
+| `avatar`         | `string` | `""`                              | Bot avatar URL                                                               |
+
+### Legacy Configuration (Deprecated)
+
+| Parameter      | Type     | Default | Description                                                     |
+| -------------- | -------- | ------- | --------------------------------------------------------------- |
+| `geminiApiKey` | `string` | `""`    | **Deprecated** Use `llmProvider: "google"` and `apiKey` instead |
 
 ### Voice & Audio Features
 
@@ -136,13 +259,22 @@ function App() {
 
 ### AI & Response Settings
 
-| Parameter       | Type     | Default              | Description             |
-| --------------- | -------- | -------------------- | ----------------------- |
-| `customPrompt`  | `string` | `""`                 | Custom system prompt    |
-| `systemMessage` | `string` | Default message      | System message          |
-| `temperature`   | `number` | `0.7`                | AI response randomness  |
-| `maxTokens`     | `number` | `1000`               | Maximum response length |
-| `model`         | `string` | `"gemini-2.0-flash"` | AI model to use         |
+| Parameter       | Type     | Default         | Description             |
+| --------------- | -------- | --------------- | ----------------------- |
+| `customPrompt`  | `string` | `""`            | Custom system prompt    |
+| `systemMessage` | `string` | Default message | System message          |
+| `temperature`   | `number` | `0.7`           | AI response randomness  |
+| `maxTokens`     | `number` | `1000`          | Maximum response length |
+
+### Customization & Widgets
+
+| Parameter          | Type     | Default | Description                |
+| ------------------ | -------- | ------- | -------------------------- |
+| `customComponents` | `object` | `{}`    | Custom component overrides |
+| `widgets`          | `array`  | `[]`    | Custom widgets for chat    |
+| `customMessages`   | `object` | `{}`    | Custom message types       |
+| `customStyles`     | `object` | `{}`    | Custom CSS style overrides |
+| `state`            | `object` | `{}`    | Custom state properties    |
 
 ### UI & Styling
 
@@ -160,40 +292,333 @@ function App() {
 ### E-commerce Landing Pages
 
 ```tsx
-<CleverFAB
-  geminiApiKey={process.env.REACT_APP_GEMINI_API_KEY}
-  title="Shopping Assistant"
-  subtitle="Need help finding something?"
-  customPrompt="You are a helpful shopping assistant. Help customers find products, answer questions about shipping and returns, and provide product recommendations."
-  enableAnalytics={true}
-  enableTTS={true}
-/>
+import { CleverFAB } from "clever-fab";
+
+// Product recommendation widget
+const ProductCard = ({ product }) => (
+  <div className="product-card">
+    <img src={product.image} alt={product.name} />
+    <h4>{product.name}</h4>
+    <p>${product.price}</p>
+    <button onClick={() => window.open(product.url, "_blank")}>
+      View Product
+    </button>
+  </div>
+);
+
+const config = {
+  llmProvider: "openai",
+  apiKey: process.env.OPENAI_API_KEY,
+  model: "gpt-4",
+  title: "Shopping Assistant",
+  subtitle: "Need help finding something?",
+  customPrompt:
+    "You are a helpful shopping assistant. Help customers find products, answer questions about shipping and returns, and provide product recommendations.",
+  widgets: [
+    {
+      widgetName: "productCard",
+      widgetFunc: props => <ProductCard {...props} />,
+      mapStateToProps: ["selectedProduct"],
+    },
+  ],
+  state: {
+    selectedProduct: null,
+  },
+  enableAnalytics: true,
+  enableTTS: true,
+};
+
+<CleverFAB {...config} />;
 ```
 
 ### SaaS Product Demos
 
 ```tsx
-<CleverFAB
-  geminiApiKey={process.env.REACT_APP_GEMINI_API_KEY}
-  title="Product Demo"
-  subtitle="Let me show you around!"
-  customPrompt="You are a product demo assistant. Help visitors understand features, pricing, and how to get started. Be enthusiastic and conversion-focused."
-  enableFileUpload={true}
-  enableVoiceInput={true}
-/>
+import { CleverFAB } from "clever-fab";
+
+// Feature showcase widget
+const FeatureDemo = ({ feature }) => (
+  <div className="feature-demo">
+    <h4>{feature.title}</h4>
+    <p>{feature.description}</p>
+    <button onClick={() => window.open(feature.demoUrl, "_blank")}>
+      Try Demo
+    </button>
+  </div>
+);
+
+const config = {
+  llmProvider: "anthropic",
+  apiKey: process.env.ANTHROPIC_API_KEY,
+  model: "claude-3-sonnet-20240229",
+  title: "Product Demo",
+  subtitle: "Let me show you around!",
+  customPrompt:
+    "You are a product demo assistant. Help visitors understand features, pricing, and how to get started. Be enthusiastic and conversion-focused.",
+  widgets: [
+    {
+      widgetName: "featureDemo",
+      widgetFunc: props => <FeatureDemo {...props} />,
+      mapStateToProps: ["selectedFeature"],
+    },
+  ],
+  state: {
+    selectedFeature: null,
+  },
+  enableFileUpload: true,
+  enableVoiceInput: true,
+};
+
+<CleverFAB {...config} />;
 ```
 
 ### Portfolio Websites
 
 ```tsx
-<CleverFAB
-  geminiApiKey={process.env.REACT_APP_GEMINI_API_KEY}
-  title="Let's Connect!"
-  subtitle="Ask me about my work"
-  customPrompt="You are an AI assistant for a creative portfolio. Help visitors learn about projects, skills, and experience. Be friendly and professional."
-  enableTTS={false}
-  theme="dark"
-/>
+import { CleverFAB } from "clever-fab";
+
+// Project showcase widget
+const ProjectShowcase = ({ project }) => (
+  <div className="project-showcase">
+    <img src={project.thumbnail} alt={project.title} />
+    <h4>{project.title}</h4>
+    <p>{project.description}</p>
+    <div className="tech-stack">
+      {project.technologies.map(tech => (
+        <span key={tech} className="tech-tag">
+          {tech}
+        </span>
+      ))}
+    </div>
+    <button onClick={() => window.open(project.url, "_blank")}>
+      View Project
+    </button>
+  </div>
+);
+
+const config = {
+  llmProvider: "groq",
+  apiKey: process.env.GROQ_API_KEY,
+  model: "llama3-8b-8192",
+  title: "Let's Connect!",
+  subtitle: "Ask me about my work",
+  customPrompt:
+    "You are an AI assistant for a creative portfolio. Help visitors learn about projects, skills, and experience. Be friendly and professional.",
+  widgets: [
+    {
+      widgetName: "projectShowcase",
+      widgetFunc: props => <ProjectShowcase {...props} />,
+      mapStateToProps: ["selectedProject"],
+    },
+  ],
+  state: {
+    selectedProject: null,
+  },
+  enableTTS: false,
+  theme: "dark",
+  customStyles: {
+    botMessageBox: {
+      backgroundColor: "#1a1a1a",
+      color: "#ffffff",
+    },
+    chatButton: {
+      backgroundColor: "#6366f1",
+    },
+  },
+};
+
+<CleverFAB {...config} />;
+```
+
+### Local Development with Ollama
+
+```tsx
+import { CleverFAB } from "clever-fab";
+
+const config = {
+  llmProvider: "ollama",
+  model: "llama2", // or any model you have installed
+  apiEndpoint: "http://localhost:11434",
+  title: "Local AI Assistant",
+  subtitle: "Powered by your local model",
+  customPrompt: "You are a helpful local AI assistant. Be concise and helpful.",
+  temperature: 0.7,
+  maxTokens: 1000,
+  enableFileUpload: false, // Disable for local development
+  enableAnalytics: false, // Disable for local development
+};
+
+<CleverFAB {...config} />;
+```
+
+## 🎨 Advanced Customization
+
+CleverFAB provides extensive customization options to match your brand and requirements.
+
+### Custom Components
+
+Replace default components with your own:
+
+```tsx
+import { CleverFAB } from "clever-fab";
+
+const CustomHeader = () => (
+  <div style={{ backgroundColor: "#your-brand-color", padding: "10px" }}>
+    <h3>Your Custom Header</h3>
+  </div>
+);
+
+const CustomBotAvatar = props => (
+  <img src="/your-bot-avatar.png" alt="Bot" {...props} />
+);
+
+const config = {
+  llmProvider: "openai",
+  apiKey: "your-api-key",
+  customComponents: {
+    header: CustomHeader,
+    botAvatar: CustomBotAvatar,
+    botChatMessage: props => <YourCustomMessage {...props} />,
+    userAvatar: props => <YourUserAvatar {...props} />,
+    userChatMessage: props => <YourUserMessage {...props} />,
+  },
+};
+
+<CleverFAB {...config} />;
+```
+
+### Custom Widgets
+
+Create interactive widgets that can be rendered within chat messages:
+
+```tsx
+import React from "react";
+
+const ProductCard = ({ product }) => (
+  <div style={{ border: "1px solid #ccc", padding: "10px", margin: "5px" }}>
+    <h4>{product.name}</h4>
+    <p>{product.description}</p>
+    <button onClick={() => console.log("Add to cart", product.id)}>
+      Add to Cart
+    </button>
+  </div>
+);
+
+const config = {
+  llmProvider: "openai",
+  apiKey: "your-api-key",
+  widgets: [
+    {
+      widgetName: "productCard",
+      widgetFunc: props => <ProductCard {...props} />,
+      props: {},
+      mapStateToProps: ["selectedProduct"],
+    },
+  ],
+  state: {
+    selectedProduct: null,
+  },
+};
+
+// Usage in your ActionProvider
+const handleShowProduct = product => {
+  const message = createChatBotMessage("Here's a product you might like:", {
+    widget: "productCard",
+    delay: 500,
+  });
+  setState(prev => ({
+    ...prev,
+    messages: [...prev.messages, message],
+    selectedProduct: product,
+  }));
+};
+```
+
+### Custom Messages
+
+Define custom message types for specialized content:
+
+```tsx
+const CustomVideoMessage = ({ message }) => (
+  <div className="custom-video-message">
+    <video controls width="300">
+      <source src={message.videoUrl} type="video/mp4" />
+    </video>
+    <p>{message.caption}</p>
+  </div>
+);
+
+const config = {
+  llmProvider: "openai",
+  apiKey: "your-api-key",
+  customMessages: {
+    video: CustomVideoMessage,
+  },
+};
+```
+
+### Custom Styling
+
+Override default styles with CSS variables or custom styles:
+
+```tsx
+const config = {
+  llmProvider: "openai",
+  apiKey: "your-api-key",
+  customStyles: {
+    botMessageBox: {
+      backgroundColor: "#your-brand-color",
+      borderRadius: "10px",
+    },
+    chatButton: {
+      backgroundColor: "#your-accent-color",
+      borderRadius: "50%",
+    },
+    header: {
+      backgroundColor: "#your-header-color",
+      color: "#white",
+    },
+  },
+};
+```
+
+### CSS Variables
+
+Use CSS variables for consistent theming:
+
+```css
+.clever-fab-container {
+  --clever-fab-primary-color: #your-brand-color;
+  --clever-fab-accent-color: #your-accent-color;
+  --clever-fab-border-radius: 1rem;
+  --clever-fab-font-size: 16px;
+  --clever-fab-font-family: "Your Font", sans-serif;
+  --clever-fab-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+```
+
+### State Management
+
+Add custom state properties that can be accessed by widgets and components:
+
+```tsx
+const config = {
+  llmProvider: "openai",
+  apiKey: "your-api-key",
+  state: {
+    userPreferences: {},
+    cartItems: [],
+    currentStep: 1,
+    formData: {},
+  },
+  widgets: [
+    {
+      widgetName: "checkoutForm",
+      widgetFunc: props => <CheckoutForm {...props} />,
+      mapStateToProps: ["formData", "currentStep"],
+    },
+  ],
+};
 ```
 
 ## 🔧 API Reference
@@ -322,6 +747,108 @@ function App() {
 }
 ```
 
+## 🔄 Migration Guide
+
+### From v1.x (Gemini-only) to v2.0 (Multi-provider)
+
+If you're upgrading from the previous Gemini-only implementation, follow these steps:
+
+#### 1. Update Configuration
+
+**Before (v1.x):**
+
+```tsx
+const config = {
+  geminiApiKey: "your-gemini-api-key",
+  model: "gemini-2.0-flash",
+  title: "My Assistant",
+};
+```
+
+**After (v2.0):**
+
+```tsx
+const config = {
+  llmProvider: "google",
+  apiKey: "your-gemini-api-key",
+  model: "gemini-2.0-flash",
+  title: "My Assistant",
+};
+```
+
+#### 2. Update Imports
+
+**Before:**
+
+```tsx
+import { GeminiService } from "clever-fab";
+```
+
+**After:**
+
+```tsx
+import { LLMService } from "clever-fab";
+```
+
+#### 3. Update Types
+
+**Before:**
+
+```tsx
+import { GeminiResponse } from "clever-fab";
+```
+
+**After:**
+
+```tsx
+import { LLMResponse } from "clever-fab";
+```
+
+#### 4. Environment Variables
+
+Update your environment variables:
+
+**Before:**
+
+```bash
+REACT_APP_GEMINI_API_KEY=your-gemini-api-key
+```
+
+**After:**
+
+```bash
+# For Google Gemini (legacy support)
+GOOGLE_API_KEY=your-gemini-api-key
+
+# Or switch to a different provider
+OPENAI_API_KEY=your-openai-api-key
+ANTHROPIC_API_KEY=your-anthropic-api-key
+```
+
+#### 5. Breaking Changes
+
+- `geminiApiKey` parameter is deprecated - use `llmProvider: "google"` and `apiKey` instead
+- `GeminiService` class is deprecated - use `LLMService` instead
+- `GeminiResponse` type is deprecated - use `LLMResponse` instead
+
+#### 6. New Features Available
+
+After migration, you can take advantage of:
+
+- **Multiple LLM Providers**: Switch between OpenAI, Anthropic, Groq, Mistral, Ollama, and Google
+- **Custom Widgets**: Create interactive components within chat messages
+- **Custom Components**: Override default UI components
+- **Advanced Styling**: More granular control over appearance
+- **State Management**: Custom state properties for widgets
+
+#### 7. Testing Your Migration
+
+1. Update your configuration
+2. Test with your existing Gemini setup first
+3. Try switching to a different provider
+4. Verify all features work as expected
+5. Update your deployment environment variables
+
 ## 🛠️ Development
 
 ### Prerequisites
@@ -365,6 +892,83 @@ We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.
 ## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🔧 Troubleshooting
+
+### Common Issues
+
+#### LangChain Integration
+
+**"API key is required" error**
+
+- Ensure your API key is correctly set in the `apiKey` parameter
+- Check that the provider name matches your API key
+- Verify environment variables are properly loaded
+
+**"Unsupported LLM provider" error**
+
+- Verify the provider name is correct: `openai`, `anthropic`, `groq`, `mistral`, `ollama`, `google`
+- Check that the required LangChain package is installed
+- Ensure you're using the latest version of CleverFAB
+
+**Streaming not working**
+
+- Some models don't support streaming - the service will fallback to non-streaming mode
+- Check provider documentation for streaming support
+- Verify your API key has the necessary permissions
+
+**Rate limit errors**
+
+- Implement exponential backoff in your error handling
+- Consider using a different provider or model
+- Check your API usage limits and quotas
+
+#### Customization Issues
+
+**Custom widgets not rendering**
+
+- Ensure the widget is properly registered in the `widgets` array
+- Check that the `widgetName` matches the reference in messages
+- Verify the component is properly exported and imported
+
+**Custom components not applying**
+
+- Check that the component is properly defined in `customComponents`
+- Ensure the component accepts the correct props
+- Verify there are no console errors in the browser
+
+**Styling not working**
+
+- Check CSS specificity - custom styles might be overridden
+- Use browser dev tools to inspect applied styles
+- Ensure CSS variables are properly defined
+
+**State not updating in widgets**
+
+- Verify the state property is included in `mapStateToProps`
+- Check that the state is being updated correctly in your ActionProvider
+- Ensure the widget component is re-rendering when state changes
+
+#### Migration Issues
+
+**"geminiApiKey is deprecated" warning**
+
+- Update your configuration to use `llmProvider: "google"` and `apiKey`
+- Remove the deprecated `geminiApiKey` parameter
+- Update your environment variables
+
+**Import errors after migration**
+
+- Update imports from `GeminiService` to `LLMService`
+- Update type imports from `GeminiResponse` to `LLMResponse`
+- Check that all LangChain dependencies are installed
+
+### Getting Help
+
+- **Documentation**: Check the [LangChain documentation](https://js.langchain.com/docs/)
+- **Provider Docs**: Review provider-specific documentation for API details
+- **Examples**: Check the CleverFAB examples in `src/examples/`
+- **Community**: Join our Discord for community support
 
 ## 🆘 Support
 
