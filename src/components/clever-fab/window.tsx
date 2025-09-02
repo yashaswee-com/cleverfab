@@ -1,6 +1,6 @@
-import { CleverFABHeader } from "@/components/clever-fab/clever-fab-header";
-import { CleverFABMessages } from "@/components/clever-fab/clever-fab-messages";
-import { CleverFABInput } from "@/components/clever-fab/clever-fab-input";
+import { CleverFABHeader } from "@/components/clever-fab/header";
+import { CleverFABMessages } from "@/components/clever-fab/messages";
+import { CleverFABInput } from "@/components/clever-fab/input";
 
 export function CleverFABWindow() {
   return (

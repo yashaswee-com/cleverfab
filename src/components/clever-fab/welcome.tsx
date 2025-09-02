@@ -1,8 +1,8 @@
 import { motion } from "framer-motion";
 import { useCleverFABStore } from "@/store/clever-fab-store";
-import { CleverFABAvatar } from "./clever-fab-avatar";
-import { CleverFABMarkdown } from "./clever-fab-markdown";
-import { CleverFABCopyButton } from "./clever-fab-copy-button";
+import { CleverFABAvatar } from "./avatar";
+import { CleverFABMarkdown } from "./markdown";
+import { CleverFABCopyButton } from "./copy-button";
 
 export function CleverFABWelcome() {
   const { config } = useCleverFABStore();

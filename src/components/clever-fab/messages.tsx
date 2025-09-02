@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useCleverFABStore } from "@/store/clever-fab-store";
-import { CleverFABMessage } from "./clever-fab-message";
-import { CleverFABTypingIndicator } from "./clever-fab-typing-indicator";
-import { CleverFABWelcome } from "./clever-fab-welcome";
+import { CleverFABMessage } from "./message";
+import { CleverFABTypingIndicator } from "./typing-indicator";
+import { CleverFABWelcome } from "./welcome";
 
 export function CleverFABMessages() {
   const { messages, aiState, interimTranscript } = useCleverFABStore();

@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { CleverFABScrollButton } from "@/components/clever-fab/clever-fab-scroll-button";
-import { CleverFABFileUpload } from "@/components/clever-fab/clever-fab-file-upload";
-import { CleverFABTypingIndicator } from "@/components/clever-fab/clever-fab-typing-indicator";
-import { CleverFABAnalytics } from "@/components/clever-fab/clever-fab-analytics";
+import { CleverFABScrollButton } from "@/components/clever-fab/scroll-button";
+import { CleverFABFileUpload } from "@/components/clever-fab/file-upload";
+import { CleverFABTypingIndicator } from "@/components/clever-fab/typing-indicator";
+import { CleverFABAnalytics } from "@/components/clever-fab/analytics";
 import { useCleverFABStore } from "@/store/clever-fab-store";
 import { audioManager } from "@/lib/audio";
 

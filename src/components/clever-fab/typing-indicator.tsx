@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { useEffect } from "react";
 import { audioManager } from "@/lib/audio";
-import { CleverFABAvatar } from "./clever-fab-avatar";
+import { CleverFABAvatar } from "./avatar";
 import { useCleverFABStore } from "@/store/clever-fab-store";
 
 export function CleverFABTypingIndicator() {

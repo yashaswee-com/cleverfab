@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useCleverFABStore } from "@/store/clever-fab-store";
-import { CleverFABButton } from "@/components/clever-fab/clever-fab-button";
-import { CleverFABWindow } from "@/components/clever-fab/clever-fab-window";
+import { CleverFABButton } from "@/components/clever-fab/button";
+import { CleverFABWindow } from "@/components/clever-fab/window";
 import { ttsService } from "@/lib/tts";
 
 export function CleverFAB() {

@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trash2, Volume2, VolumeX } from "lucide-react";
 import { useCleverFABStore } from "@/store/clever-fab-store";
-import { CleverFABAnalytics } from "./clever-fab-analytics";
-import { CleverFABAvatar } from "./clever-fab-avatar";
+import { CleverFABAnalytics } from "./analytics";
+import { CleverFABAvatar } from "./avatar";
 import { audioManager } from "@/lib/audio";
 
 export function CleverFABHeader() {

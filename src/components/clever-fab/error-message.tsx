@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { AlertCircle, X } from "lucide-react";
 
-import { CleverFABAvatar } from "./clever-fab-avatar";
+import { CleverFABAvatar } from "./avatar";
 import { useCleverFABStore } from "@/store/clever-fab-store";
 
 interface CleverFABErrorMessageProperties {
