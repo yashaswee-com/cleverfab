@@ -1,7 +1,7 @@
 "use client";
 
 import { CleverFAB, CleverFABProvider } from "@/index";
-import { config } from "./config";
+import { config } from "../examples/config";
 
 export default function Home() {
   return (

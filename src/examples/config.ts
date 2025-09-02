@@ -19,9 +19,13 @@ export const config = {
   enableRAG: true,
   ragConfig: {
     vectorStore: {
-      type: "memory" as const,
+      type: "chroma" as const,
       config: {
-        memory: {},
+        chroma: {
+          url: "http://localhost:8000",
+          collectionName: "cleverfab",
+          apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY,
+        },
       },
     },
     embeddings: {
