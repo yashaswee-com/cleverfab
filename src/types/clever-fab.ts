@@ -34,8 +34,16 @@ export interface MessageMetadata {
 
 export interface CleverFABConfig {
   // API Configuration
-  geminiApiKey: string;
+  llmProvider:
+    | "openai"
+    | "anthropic"
+    | "groq"
+    | "mistral"
+    | "ollama"
+    | "google";
+  apiKey: string;
   apiEndpoint?: string;
+  model?: string;
 
   // UI Configuration
   position: {
@@ -71,7 +79,6 @@ export interface CleverFABConfig {
   systemMessage?: string;
   temperature?: number;
   maxTokens?: number;
-  model?: string;
 
   // File Upload Settings
   maxFileSize?: number; // in MB
@@ -243,7 +250,7 @@ export interface CleverFABActions {
 export interface CleverFABStore extends CleverFABState, CleverFABActions {}
 
 // API Response types
-export interface GeminiResponse {
+export interface LLMResponse {
   text: string;
   usage?: {
     promptTokens: number;
@@ -285,7 +292,9 @@ export const STORAGE_KEYS = {
 
 // Default configuration
 export const DEFAULT_CONFIG: CleverFABConfig = {
-  geminiApiKey: "",
+  llmProvider: "openai",
+  apiKey: "",
+  model: "gpt-3.5-turbo",
   position: {
     desktop: {
       bottom: "2rem",
@@ -315,7 +324,6 @@ export const DEFAULT_CONFIG: CleverFABConfig = {
     "You are a helpful AI assistant for a portfolio website. Be friendly, professional, and concise in your responses.",
   temperature: 0.7,
   maxTokens: 1000,
-  model: "gemini-2.0-flash",
   maxFileSize: 10, // 10MB
   allowedFileTypes: [
     ".jpg",

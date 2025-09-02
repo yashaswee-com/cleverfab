@@ -1,5 +1,7 @@
 export const config = {
-  geminiApiKey: "AIzaSyB08EQOnpDadZaS8d1XN7s_cyAn1EKqPfY",
+  llmProvider: "google" as const,
+  apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY,
+  model: "gemini-2.0-flash",
   title: "Test CleverFAB",
   subtitle: "Testing in Next.js with React 19",
   welcomeMessage:

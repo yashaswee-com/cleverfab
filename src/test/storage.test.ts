@@ -185,7 +185,8 @@ describe("StorageManager", () => {
   describe("saveConfig", () => {
     it("should save config to localStorage", () => {
       const config = {
-        geminiApiKey: "test-key",
+        llmProvider: "openai" as const,
+        apiKey: "test-key",
         title: "Test Chat",
         position: {
           desktop: { bottom: "2rem", right: "2rem" },

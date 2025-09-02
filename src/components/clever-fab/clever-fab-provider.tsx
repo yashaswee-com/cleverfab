@@ -37,7 +37,7 @@ export function CleverFABProvider({
 
   useEffect(() => {
     // Only initialize if we have an API key
-    if (config.geminiApiKey && config.geminiApiKey.trim() !== "") {
+    if (config.apiKey && config.apiKey.trim() !== "") {
       initialize(config);
     }
   }, [config, initialize]);

@@ -9,7 +9,9 @@ import {
 
 // Example configuration with widgets
 export const widgetConfigExample: Partial<CleverFABConfig> = {
-  geminiApiKey: "your-api-key-here",
+  llmProvider: "openai",
+  apiKey: "your-api-key-here",
+  model: "gpt-3.5-turbo",
 
   // Initial messages with widgets
   initialMessages: [

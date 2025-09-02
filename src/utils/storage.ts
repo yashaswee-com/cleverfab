@@ -21,7 +21,10 @@ export class StorageManager {
     try {
       const serializedMessages = messages.map(msg => ({
         ...msg,
-        timestamp: msg.timestamp.toISOString(),
+        timestamp:
+          msg.timestamp instanceof Date
+            ? msg.timestamp.toISOString()
+            : msg.timestamp,
       }));
       localStorage.setItem(
         STORAGE_KEYS.CHAT_HISTORY,

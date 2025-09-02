@@ -14,7 +14,8 @@ describe("FileUploadService", () => {
       name: "Test Bot",
       avatar: "🤖",
       model: "gemini-pro",
-      geminiApiKey: "test-api-key",
+      llmProvider: "openai" as const,
+      apiKey: "test-api-key",
       position: {
         desktop: { bottom: "2rem", right: "2rem" },
         mobile: { bottom: "2rem", right: "2rem" },

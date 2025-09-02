@@ -39,7 +39,7 @@ export type {
   AnalyticsData,
   CleverFABActions,
   CleverFABStore,
-  GeminiResponse,
+  LLMResponse,
   APIError,
   UploadResponse,
   AnalyticsEvent,
@@ -77,10 +77,21 @@ export {
 
 // Example Configuration
 export { widgetConfigExample } from "./examples/widget-config-example";
+export {
+  openaiConfig,
+  anthropicConfig,
+  groqConfig,
+  mistralConfig,
+  ollamaConfig,
+  googleConfig,
+  customEndpointConfig,
+  productionConfig,
+  developmentConfig,
+} from "./examples/llm-provider-examples";
 
 // Services
-export { GeminiService } from "./lib/gemini";
-export type { StreamingCallback } from "./lib/gemini";
+export { LLMService } from "./lib/llm-service";
+export type { StreamingCallback, LLMConfig } from "./lib/llm-service";
 export { MicrophoneService } from "./lib/microphone";
 export { AnalyticsService } from "./lib/analytics";
 export { FileUploadService } from "./lib/file-upload";

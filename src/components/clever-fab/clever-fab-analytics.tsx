@@ -207,7 +207,7 @@ export function CleverFABAnalytics({
                   <div>
                     <p className="text-muted-foreground">Model</p>
                     <p className="font-medium">
-                      {config.model || "gemini-2.0-flash"}
+                      {config.model || "gpt-3.5-turbo"}
                     </p>
                   </div>
                   <div>

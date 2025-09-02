@@ -27,7 +27,7 @@ export function CleverFAB() {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       // Cmd/Ctrl + C to toggle chat
-      if ((event.metaKey || event.ctrlKey) && event.key === "c") {
+      if ((event.metaKey || event.ctrlKey) && event.key === "b") {
         event.preventDefault();
         toggleChat();
       }
@@ -58,7 +58,7 @@ export function CleverFAB() {
   }, [isOpen]);
 
   // Don't render if no API key
-  if (!config.geminiApiKey) {
+  if (!config.apiKey) {
     return null;
   }
 

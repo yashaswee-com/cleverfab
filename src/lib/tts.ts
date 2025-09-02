@@ -100,12 +100,14 @@ export class TTSService {
     this.currentMessageId = messageId;
 
     // Set default options
-    this.currentUtterance.rate = options?.rate ?? 1;
-    this.currentUtterance.pitch = options?.pitch ?? 1;
-    this.currentUtterance.volume = options?.volume ?? 1;
+    if (this.currentUtterance) {
+      this.currentUtterance.rate = options?.rate ?? 1;
+      this.currentUtterance.pitch = options?.pitch ?? 1;
+      this.currentUtterance.volume = options?.volume ?? 1;
+    }
 
     // Set voice if specified
-    if (options?.voice) {
+    if (options?.voice && this.currentUtterance) {
       const voices = this.speechSynthesis.getVoices();
       const selectedVoice = voices.find(
         voice => voice.name === options.voice || voice.lang === options.voice
@@ -116,25 +118,30 @@ export class TTSService {
     }
 
     // Handle utterance events
-    this.currentUtterance.addEventListener("start", () => {
-      this.isPlaying = true;
-    });
+    if (this.currentUtterance) {
+      this.currentUtterance.addEventListener("start", () => {
+        this.isPlaying = true;
+      });
 
-    this.currentUtterance.addEventListener("end", () => {
-      this.isPlaying = false;
-      this.currentUtterance = null;
-      this.currentMessageId = null;
-    });
+      this.currentUtterance.addEventListener("end", () => {
+        this.isPlaying = false;
+        this.currentUtterance = null;
+        this.currentMessageId = null;
+      });
 
-    this.currentUtterance.addEventListener("error", () => {
-      this.isPlaying = false;
-      this.currentUtterance = null;
-      this.currentMessageId = null;
-    });
+      this.currentUtterance.addEventListener("error", () => {
+        this.isPlaying = false;
+        this.currentUtterance = null;
+        this.currentMessageId = null;
+      });
+    }
 
     // Start speaking
-    this.speechSynthesis.speak(this.currentUtterance);
-    return true;
+    if (this.currentUtterance) {
+      this.speechSynthesis.speak(this.currentUtterance);
+      return true;
+    }
+    return false;
   }
 
   // Pause current speech

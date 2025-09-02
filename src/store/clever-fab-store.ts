@@ -14,7 +14,7 @@ import {
   WidgetProps,
 } from "@/types/clever-fab";
 import { StorageManager } from "@/utils/storage";
-import { GeminiService } from "@/lib/gemini";
+import { LLMService } from "@/lib/llm-service";
 import { MicrophoneService } from "@/lib/microphone";
 import { AnalyticsService } from "@/lib/analytics";
 import { FileUploadService } from "@/lib/file-upload";
@@ -27,7 +27,7 @@ import { WIDGET_REGISTRY } from "@/components/widgets";
 
 interface CleverFABStoreState extends CleverFABStore {
   config: CleverFABConfig;
-  geminiService: GeminiService | null;
+  llmService: LLMService | null;
   microphoneService: MicrophoneService | null;
   analyticsService: AnalyticsService | null;
   fileUploadService: FileUploadService | null;
@@ -73,7 +73,7 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
       isLoading: false,
       error: null,
       config: DEFAULT_CONFIG,
-      geminiService: null,
+      llmService: null,
       microphoneService: null,
       analyticsService: null,
       fileUploadService: null,
@@ -99,9 +99,9 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
       initialize: (config: Partial<CleverFABConfig> = {}) => {
         const mergedConfig = { ...DEFAULT_CONFIG, ...config };
 
-        if (!mergedConfig.geminiApiKey) {
+        if (!mergedConfig.apiKey) {
           get().addErrorMessage(
-            "Gemini API key is required",
+            `${mergedConfig.llmProvider} API key is required`,
             "API_KEY_MISSING",
             "Configuration Error"
           );
@@ -109,10 +109,16 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
         }
 
         try {
-          const geminiService = new GeminiService(
-            mergedConfig.geminiApiKey,
-            mergedConfig
-          );
+          const llmService = new LLMService({
+            provider: mergedConfig.llmProvider,
+            apiKey: mergedConfig.apiKey,
+            model: mergedConfig.model,
+            apiEndpoint: mergedConfig.apiEndpoint,
+            temperature: mergedConfig.temperature,
+            maxTokens: mergedConfig.maxTokens,
+            customPrompt: mergedConfig.customPrompt,
+            systemMessage: mergedConfig.systemMessage,
+          });
           const microphoneService = new MicrophoneService();
           const analyticsService = new AnalyticsService();
           const fileUploadService = new FileUploadService(mergedConfig);
@@ -214,7 +220,7 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
 
           set({
             config: mergedConfig,
-            geminiService,
+            llmService,
             microphoneService,
             analyticsService,
             fileUploadService,
@@ -262,9 +268,9 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
         isVoice = false,
         attachments?: Attachment[]
       ) => {
-        const { geminiService, config, messages, analyticsService } = get();
+        const { llmService, config, messages, analyticsService } = get();
 
-        if (!geminiService) {
+        if (!llmService) {
           get().addErrorMessage(
             "Chatbot not initialized. Please check your API key.",
             "SERVICE_NOT_INITIALIZED",
@@ -304,7 +310,7 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
             : [];
 
           const startTime = Date.now();
-          const response = await geminiService.sendMessage(
+          const response = await llmService.sendMessage(
             content,
             conversationHistory
           );
@@ -360,9 +366,9 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
         isVoice = false,
         attachments?: Attachment[]
       ) => {
-        const { geminiService, config, messages, analyticsService } = get();
+        const { llmService, config, messages, analyticsService } = get();
 
-        if (!geminiService) {
+        if (!llmService) {
           set({ error: "Chatbot not initialized. Please check your API key." });
           return;
         }
@@ -408,77 +414,73 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
           const startTime = Date.now();
           let fullText = "";
 
-          await geminiService.sendMessageStreaming(
-            content,
-            conversationHistory,
-            {
-              onChunk: (chunk: string) => {
-                fullText += chunk;
-                set(state => ({
-                  messages: state.messages.map(msg =>
-                    msg.id === assistantMessageId
-                      ? { ...msg, content: fullText }
-                      : msg
-                  ),
-                }));
-              },
-              onComplete: (text: string, metadata: any) => {
-                const processingTime = Date.now() - startTime;
-                const finalMessage: ChatMessage = {
-                  id: assistantMessageId,
-                  content: text,
-                  role: "assistant",
-                  timestamp: new Date(),
-                  metadata: {
-                    ...metadata,
-                    processingTime,
-                  },
-                };
-
-                set(state => ({
-                  messages: state.messages.map(msg =>
-                    msg.id === assistantMessageId ? finalMessage : msg
-                  ),
-                  aiState: "success",
-                  isLoading: false,
-                }));
-
-                // Track AI response
-                analyticsService?.trackAIResponse(
+          await llmService.sendMessageStreaming(content, conversationHistory, {
+            onChunk: (chunk: string) => {
+              fullText += chunk;
+              set(state => ({
+                messages: state.messages.map(msg =>
+                  msg.id === assistantMessageId
+                    ? { ...msg, content: fullText }
+                    : msg
+                ),
+              }));
+            },
+            onComplete: (text: string, metadata: any) => {
+              const processingTime = Date.now() - startTime;
+              const finalMessage: ChatMessage = {
+                id: assistantMessageId,
+                content: text,
+                role: "assistant",
+                timestamp: new Date(),
+                metadata: {
+                  ...metadata,
                   processingTime,
-                  metadata.usage?.totalTokens || 0,
-                  metadata.model || "unknown"
-                );
+                },
+              };
 
-                // Save to localStorage if enabled
-                if (config.enableConversationHistory) {
-                  const updatedMessages = get().messages.map(msg =>
-                    msg.id === assistantMessageId ? finalMessage : msg
-                  );
-                  StorageManager.saveChatHistory(updatedMessages);
-                }
-              },
-              onError: (error: APIError) => {
-                set({
-                  aiState: "error",
-                  isLoading: false,
-                });
+              set(state => ({
+                messages: state.messages.map(msg =>
+                  msg.id === assistantMessageId ? finalMessage : msg
+                ),
+                aiState: "success",
+                isLoading: false,
+              }));
 
-                // Add error message to chat
-                get().addErrorMessage(
-                  error.message || "Failed to send message",
-                  error.code || "STREAMING_ERROR",
-                  "Streaming Error"
-                );
+              // Track AI response
+              analyticsService?.trackAIResponse(
+                processingTime,
+                metadata.usage?.totalTokens || 0,
+                metadata.model || "unknown"
+              );
 
-                // Track error
-                analyticsService?.trackError(
-                  error.message,
-                  "send_message_streaming"
+              // Save to localStorage if enabled
+              if (config.enableConversationHistory) {
+                const updatedMessages = get().messages.map(msg =>
+                  msg.id === assistantMessageId ? finalMessage : msg
                 );
-              },
-            }
-          );
+                StorageManager.saveChatHistory(updatedMessages);
+              }
+            },
+            onError: (error: APIError) => {
+              set({
+                aiState: "error",
+                isLoading: false,
+              });
+
+              // Add error message to chat
+              get().addErrorMessage(
+                error.message || "Failed to send message",
+                error.code || "STREAMING_ERROR",
+                "Streaming Error"
+              );
+
+              // Track error
+              analyticsService?.trackError(
+                error.message,
+                "send_message_streaming"
+              );
+            },
+          });
         } catch (error: any) {
           set({
             aiState: "error",
@@ -672,11 +674,12 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
         set({ config: updatedConfig });
         StorageManager.saveConfig(updatedConfig);
 
-        // Reinitialize if API key changed and is not empty
+        // Reinitialize if API key or provider changed and is not empty
         if (
-          newConfig.geminiApiKey &&
-          newConfig.geminiApiKey.trim() !== "" &&
-          newConfig.geminiApiKey !== currentConfig.geminiApiKey
+          newConfig.apiKey &&
+          newConfig.apiKey.trim() !== "" &&
+          (newConfig.apiKey !== currentConfig.apiKey ||
+            newConfig.llmProvider !== currentConfig.llmProvider)
         ) {
           get().initialize(updatedConfig);
         }

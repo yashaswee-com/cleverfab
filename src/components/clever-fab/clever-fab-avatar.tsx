@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 interface CleverFABAvatarProps {
   avatar?: string;
   name?: string;
-  role: "user" | "assistant" | "error";
+  role: "user" | "assistant" | "error" | "custom";
   size?: "sm" | "md" | "lg";
   className?: string;
 }
@@ -31,8 +31,10 @@ export function CleverFABAvatar({
 
   const isUser = role === "user";
   const isError = role === "error";
+  const isCustom = role === "custom";
   const displayName =
-    name || (isUser ? "You" : isError ? "Error" : "AI Assistant");
+    name ||
+    (isUser ? "You" : isError ? "Error" : isCustom ? "Custom" : "AI Assistant");
 
   return (
     <motion.div

@@ -4,12 +4,13 @@ Turn your impression → product conversations in 30 seconds or less. Float a cl
 
 ## Overview
 
-CleverFAB is a modern, feature-rich AI chatbot component for React applications that transforms your landing page into an interactive conversation hub. Built with React 19, TypeScript, and Google's Gemini AI, it provides a complete solution for integrating conversational AI into web applications with voice input, text-to-speech, file upload, and seamless AI interactions.
+CleverFAB is a modern, feature-rich AI chatbot component for React applications that transforms your landing page into an interactive conversation hub. Built with React 19, TypeScript, and LangChain, it provides a complete solution for integrating conversational AI into web applications with voice input, text-to-speech, file upload, and seamless AI interactions.
 
 ## ✨ Key Features
 
 ### 🎯 Core Functionality
-- **AI-Powered Conversations**: Powered by Google's Gemini 2.0 Flash model
+
+- **AI-Powered Conversations**: Powered by LangChain with support for multiple LLM providers (OpenAI, Anthropic, Groq, Mistral, Ollama, Google)
 - **Voice Input & Output**: Speech-to-text and text-to-speech capabilities
 - **File Upload Support**: Images, documents, and multimedia files
 - **Rich Markdown Rendering**: Code highlighting and formatted responses
@@ -17,6 +18,7 @@ CleverFAB is a modern, feature-rich AI chatbot component for React applications 
 - **Real-time Analytics**: Built-in usage tracking and insights
 
 ### 🎨 User Experience
+
 - **Responsive Design**: Mobile-first with touch support
 - **Modern UI**: Tailwind CSS with dark/light theme support
 - **Keyboard Shortcuts**: Cmd/Ctrl+C to toggle, Escape to close
@@ -24,6 +26,7 @@ CleverFAB is a modern, feature-rich AI chatbot component for React applications 
 - **Floating Action Button**: Non-intrusive, always accessible
 
 ### 🔧 Technical Excellence
+
 - **React 19 Ready**: Latest React features and performance
 - **TypeScript**: Full type safety with comprehensive definitions
 - **Modular Architecture**: Loosely coupled, easily customizable
@@ -113,13 +116,13 @@ function App() {
 
 ### Voice & Audio Features
 
-| Parameter           | Type      | Default | Description                    |
-| ------------------- | --------- | ------- | ------------------------------ |
-| `enableVoiceInput`  | `boolean` | `true`  | Enable speech-to-text          |
-| `enableTTS`         | `boolean` | `true`  | Enable text-to-speech          |
-| `ttsVoice`          | `string`  | `auto`  | TTS voice selection            |
-| `ttsRate`           | `number`  | `1.0`   | TTS speech rate                |
-| `ttsPitch`          | `number`  | `1.0`   | TTS pitch adjustment           |
+| Parameter          | Type      | Default | Description           |
+| ------------------ | --------- | ------- | --------------------- |
+| `enableVoiceInput` | `boolean` | `true`  | Enable speech-to-text |
+| `enableTTS`        | `boolean` | `true`  | Enable text-to-speech |
+| `ttsVoice`         | `string`  | `auto`  | TTS voice selection   |
+| `ttsRate`          | `number`  | `1.0`   | TTS speech rate       |
+| `ttsPitch`         | `number`  | `1.0`   | TTS pitch adjustment  |
 
 ### File Upload & Media
 
@@ -155,6 +158,7 @@ function App() {
 ## 🎯 Use Cases
 
 ### E-commerce Landing Pages
+
 ```tsx
 <CleverFAB
   geminiApiKey={process.env.REACT_APP_GEMINI_API_KEY}
@@ -167,6 +171,7 @@ function App() {
 ```
 
 ### SaaS Product Demos
+
 ```tsx
 <CleverFAB
   geminiApiKey={process.env.REACT_APP_GEMINI_API_KEY}
@@ -179,6 +184,7 @@ function App() {
 ```
 
 ### Portfolio Websites
+
 ```tsx
 <CleverFAB
   geminiApiKey={process.env.REACT_APP_GEMINI_API_KEY}
@@ -195,6 +201,7 @@ function App() {
 ### Components
 
 #### `CleverFAB`
+
 The main component that renders the complete chat interface.
 
 ```tsx
@@ -202,6 +209,7 @@ The main component that renders the complete chat interface.
 ```
 
 #### `CleverFABProvider`
+
 Provider for global configuration management.
 
 ```tsx
@@ -213,6 +221,7 @@ Provider for global configuration management.
 ### Hooks
 
 #### `useCleverFABStore()`
+
 Access the complete CleverFAB state and actions.
 
 ```tsx
@@ -224,13 +233,14 @@ const {
   toggleChat,
   startListening,
   stopTTS,
-  uploadFile
+  uploadFile,
 } = useCleverFABStore();
 ```
 
 ### Services
 
 #### `TTSService`
+
 Text-to-speech functionality.
 
 ```tsx
@@ -266,12 +276,9 @@ import { useCleverFABStore } from "clever-fab";
 
 function CustomChatButton() {
   const { toggleChat, isOpen } = useCleverFABStore();
-  
+
   return (
-    <button 
-      onClick={toggleChat}
-      className="custom-chat-button"
-    >
+    <button onClick={toggleChat} className="custom-chat-button">
       {isOpen ? "Close Chat" : "Open Chat"}
     </button>
   );
@@ -281,6 +288,7 @@ function CustomChatButton() {
 ## 🚀 Getting Started
 
 ### 1. Get a Gemini API Key
+
 1. Visit [Google AI Studio](https://makersuite.google.com/app/apikey)
 2. Create a new API key
 3. Add to your environment variables:
@@ -289,11 +297,13 @@ function CustomChatButton() {
    ```
 
 ### 2. Install CleverFAB
+
 ```bash
 npm install clever-fab
 ```
 
 ### 3. Add to Your App
+
 ```tsx
 import { CleverFAB } from "clever-fab";
 import "clever-fab/styles";
@@ -315,11 +325,13 @@ function App() {
 ## 🛠️ Development
 
 ### Prerequisites
+
 - Node.js 18+
 - React 19+
 - TypeScript 5+
 
 ### Setup
+
 ```bash
 # Clone the repository
 git clone https://github.com/cleverfab/agent.git
@@ -333,6 +345,7 @@ npm run dev
 ```
 
 ### Available Scripts
+
 - `npm run dev` - Start development server
 - `npm run build` - Build for production
 - `npm run test` - Run tests
@@ -362,6 +375,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 🙏 Acknowledgments
 
 Built with ❤️ by the CleverFAB team. Special thanks to:
+
 - Google Gemini AI for powerful language models
 - The React ecosystem for amazing tools
 - The open-source community for inspiration
