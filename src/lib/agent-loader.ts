@@ -71,7 +71,10 @@ export class AgentLoader {
         // First try with @/ alias
         agentModule = await import(`@/${agentPath}`);
       } catch (error) {
-        console.log("🔍 Failed with @/ alias, trying relative path");
+        console.log(
+          "🔍 Failed with @/ alias, trying relative path with error:",
+          error
+        );
         // Fallback to relative path from src
         const relativePath = `../${agentPath}`;
         console.log("🔍 Trying relative path:", relativePath);

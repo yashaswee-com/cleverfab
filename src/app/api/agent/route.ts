@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ChatMessage } from "@/types/clever-fab";
 
-// Import the agent - this will run on the server side
-// Note: We need to use a different approach for .mts files
 let agent: any;
 
 export async function POST(request: NextRequest) {
