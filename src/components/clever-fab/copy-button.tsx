@@ -60,7 +60,7 @@ export function CleverFABCopyButton({
             animate={{ scale: 1, rotate: 0 }}
             exit={{ scale: 0, rotate: 90 }}
             transition={{ duration: 0.2 }}
-            className="text-green-600"
+            className="text-green-400"
           >
             <Check className="h-3 w-3" />
           </motion.div>

@@ -60,7 +60,7 @@ export function CleverFABTTSButton({
       className={cn(
         "p-1.5 rounded-md transition-colors",
         isActive
-          ? "bg-blue-100 hover:bg-blue-200 text-blue-600"
+          ? "bg-blue-100 hover:bg-blue-200 text-blue-600 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 dark:text-blue-300"
           : "hover:bg-muted/80 text-muted-foreground hover:text-foreground",
         disabled && "opacity-50 cursor-not-allowed",
         className
@@ -82,7 +82,7 @@ export function CleverFABTTSButton({
             animate={{ scale: 1, rotate: 0 }}
             exit={{ scale: 0, rotate: 90 }}
             transition={{ duration: 0.2 }}
-            className="text-blue-600"
+            className="text-blue-600 dark:text-blue-300"
           >
             <Pause className="h-3 w-3" />
           </motion.div>
@@ -93,7 +93,7 @@ export function CleverFABTTSButton({
             animate={{ scale: 1, rotate: 0 }}
             exit={{ scale: 0, rotate: -90 }}
             transition={{ duration: 0.2 }}
-            className="text-blue-600"
+            className="text-blue-600 dark:text-blue-300"
           >
             <Volume2 className="h-3 w-3" />
           </motion.div>

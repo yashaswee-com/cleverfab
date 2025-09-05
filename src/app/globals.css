@@ -127,6 +127,15 @@
   @apply bg-primary text-primary-foreground;
 }
 
+/* Action buttons within user messages should have white text and proper contrast */
+.clever-fab-message.user .clever-fab-message-content button {
+  @apply text-white hover:text-white/80;
+}
+
+.clever-fab-message.user .clever-fab-message-content button:hover {
+  @apply bg-white/20;
+}
+
 .clever-fab-message.assistant .clever-fab-message-content {
   @apply bg-muted text-foreground;
 }

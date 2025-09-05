@@ -65,14 +65,14 @@ export class AnalyticsService {
     this.saveEvents();
 
     // Send to external analytics if configured
-    this.sendToExternalAnalytics(analyticsEvent);
+    this.sendToExternalAnalytics();
   }
 
-  private async sendToExternalAnalytics(event: AnalyticsEvent): Promise<void> {
+  private async sendToExternalAnalytics(): Promise<void> {
     // This would be implemented to send data to external analytics services
     // For now, we just log it
     if (process.env.NODE_ENV === "development") {
-      console.log("Analytics Event:", event);
+      // Analytics event tracked
     }
   }
 

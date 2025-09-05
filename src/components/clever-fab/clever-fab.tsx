@@ -4,6 +4,10 @@ import { CleverFABButton } from "@/components/clever-fab/button";
 import { CleverFABWindow } from "@/components/clever-fab/window";
 import { ttsService } from "@/lib/tts";
 
+/**
+ * CleverFAB - The main floating action button component
+ * Provides a chat interface with AI capabilities, voice input/output, and file upload
+ */
 export function CleverFAB() {
   const { isOpen, toggleChat, config } = useCleverFABStore();
 

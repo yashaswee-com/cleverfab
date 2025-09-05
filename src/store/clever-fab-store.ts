@@ -269,9 +269,12 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
             set({ messages: [...get().messages, ...initialMessages] });
           }
         } catch (error: any) {
+          const errorMessage =
+            error.message || "Failed to initialize CleverFAB";
+          const errorCode = error.code || "INITIALIZATION_ERROR";
           get().addErrorMessage(
-            error.message,
-            "INITIALIZATION_ERROR",
+            errorMessage,
+            errorCode,
             "Initialization Error"
           );
         }

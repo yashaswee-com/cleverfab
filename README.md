@@ -6,18 +6,21 @@ Turn your impression → product conversations in 30 seconds or less. Float a cl
 
 CleverFAB is a modern, feature-rich AI chatbot component for React applications that transforms your landing page into an interactive conversation hub. Built with React 19, TypeScript, and LangChain, it provides a complete solution for integrating conversational AI into web applications with voice input, text-to-speech, file upload, and seamless AI interactions.
 
-**🚀 New in v2.0**: Full LangChain integration with support for multiple LLM providers (OpenAI, Anthropic, Groq, Mistral, Ollama, Google Gemini) and advanced customization options including custom widgets, components, and styling.
+**🚀 New in v2.1**: Enhanced with RAG (Retrieval-Augmented Generation), Agent integration, improved error handling, better TypeScript support, and production-ready optimizations. Full LangChain integration with support for multiple LLM providers (OpenAI, Anthropic, Groq, Mistral, Ollama, Google Gemini) and advanced customization options including custom widgets, components, and styling.
 
 ## ✨ Key Features
 
 ### 🎯 Core Functionality
 
 - **AI-Powered Conversations**: Powered by LangChain with support for multiple LLM providers (OpenAI, Anthropic, Groq, Mistral, Ollama, Google)
+- **RAG Integration**: Retrieval-Augmented Generation for context-aware responses
+- **Agent System**: Custom LangGraph agents for complex workflows
 - **Voice Input & Output**: Speech-to-text and text-to-speech capabilities
-- **File Upload Support**: Images, documents, and multimedia files
+- **File Upload Support**: Images, documents, and multimedia files with RAG processing
 - **Rich Markdown Rendering**: Code highlighting and formatted responses
 - **Conversation History**: Persistent chat with local storage
 - **Real-time Analytics**: Built-in usage tracking and insights
+- **Widget System**: Interactive components within chat messages
 
 ### 🎨 User Experience
 
@@ -34,6 +37,7 @@ CleverFAB is a modern, feature-rich AI chatbot component for React applications 
 - **Modular Architecture**: Loosely coupled, easily customizable
 - **Zustand State Management**: Efficient and predictable state handling
 - **Audio Visualization**: Real-time audio feedback for voice input
+- **Production Optimized**: Clean console output, better error handling, and performance improvements
 
 ## 🚀 Quick Start
 
@@ -100,6 +104,98 @@ function App() {
     </CleverFABProvider>
   );
 }
+```
+
+## 🧠 RAG (Retrieval-Augmented Generation)
+
+CleverFAB includes built-in RAG capabilities that allow you to provide context from documents and files to enhance AI responses.
+
+### RAG Configuration
+
+```tsx
+import { CleverFAB } from "clever-fab";
+
+const config = {
+  llmProvider: "openai",
+  apiKey: "your-openai-api-key",
+  enableRAG: true,
+  ragConfig: {
+    vectorStore: {
+      type: "memory", // or "chroma" for persistent storage
+    },
+    embeddings: {
+      provider: "openai",
+      model: "text-embedding-3-small",
+    },
+    textSplitter: {
+      type: "recursive",
+      chunkSize: 1000,
+      chunkOverlap: 200,
+    },
+  },
+};
+
+<CleverFAB {...config} />;
+```
+
+### Document Processing
+
+```tsx
+// Process documents for RAG
+const { processDocument } = useCleverFABStore();
+
+const handleFileUpload = async (file: File) => {
+  try {
+    await processDocument(file);
+    // Document is now available for RAG queries
+  } catch (error) {
+    console.error("Failed to process document:", error);
+  }
+};
+```
+
+## 🤖 Agent Integration
+
+CleverFAB supports custom LangGraph agents for complex workflows and tool usage.
+
+### Agent Configuration
+
+```tsx
+import { CleverFAB } from "clever-fab";
+
+const config = {
+  llmProvider: "openai",
+  apiKey: "your-openai-api-key",
+  enableAgent: true,
+  agentConfig: {
+    agentPath: "agents/search-agent", // Path to your agent
+    enableStreaming: true,
+    maxIterations: 10,
+  },
+};
+
+<CleverFAB {...config} />;
+```
+
+### Creating Custom Agents
+
+```typescript
+// agents/my-agent.mts
+import { StateGraph, Annotation } from "@langchain/langgraph";
+import { BaseMessage } from "@langchain/core/messages";
+
+const MessagesAnnotation = Annotation<BaseMessage[]>({
+  reducer: (x, y) => x.concat(y),
+  default: () => [],
+});
+
+const workflow = new StateGraph(MessagesAnnotation)
+  .addNode("agent", callModel)
+  .addNode("tools", callTools)
+  .addEdge("agent", "tools")
+  .addEdge("tools", "agent");
+
+export default workflow.compile();
 ```
 
 ## 🔗 LangChain Integration
@@ -451,6 +547,71 @@ const config = {
 <CleverFAB {...config} />;
 ```
 
+## 🎨 Widget System
+
+CleverFAB includes a powerful widget system that allows you to create interactive components within chat messages.
+
+### Built-in Widgets
+
+- **Dog Picture Widget**: Fetches random dog pictures
+- **Calculator Widget**: Interactive calculator
+- **Custom Message Widget**: Template for custom messages
+- **Welcome Message Widget**: Customizable welcome messages
+- **Info Message Widget**: Information display widget
+
+### Creating Custom Widgets
+
+```tsx
+import React from "react";
+import { WidgetProps } from "clever-fab";
+
+const ProductCard: React.FC<WidgetProps> = ({ product }) => (
+  <div className="product-card p-4 border rounded-lg">
+    <img src={product.image} alt={product.name} className="w-full h-32 object-cover" />
+    <h3 className="font-semibold mt-2">{product.name}</h3>
+    <p className="text-gray-600">{product.description}</p>
+    <button 
+      onClick={() => window.open(product.url, "_blank")}
+      className="mt-2 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+    >
+      View Product
+    </button>
+  </div>
+);
+
+const config = {
+  llmProvider: "openai",
+  apiKey: "your-api-key",
+  widgets: [
+    {
+      widgetName: "productCard",
+      widgetFunc: (props) => <ProductCard {...props} />,
+      mapStateToProps: ["selectedProduct"],
+    },
+  ],
+  state: {
+    selectedProduct: null,
+  },
+};
+```
+
+### Widget Actions
+
+```tsx
+// In your ActionProvider
+const handleShowProduct = (product) => {
+  const message = createChatBotMessage("Here's a product you might like:", {
+    widget: "productCard",
+    delay: 500,
+  });
+  setState(prev => ({
+    ...prev,
+    messages: [...prev.messages, message],
+    selectedProduct: product,
+  }));
+};
+```
+
 ## 🎨 Advanced Customization
 
 CleverFAB provides extensive customization options to match your brand and requirements.
@@ -746,6 +907,28 @@ function App() {
   );
 }
 ```
+
+## 🆕 What's New in v2.1
+
+### 🚀 Major Features
+- **RAG Integration**: Built-in Retrieval-Augmented Generation for context-aware responses
+- **Agent System**: Custom LangGraph agents for complex workflows and tool usage
+- **Widget System**: Interactive components within chat messages
+- **Enhanced Error Handling**: Better error messages and recovery mechanisms
+- **Production Optimizations**: Clean console output and performance improvements
+
+### 🔧 Improvements
+- **TypeScript**: Enhanced type safety and better IntelliSense support
+- **Code Quality**: Improved code organization and maintainability
+- **Documentation**: Comprehensive JSDoc comments and examples
+- **Testing**: Enhanced test coverage and reliability
+- **Performance**: Optimized rendering and state management
+
+### 🐛 Bug Fixes
+- Fixed TypeScript compilation errors in test files
+- Improved error handling in LLM service
+- Enhanced microphone permission handling
+- Better file upload error recovery
 
 ## 🔄 Migration Guide
 

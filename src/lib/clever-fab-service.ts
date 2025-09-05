@@ -50,7 +50,7 @@ export class CleverFABService {
 
       // Initialize Agent Service if enabled
       if (this.config.enableAgent && this.config.agentConfig) {
-        console.log("🤖 Initializing Agent Service...");
+        // Initializing Agent Service
         this.agentService = new AgentService(this.config.agentConfig);
 
         // Set LLM in agent service
@@ -61,7 +61,7 @@ export class CleverFABService {
 
         // Initialize agent service
         await this.agentService.initialize();
-        console.log("✅ Agent Service initialized successfully");
+        // Agent Service initialized successfully
       }
     } catch (error) {
       throw new Error(

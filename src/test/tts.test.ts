@@ -10,7 +10,12 @@ const mockSpeechSynthesis = {
   getVoices: vi.fn(() => []),
   addEventListener: vi.fn(),
   removeEventListener: vi.fn(),
-};
+  onvoiceschanged: null,
+  paused: false,
+  pending: false,
+  speaking: false,
+  dispatchEvent: vi.fn(),
+} as any;
 
 const mockUtterance = {
   text: "",
@@ -34,7 +39,7 @@ describe("TTSService", () => {
     vi.clearAllMocks();
 
     // Mock global objects
-    globalThis.window = {
+    (globalThis as any).window = {
       ...globalThis.window,
       speechSynthesis: mockSpeechSynthesis,
     };
@@ -223,7 +228,7 @@ describe("TTSService", () => {
         { name: "Voice 1", lang: "en-US" },
         { name: "Voice 2", lang: "en-GB" },
       ];
-      mockSpeechSynthesis.getVoices.mockReturnValue(mockVoices);
+      mockSpeechSynthesis.getVoices.mockReturnValue(mockVoices as any);
 
       const voices = ttsService.getVoices();
       expect(voices).toEqual(mockVoices);

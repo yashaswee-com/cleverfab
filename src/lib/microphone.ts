@@ -44,7 +44,7 @@ export class MicrophoneService {
     this.recognition.lang = "en-US";
 
     this.recognition.onstart = () => {
-      console.log("Speech recognition started");
+      // Speech recognition started
     };
 
     this.recognition.addEventListener("error", (event: any) => {
@@ -52,7 +52,7 @@ export class MicrophoneService {
     });
 
     this.recognition.onend = () => {
-      console.log("Speech recognition ended");
+      // Speech recognition ended
     };
   }
 

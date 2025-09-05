@@ -245,7 +245,7 @@ export class AgentService {
         throw new Error(errorData.error || "Agent API test failed");
       }
 
-      console.log("✅ Agent API endpoint is working");
+      // Agent API endpoint is working
     } catch (error) {
       throw new Error(
         `Agent API test failed: ${error instanceof Error ? error.message : "Unknown error"}`

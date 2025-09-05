@@ -62,22 +62,17 @@ export class AgentLoader {
     fallbackExports: string[]
   ): Promise<Runnable> {
     try {
-      console.log("🔍 Loading agent from path:", agentPath);
-      console.log("🔍 Full import path:", `@/${agentPath}`);
+      // Loading agent from path
 
       // Try different import paths for better compatibility
       let agentModule: AgentModule;
       try {
         // First try with @/ alias
         agentModule = await import(`@/${agentPath}`);
-      } catch (error) {
-        console.log(
-          "🔍 Failed with @/ alias, trying relative path with error:",
-          error
-        );
+      } catch {
+        // Failed with @/ alias, trying relative path
         // Fallback to relative path from src
         const relativePath = `../${agentPath}`;
-        console.log("🔍 Trying relative path:", relativePath);
         agentModule = await import(relativePath);
       }
 
