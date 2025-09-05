@@ -93,11 +93,3 @@ export const widgetConfigExample: Partial<CleverFABConfig> = {
   enableConversationHistory: true,
   maxHistoryLength: 50,
 };
-
-// Example usage:
-// import { useCleverFABStore } from "@/store/clever-fab-store";
-//
-// const { initialize } = useCleverFABStore();
-//
-// // Initialize with widget configuration
-// initialize(widgetConfigExample);
