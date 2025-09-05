@@ -17,6 +17,7 @@ export function CleverFABInput() {
     microphoneState,
     isLoading,
     config,
+    isOpen,
   } = useCleverFABStore();
 
   const [inputValue, setInputValue] = useState("");
@@ -38,6 +39,17 @@ export function CleverFABInput() {
       textareaReference.current.style.height = `${Math.min(textareaReference.current.scrollHeight, 120)}px`;
     }
   }, [inputValue]);
+
+  // Auto-focus textarea when chat opens
+  useEffect(() => {
+    if (isOpen && textareaReference.current) {
+      // Small delay to ensure the component is fully rendered
+      const timer = setTimeout(() => {
+        textareaReference.current?.focus();
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen]);
 
   const handleSend = async () => {
     if (!canSend) return;

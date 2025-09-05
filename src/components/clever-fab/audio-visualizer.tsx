@@ -172,7 +172,7 @@ export function CleverFABAudioVisualizer({
               <div className="flex items-center gap-1">
                 {Array.from({ length: 20 }).map((_, index) => (
                   <motion.div
-                    key={index}
+                    key={`audio-bar-${index}`}
                     className="w-1 bg-red-500 rounded-full"
                     animate={{
                       height: [4, 20, 4],

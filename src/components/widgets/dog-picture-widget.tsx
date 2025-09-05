@@ -24,9 +24,9 @@ export const DogPictureWidget: React.FC<WidgetProps> = () => {
       } else {
         setError("Failed to fetch dog picture");
       }
-    } catch (error_) {
+    } catch (error) {
       setError("Error fetching dog picture");
-      console.error("Error fetching dog picture:", error_);
+      console.error("Error fetching dog picture:", error);
     } finally {
       setLoading(false);
     }

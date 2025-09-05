@@ -51,25 +51,25 @@ export function getRelativeTime(date: Date | string): string {
   }
 }
 
-export function debounce<T extends (...arguments_: any[]) => any>(
-  function_: T,
+export function debounce<T extends (...args: any[]) => any>(
+  fn: T,
   wait: number
-): (...arguments_: Parameters<T>) => void {
+): (...args: Parameters<T>) => void {
   let timeout: NodeJS.Timeout;
-  return (...arguments_: Parameters<T>) => {
+  return (...args: Parameters<T>) => {
     clearTimeout(timeout);
-    timeout = setTimeout(() => function_(...arguments_), wait);
+    timeout = setTimeout(() => fn(...args), wait);
   };
 }
 
-export function throttle<T extends (...arguments_: any[]) => any>(
-  function_: T,
+export function throttle<T extends (...args: any[]) => any>(
+  fn: T,
   limit: number
-): (...arguments_: Parameters<T>) => void {
+): (...args: Parameters<T>) => void {
   let inThrottle: boolean;
-  return (...arguments_: Parameters<T>) => {
+  return (...args: Parameters<T>) => {
     if (!inThrottle) {
-      function_(...arguments_);
+      fn(...args);
       inThrottle = true;
       setTimeout(() => (inThrottle = false), limit);
     }

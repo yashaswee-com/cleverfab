@@ -12,7 +12,7 @@ import { StringOutputParser } from "@langchain/core/output_parsers";
 
 // LangChain imports for vector stores
 import { MemoryVectorStore } from "langchain/vectorstores/memory";
-import { Chroma } from "@langchain/community/vectorstores/chroma";
+// Chroma is only available on server-side, will be imported conditionally
 
 // LangChain imports for embeddings
 import { OpenAIEmbeddings } from "@langchain/openai";
@@ -234,7 +234,7 @@ export class RAGService {
       throw new Error("Embeddings not initialized");
     }
 
-    const { type, config } = this.config.ragConfig.vectorStore;
+    const { type } = this.config.ragConfig.vectorStore;
 
     switch (type) {
       case "memory": {
@@ -242,14 +242,9 @@ export class RAGService {
       }
 
       case "chroma": {
-        if (!config.chroma) {
-          throw new Error("ChromaDB configuration is required");
-        }
-        return new Chroma(this.embeddings, {
-          collectionName: config.chroma.collectionName,
-          url: config.chroma.url,
-          ...(config.chroma.apiKey && { apiKey: config.chroma.apiKey }),
-        });
+        throw new Error(
+          "ChromaDB is not supported in browser environment. Please use 'memory' vector store instead."
+        );
       }
 
       default: {

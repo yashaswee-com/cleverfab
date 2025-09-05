@@ -6,7 +6,7 @@ process.env.TAVILY_API_KEY = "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";
 
 import { TavilySearchResults } from "@langchain/community/tools/tavily_search";
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
-import { HumanMessage, AIMessage } from "@langchain/core/messages";
+import { AIMessage } from "@langchain/core/messages";
 import { ToolNode } from "@langchain/langgraph/prebuilt";
 import { StateGraph, MessagesAnnotation } from "@langchain/langgraph";
 
@@ -49,24 +49,8 @@ const workflow = new StateGraph(MessagesAnnotation)
   .addEdge("tools", "agent")
   .addConditionalEdges("agent", shouldContinue);
 
-// Finally, we compile it into a LangChain Runnable.
 const app = workflow.compile();
 
-// Use the agent
-// const finalState = await app.invoke({
-//   messages: [new HumanMessage("what is the weather in sf")],
-// });
-// console.log(finalState.messages[finalState.messages.length - 1].content);
-
-// const nextState = await app.invoke({
-//   // Including the messages from the previous run gives the LLM context.
-//   // This way it knows we're asking about the weather in NY
-//   messages: [...finalState.messages, new HumanMessage("what about ny")],
-// });
-// console.log(nextState.messages[nextState.messages.length - 1].content);
-
-// Export the agent as the default export
 export default app;
 
-// Also export as 'app' for compatibility
 export { app };

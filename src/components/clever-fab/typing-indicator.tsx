@@ -33,9 +33,9 @@ export function CleverFABTypingIndicator() {
               size="sm"
             />
             <div className="flex items-center gap-1">
-              {[0, 1, 2].map(index => (
+              {[0, 1, 2].map((_, index) => (
                 <motion.div
-                  key={index}
+                  key={`typing-dot-${index}`}
                   className="clever-fab-typing-dot"
                   animate={{
                     y: [0, -8, 0],

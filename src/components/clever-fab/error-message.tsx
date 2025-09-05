@@ -4,7 +4,7 @@ import { AlertCircle, X } from "lucide-react";
 import { CleverFABAvatar } from "./avatar";
 import { useCleverFABStore } from "@/store/clever-fab-store";
 
-interface CleverFABErrorMessageProperties {
+interface CleverFABErrorMessageProps {
   error: string;
   errorCode?: string;
   errorTitle?: string;
@@ -16,7 +16,7 @@ export function CleverFABErrorMessage({
   errorCode,
   errorTitle = "Error",
   onDismiss,
-}: CleverFABErrorMessageProperties) {
+}: CleverFABErrorMessageProps) {
   const { config } = useCleverFABStore();
 
   return (

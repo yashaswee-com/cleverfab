@@ -4,13 +4,11 @@ import { Database, FileText, Settings, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCleverFABStore } from "@/store/clever-fab-store";
 
-interface CleverFABRAGToggleProperties {
+interface CleverFABRAGToggleProps {
   className?: string;
 }
 
-export function CleverFABRAGToggle({
-  className,
-}: CleverFABRAGToggleProperties) {
+export function CleverFABRAGToggle({ className }: CleverFABRAGToggleProps) {
   const { config, ragState, toggleRAG } = useCleverFABStore();
   const [showConfig, setShowConfig] = useState(false);
 

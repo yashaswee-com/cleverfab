@@ -17,7 +17,7 @@ const CleverFABContext = createContext<CleverFABContextType | undefined>(
   undefined
 );
 
-interface CleverFABProviderProperties {
+interface CleverFABProviderProps {
   children: ReactNode;
   config?: Partial<CleverFABConfig>;
 }
@@ -25,7 +25,7 @@ interface CleverFABProviderProperties {
 export function CleverFABProvider({
   children,
   config = {},
-}: CleverFABProviderProperties) {
+}: CleverFABProviderProps) {
   const { initialize: storeInitialize, updateConfig } = useCleverFABStore();
 
   const initialize = useCallback(

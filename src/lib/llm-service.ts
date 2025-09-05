@@ -5,7 +5,7 @@ import { ChatAnthropic } from "@langchain/anthropic";
 import { ChatGroq } from "@langchain/groq";
 import { ChatMistralAI } from "@langchain/mistralai";
 import { ChatOllama } from "@langchain/ollama";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import {
   HumanMessage,
   AIMessage,
@@ -32,15 +32,13 @@ export interface LLMConfig {
 }
 
 export class LLMService {
-  private model: BaseLanguageModel | GoogleGenerativeAI;
+  private model: BaseLanguageModel;
   private config: LLMConfig;
-  private isGoogleProvider: boolean;
   private ragService: RAGService | null = null;
   private agentService: AgentService | null = null;
 
   constructor(config: LLMConfig) {
     this.config = config;
-    this.isGoogleProvider = config.provider === "google";
 
     if (!config.apiKey) {
       throw new Error(`${config.provider} API key is required`);
@@ -81,10 +79,10 @@ export class LLMService {
    * Get the language model
    */
   getModel(): BaseLanguageModel {
-    return this.model as BaseLanguageModel;
+    return this.model;
   }
 
-  private createModel(): BaseLanguageModel | GoogleGenerativeAI {
+  private createModel(): BaseLanguageModel {
     const { provider, apiKey, model, apiEndpoint, temperature, maxTokens } =
       this.config;
 
@@ -135,7 +133,12 @@ export class LLMService {
       }
 
       case "google": {
-        return new GoogleGenerativeAI(apiKey);
+        return new ChatGoogleGenerativeAI({
+          apiKey,
+          model: model || "gemini-2.0-flash",
+          temperature: temperature || 0.7,
+          maxOutputTokens: maxTokens || 1000,
+        });
       }
 
       default: {
@@ -156,13 +159,6 @@ export class LLMService {
         return new HumanMessage(message.content);
       }
     });
-  }
-
-  private formatMessagesForGoogle(messages: ChatMessage[]): any[] {
-    return messages.map(message => ({
-      role: message.role === "user" ? "user" : "model",
-      parts: [{ text: message.content }],
-    }));
   }
 
   async sendMessage(
@@ -230,72 +226,21 @@ export class LLMService {
         messageContent = `${customPrompt || this.config.customPrompt}\n\nUser: ${content}`;
       }
 
-      return await (this.isGoogleProvider
-        ? this.sendGoogleMessage(messageContent, conversationHistory)
-        : this.sendLangChainMessage(messageContent, conversationHistory));
+      return await this.sendLangChainMessage(
+        messageContent,
+        conversationHistory
+      );
     } catch (error: any) {
       console.error(`${this.config.provider} API error:`, error);
       throw this.handleError(error);
     }
   }
 
-  private async sendGoogleMessage(
-    content: string,
-    conversationHistory: ChatMessage[]
-  ): Promise<LLMResponse> {
-    const googleModel = this.model as GoogleGenerativeAI;
-    const model = googleModel.getGenerativeModel({
-      model: this.config.model || "gemini-2.0-flash",
-    });
-
-    // Format conversation history for Google
-    const formattedHistory = this.formatMessagesForGoogle(conversationHistory);
-
-    // Add system message if configured
-    if (this.config.systemMessage) {
-      formattedHistory.unshift({
-        role: "user",
-        parts: [{ text: `System: ${this.config.systemMessage}` }],
-      });
-    }
-
-    const chat = model.startChat({
-      history: formattedHistory,
-      generationConfig: {
-        maxOutputTokens: this.config.maxTokens || 1000,
-        temperature: this.config.temperature || 0.7,
-      },
-    });
-
-    const result = await chat.sendMessage(content);
-    const response = await result.response;
-    const text = response.text();
-    const processingTime = Date.now() - Date.now();
-
-    return {
-      text,
-      usage: {
-        promptTokens:
-          (result.response as any).usageMetadata?.promptTokenCount || 0,
-        responseTokens:
-          (result.response as any).usageMetadata?.candidatesTokenCount || 0,
-        totalTokens:
-          (result.response as any).usageMetadata?.totalTokenCount || 0,
-      },
-      metadata: {
-        processingTime,
-        model: this.config.model || "gemini-2.0-flash",
-        temperature: this.config.temperature || 0.7,
-        maxTokens: this.config.maxTokens || 1000,
-      },
-    };
-  }
-
   private async sendLangChainMessage(
     content: string,
     conversationHistory: ChatMessage[]
   ): Promise<LLMResponse> {
-    const langChainModel = this.model as BaseLanguageModel;
+    const langChainModel = this.model;
     const startTime = Date.now();
 
     // Format conversation history for LangChain
@@ -364,81 +309,15 @@ export class LLMService {
         messageContent = `${customPrompt || this.config.customPrompt}\n\nUser: ${content}`;
       }
 
-      await (this.isGoogleProvider
-        ? this.sendGoogleMessageStreaming(
-            messageContent,
-            conversationHistory,
-            callback
-          )
-        : this.sendLangChainMessageStreaming(
-            messageContent,
-            conversationHistory,
-            callback
-          ));
+      await this.sendLangChainMessageStreaming(
+        messageContent,
+        conversationHistory,
+        callback
+      );
     } catch (error: any) {
       console.error(`${this.config.provider} API streaming error:`, error);
       callback.onError(this.handleError(error));
     }
-  }
-
-  private async sendGoogleMessageStreaming(
-    content: string,
-    conversationHistory: ChatMessage[],
-    callback: StreamingCallback
-  ): Promise<void> {
-    const googleModel = this.model as GoogleGenerativeAI;
-    const model = googleModel.getGenerativeModel({
-      model: this.config.model || "gemini-2.0-flash",
-    });
-
-    // Format conversation history for Google
-    const formattedHistory = this.formatMessagesForGoogle(conversationHistory);
-
-    // Add system message if configured
-    if (this.config.systemMessage) {
-      formattedHistory.unshift({
-        role: "user",
-        parts: [{ text: `System: ${this.config.systemMessage}` }],
-      });
-    }
-
-    const chat = model.startChat({
-      history: formattedHistory,
-      generationConfig: {
-        maxOutputTokens: this.config.maxTokens || 1000,
-        temperature: this.config.temperature || 0.7,
-      },
-    });
-
-    const result = await chat.sendMessageStream(content);
-    let fullText = "";
-
-    for await (const chunk of result.stream) {
-      const chunkText = chunk.text();
-      if (chunkText) {
-        fullText += chunkText;
-        callback.onChunk(chunkText);
-      }
-    }
-
-    const processingTime = Date.now() - Date.now();
-
-    const metadata = {
-      processingTime,
-      model: this.config.model || "gemini-2.0-flash",
-      temperature: this.config.temperature || 0.7,
-      maxTokens: this.config.maxTokens || 1000,
-      usage: {
-        promptTokens:
-          (result.response as any)?.usageMetadata?.promptTokenCount || 0,
-        responseTokens:
-          (result.response as any)?.usageMetadata?.candidatesTokenCount || 0,
-        totalTokens:
-          (result.response as any)?.usageMetadata?.totalTokenCount || 0,
-      },
-    };
-
-    callback.onComplete(fullText, metadata);
   }
 
   private async sendLangChainMessageStreaming(
@@ -446,7 +325,7 @@ export class LLMService {
     conversationHistory: ChatMessage[],
     callback: StreamingCallback
   ): Promise<void> {
-    const langChainModel = this.model as BaseLanguageModel;
+    const langChainModel = this.model;
     const startTime = Date.now();
 
     // Format conversation history for LangChain

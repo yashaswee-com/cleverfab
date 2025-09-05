@@ -18,7 +18,7 @@ const formatFileSize = (bytes: number) => {
   );
 };
 
-interface CleverFABFileUploadProperties {
+interface CleverFABFileUploadProps {
   onAttachmentsChange: (attachments: Attachment[]) => void;
   disabled?: boolean;
 }
@@ -26,7 +26,7 @@ interface CleverFABFileUploadProperties {
 export function CleverFABFileUpload({
   onAttachmentsChange,
   disabled,
-}: CleverFABFileUploadProperties) {
+}: CleverFABFileUploadProps) {
   const { config, uploadFile, removeAttachment, pendingAttachments } =
     useCleverFABStore();
   const [isDragOver, setIsDragOver] = useState(false);

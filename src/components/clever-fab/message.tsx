@@ -23,11 +23,11 @@ const formatFileSize = (bytes: number) => {
   );
 };
 
-interface CleverFABMessageProperties {
+interface CleverFABMessageProps {
   message: ChatMessage;
 }
 
-export function CleverFABMessage({ message }: CleverFABMessageProperties) {
+export function CleverFABMessage({ message }: CleverFABMessageProps) {
   const { config, getWidget, customComponents, customMessages } =
     useCleverFABStore();
   const isUser = message.role === "user";

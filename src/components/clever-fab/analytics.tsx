@@ -17,7 +17,7 @@ const formatTime = (date: Date) => {
   });
 };
 
-interface CleverFABAnalyticsProperties {
+interface CleverFABAnalyticsProps {
   isOpen: boolean;
   onClose: () => void;
 }
@@ -25,7 +25,7 @@ interface CleverFABAnalyticsProperties {
 export function CleverFABAnalytics({
   isOpen,
   onClose,
-}: CleverFABAnalyticsProperties) {
+}: CleverFABAnalyticsProps) {
   const { analytics, config, trackEvent } = useCleverFABStore();
   const [activeTab, setActiveTab] = useState<"overview" | "details">(
     "overview"

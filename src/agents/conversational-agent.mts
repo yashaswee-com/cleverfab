@@ -4,7 +4,7 @@
 process.env.GOOGLE_API_KEY = "AIzaSyB08EQOnpDadZaS8d1XN7s_cyAn1EKqPfY";
 
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
-import { HumanMessage, AIMessage } from "@langchain/core/messages";
+import { AIMessage } from "@langchain/core/messages";
 import { StateGraph, MessagesAnnotation } from "@langchain/langgraph";
 
 // Create a model for conversation
@@ -26,13 +26,11 @@ async function callModel(state: typeof MessagesAnnotation.State) {
 const workflow = new StateGraph(MessagesAnnotation)
   .addNode("agent", callModel)
   .addEdge("__start__", "agent")
-  .addEdge("agent", "__end__"); // Always end after one response
+  .addEdge("agent", "__end__");
 
 // Compile the workflow
 const app = workflow.compile();
 
-// Export the agent as the default export
 export default app;
 
-// Also export as 'app' for compatibility
 export { app };

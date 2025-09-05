@@ -130,8 +130,8 @@ describe("Utility Functions", () => {
 
     it("should pass arguments correctly", async () => {
       let lastArguments: any[] = [];
-      const debouncedFunction = debounce((...arguments_: any[]) => {
-        lastArguments = arguments_;
+      const debouncedFunction = debounce((...args: any[]) => {
+        lastArguments = args;
       }, 100);
 
       debouncedFunction("arg1", "arg2");

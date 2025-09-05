@@ -1,15 +1,12 @@
 import { MessageCircle, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-interface CleverFABButtonProperties {
+interface CleverFABButtonProps {
   onClick: () => void;
   isOpen: boolean;
 }
 
-export function CleverFABButton({
-  onClick,
-  isOpen,
-}: CleverFABButtonProperties) {
+export function CleverFABButton({ onClick, isOpen }: CleverFABButtonProps) {
   // Detect platform for keyboard shortcut
   const isMac =
     typeof navigator !== "undefined" &&
