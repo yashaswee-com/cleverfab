@@ -31,6 +31,7 @@ export interface MessageMetadata {
   temperature?: number;
   maxTokens?: number;
   ragEnabled?: boolean;
+  agentEnabled?: boolean;
 }
 
 export interface CleverFABConfig {
@@ -49,6 +50,10 @@ export interface CleverFABConfig {
   // RAG Configuration
   enableRAG?: boolean;
   ragConfig?: RAGConfig;
+
+  // Agent Configuration
+  enableAgent?: boolean;
+  agentConfig?: AgentConfig;
 
   // UI Configuration
   position: {
@@ -262,6 +267,9 @@ export interface CleverFABState {
 
   // RAG State
   ragState: RAGState;
+
+  // Agent State
+  agentState: AgentState;
 }
 
 export interface UploadProgress {
@@ -288,6 +296,24 @@ export interface RAGState {
   documentsCount: number;
   lastProcessedDocument?: string;
   vectorStoreReady: boolean;
+  error?: string;
+}
+
+// Agent Configuration Types
+export interface AgentConfig {
+  agentPath: string; // Path to the agent file (e.g., "agents/agent.mts")
+  agentName?: string; // Optional name for the agent
+  systemMessage?: string; // Optional system message to prepend
+  temperature?: number;
+  maxTokens?: number;
+  enableStreaming?: boolean;
+}
+
+export interface AgentState {
+  isEnabled: boolean;
+  isProcessing: boolean;
+  agentLoaded: boolean;
+  agentName?: string;
   error?: string;
 }
 
@@ -340,6 +366,10 @@ export interface CleverFABActions {
   processDocument: (file: File) => Promise<void>;
   clearRAGDocuments: () => void;
   getRAGState: () => RAGState;
+
+  // Agent Actions
+  toggleAgent: () => void;
+  getAgentState: () => AgentState;
 }
 
 export interface CleverFABStore extends CleverFABState, CleverFABActions {}
@@ -481,5 +511,16 @@ Helpful Answer:`,
       enableHybridSearch: false,
       enableReRanking: false,
     },
+  },
+
+  // Agent Configuration
+  enableAgent: false,
+  agentConfig: {
+    agentPath: "agents/agent.mts",
+    agentName: "Default Agent",
+    systemMessage: "You are a helpful AI assistant.",
+    temperature: 0.7,
+    maxTokens: 1000,
+    enableStreaming: true,
   },
 };

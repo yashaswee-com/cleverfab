@@ -36,7 +36,7 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     "vitest.config.ts"
-  ],
+, "src/agents/agent.mts"  ],
   "exclude": [
     "node_modules",
     "react-chatbot-kit-master",

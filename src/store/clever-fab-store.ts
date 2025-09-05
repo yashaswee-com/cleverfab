@@ -25,12 +25,16 @@ import { MessageParser } from "@/lib/message-parser";
 import { createChatBotMessage, createCustomMessage } from "@/lib/message-utils";
 import { WIDGET_REGISTRY } from "@/components/widgets";
 import { RAGService } from "@/lib/rag-service";
+import { CleverFABService } from "@/lib/clever-fab-service";
+import { AgentService } from "@/lib/agent-service";
 
 interface CleverFABStoreState extends CleverFABStore {
   config: CleverFABConfig;
+  cleverFABService: CleverFABService | null;
   llmService: LLMService | null;
   microphoneService: MicrophoneService | null;
   ragService: RAGService | null;
+  agentService: AgentService | null;
   analyticsService: AnalyticsService | null;
   fileUploadService: FileUploadService | null;
   widgetRegistry: WidgetRegistry | null;
@@ -40,8 +44,8 @@ interface CleverFABStoreState extends CleverFABStore {
   customMessages: CustomMessages | null;
   interimTranscript: string;
   pendingAttachments: Attachment[];
-  initialize: (config?: Partial<CleverFABConfig>) => void;
-  updateConfig: (config: Partial<CleverFABConfig>) => void;
+  initialize: (config?: Partial<CleverFABConfig>) => Promise<void>;
+  updateConfig: (config: Partial<CleverFABConfig>) => Promise<void>;
   clearMessages: () => void;
   clearAnalytics: () => void;
   resetConfig: () => void;
@@ -75,9 +79,11 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
       isLoading: false,
       error: null,
       config: DEFAULT_CONFIG,
+      cleverFABService: null,
       llmService: null,
       microphoneService: null,
       ragService: null,
+      agentService: null,
       analyticsService: null,
       fileUploadService: null,
       widgetRegistry: null,
@@ -103,9 +109,14 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
         documentsCount: 0,
         vectorStoreReady: false,
       },
+      agentState: {
+        isEnabled: false,
+        isProcessing: false,
+        agentLoaded: false,
+      },
 
       // Initialize services
-      initialize: (config: Partial<CleverFABConfig> = {}) => {
+      initialize: async (config: Partial<CleverFABConfig> = {}) => {
         const mergedConfig = { ...DEFAULT_CONFIG, ...config };
 
         if (!mergedConfig.apiKey) {
@@ -118,44 +129,35 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
         }
 
         try {
-          const llmService = new LLMService({
-            provider: mergedConfig.llmProvider,
-            apiKey: mergedConfig.apiKey,
-            model: mergedConfig.model,
-            apiEndpoint: mergedConfig.apiEndpoint,
-            temperature: mergedConfig.temperature,
-            maxTokens: mergedConfig.maxTokens,
-            customPrompt: mergedConfig.customPrompt,
-            systemMessage: mergedConfig.systemMessage,
-          });
+          // Create and initialize CleverFABService
+          const cleverFABService = new CleverFABService(mergedConfig);
+          await cleverFABService.initialize();
+
+          // Get services from CleverFABService
+          const llmService = cleverFABService.getLLMService();
+          const ragService = cleverFABService.getRAGService();
+          const agentService = cleverFABService.getAgentService();
+
+          if (!llmService) {
+            throw new Error("Failed to initialize LLM service");
+          }
+
           const microphoneService = new MicrophoneService();
           const analyticsService = new AnalyticsService();
           const fileUploadService = new FileUploadService(mergedConfig);
 
-          // Initialize RAG service if enabled
-          let ragService: RAGService | null = null;
-          if (mergedConfig.enableRAG && mergedConfig.ragConfig) {
-            try {
-              ragService = new RAGService({
-                ragConfig: mergedConfig.ragConfig,
-                llm: llmService.getModel(),
-              });
-              // Set RAG service in LLM service
-              llmService.setRAGService(ragService);
-            } catch (ragError) {
-              console.warn("Failed to initialize RAG service:", ragError);
-              get().addErrorMessage(
-                `RAG initialization failed: ${ragError instanceof Error ? ragError.message : "Unknown error"}`,
-                "RAG_INIT_ERROR",
-                "RAG Error"
-              );
-            }
-          }
+          // Create action provider first
+          const actionProvider = new ActionProvider(
+            createChatBotMessage,
+            setStateFunc => set(setStateFunc as any),
+            createCustomMessage,
+            { current: get() } as any
+          );
 
           // Initialize widget system
           const widgetRegistry = new WidgetRegistry(
             setStateFunc => set(setStateFunc),
-            null // Will be set after action provider is created
+            actionProvider
           );
 
           // Register default widgets
@@ -174,14 +176,6 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
               widgetRegistry.addWidget(widget);
             }
           }
-
-          // Create action provider
-          const actionProvider = new ActionProvider(
-            createChatBotMessage,
-            setStateFunc => set(setStateFunc),
-            createCustomMessage,
-            { current: get() } as React.MutableRefObject<CleverFABStore>
-          );
 
           // Add default actions
           actionProvider.addAction("handleHello", () => {
@@ -234,24 +228,15 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
           // Create message parser
           const messageParser = new MessageParser(actionProvider, {
             current: get(),
-          } as React.MutableRefObject<CleverFABStore>);
-
-          // Update widget registry with action provider
-          widgetRegistry.addWidget = (
-            widget: Widget,
-            parentProps: Record<string, any> = {}
-          ) => {
-            widgetRegistry.addWidget(widget, {
-              ...parentProps,
-              actionProvider,
-            });
-          };
+          } as any);
 
           set({
             config: mergedConfig,
+            cleverFABService,
             llmService,
             microphoneService,
             ragService,
+            agentService,
             analyticsService,
             fileUploadService,
             widgetRegistry,
@@ -697,7 +682,7 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
       },
 
       // Configuration
-      updateConfig: (newConfig: Partial<CleverFABConfig>) => {
+      updateConfig: async (newConfig: Partial<CleverFABConfig>) => {
         const currentConfig = get().config;
         const updatedConfig = { ...currentConfig, ...newConfig };
 
@@ -711,7 +696,7 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
           (newConfig.apiKey !== currentConfig.apiKey ||
             newConfig.llmProvider !== currentConfig.llmProvider)
         ) {
-          get().initialize(updatedConfig);
+          await get().initialize(updatedConfig);
         }
       },
 
@@ -896,6 +881,20 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
       getRAGState: () => {
         const { ragService } = get();
         return ragService ? ragService.getState() : get().ragState;
+      },
+
+      // Agent Actions
+      toggleAgent: () => {
+        const { agentService } = get();
+        if (agentService) {
+          agentService.toggle();
+          set({ agentState: agentService.getState() });
+        }
+      },
+
+      getAgentState: () => {
+        const { agentService } = get();
+        return agentService ? agentService.getState() : get().agentState;
       },
     }),
     {

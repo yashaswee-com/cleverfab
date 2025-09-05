@@ -9,8 +9,8 @@ import { useCleverFABStore } from "@/store/clever-fab-store";
 import { CleverFABConfig } from "@/types/clever-fab";
 
 interface CleverFABContextType {
-  initialize: (config?: Partial<CleverFABConfig>) => void;
-  updateConfig: (config: Partial<CleverFABConfig>) => void;
+  initialize: (config?: Partial<CleverFABConfig>) => Promise<void>;
+  updateConfig: (config: Partial<CleverFABConfig>) => Promise<void>;
 }
 
 const CleverFABContext = createContext<CleverFABContextType | undefined>(
@@ -29,8 +29,8 @@ export function CleverFABProvider({
   const { initialize: storeInitialize, updateConfig } = useCleverFABStore();
 
   const initialize = useCallback(
-    (configOverride?: Partial<CleverFABConfig>) => {
-      storeInitialize(configOverride);
+    async (configOverride?: Partial<CleverFABConfig>) => {
+      await storeInitialize(configOverride);
     },
     [storeInitialize]
   );
@@ -38,7 +38,9 @@ export function CleverFABProvider({
   useEffect(() => {
     // Only initialize if we have an API key
     if (config.apiKey && config.apiKey.trim() !== "") {
-      initialize(config);
+      initialize(config).catch(error => {
+        console.error("Failed to initialize CleverFAB:", error);
+      });
     }
   }, [config, initialize]);
 

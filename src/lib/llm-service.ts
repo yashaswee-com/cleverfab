@@ -12,6 +12,7 @@ import {
   SystemMessage,
 } from "@langchain/core/messages";
 import { RAGService } from "./rag-service";
+import { AgentService } from "./agent-service";
 
 export interface StreamingCallback {
   onChunk: (chunk: string) => void;
@@ -35,6 +36,7 @@ export class LLMService {
   private config: LLMConfig;
   private isGoogleProvider: boolean;
   private ragService: RAGService | null = null;
+  private agentService: AgentService | null = null;
 
   constructor(config: LLMConfig) {
     this.config = config;
@@ -59,6 +61,20 @@ export class LLMService {
    */
   getRAGService(): RAGService | null {
     return this.ragService;
+  }
+
+  /**
+   * Set the Agent service for this LLM service
+   */
+  setAgentService(agentService: AgentService): void {
+    this.agentService = agentService;
+  }
+
+  /**
+   * Get the Agent service
+   */
+  getAgentService(): AgentService | null {
+    return this.agentService;
   }
 
   /**
@@ -157,7 +173,34 @@ export class LLMService {
     try {
       const startTime = Date.now();
 
-      // Check if RAG is enabled and ready
+      // Check if Agent is enabled and ready (highest priority)
+      if (this.agentService && this.agentService.isReady()) {
+        try {
+          console.log("🤖 Using Agent Service for query:", content);
+          // Use Agent to get response
+          const agentResponse = await this.agentService.sendMessage(
+            content,
+            conversationHistory
+          );
+          console.log("✅ Agent response received");
+          return {
+            ...agentResponse,
+            metadata: {
+              ...agentResponse.metadata,
+              processingTime: Date.now() - startTime,
+              agentEnabled: true,
+            },
+          };
+        } catch (agentError) {
+          console.warn(
+            "Agent query failed, falling back to RAG or regular LLM:",
+            agentError
+          );
+          // Fall back to RAG or regular LLM if agent fails
+        }
+      }
+
+      // Check if RAG is enabled and ready (second priority)
       if (this.ragService && this.ragService.isReady()) {
         try {
           // Use RAG to get context-aware response
@@ -294,6 +337,27 @@ export class LLMService {
     customPrompt?: string
   ): Promise<void> {
     try {
+      // Check if Agent is enabled and ready (highest priority)
+      if (this.agentService && this.agentService.isReady()) {
+        try {
+          console.log("🤖 Using Agent Service for streaming query:", content);
+          // Use Agent to get streaming response
+          await this.agentService.sendMessageStreaming(
+            content,
+            conversationHistory,
+            callback
+          );
+          console.log("✅ Agent streaming response completed");
+          return;
+        } catch (agentError) {
+          console.warn(
+            "Agent streaming failed, falling back to regular LLM:",
+            agentError
+          );
+          // Fall back to regular LLM if agent fails
+        }
+      }
+
       // Prepare the message content with custom prompt if provided
       let messageContent = content;
       if (customPrompt || this.config.customPrompt) {
