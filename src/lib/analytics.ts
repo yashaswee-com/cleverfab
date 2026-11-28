@@ -28,8 +28,9 @@ export class AnalyticsService {
       const stored = localStorage.getItem(STORAGE_KEYS.ANALYTICS);
       if (stored) {
         const parsed = JSON.parse(stored);
+        const events = Array.isArray(parsed) ? parsed : parsed.events;
         this.events =
-          parsed.events?.map((event: any) => ({
+          events?.map((event: any) => ({
             ...event,
             timestamp: new Date(event.timestamp),
           })) || [];
@@ -42,12 +43,7 @@ export class AnalyticsService {
 
   private saveEvents(): void {
     try {
-      const data = {
-        sessionId: this.sessionId,
-        events: this.events,
-        lastUpdated: new Date().toISOString(),
-      };
-      localStorage.setItem(STORAGE_KEYS.ANALYTICS, JSON.stringify(data));
+      localStorage.setItem(STORAGE_KEYS.ANALYTICS, JSON.stringify(this.events));
     } catch (error) {
       console.error("Failed to save analytics:", error);
     }

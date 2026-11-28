@@ -76,7 +76,9 @@ export class StorageManager {
     }
 
     try {
-      localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config));
+      const safeConfig = { ...config };
+      delete safeConfig.apiKey;
+      localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(safeConfig));
     } catch (error) {
       console.error("Failed to save config:", error);
     }

@@ -1,5 +1,5 @@
 import { ChatMessage, LLMResponse, APIError } from "@/types/clever-fab";
-import { BaseLanguageModel } from "@langchain/core/language_models/base";
+import type { BaseLanguageModel } from "@langchain/core/language_models/base";
 
 export interface StreamingCallback {
   onChunk: (chunk: string) => void;

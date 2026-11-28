@@ -200,7 +200,7 @@ describe("StorageManager", () => {
       expect(stored).toBeTruthy();
 
       const parsed = JSON.parse(stored!);
-      expect(parsed.geminiApiKey).toBe("test-key");
+      expect(parsed.apiKey).toBeUndefined();
       expect(parsed.title).toBe("Test Chat");
     });
   });

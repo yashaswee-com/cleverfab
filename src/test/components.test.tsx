@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- The test intentionally mocks motion.img. */
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { CleverFABScrollButton } from "@/components/clever-fab/scroll-button";
@@ -31,6 +32,7 @@ vi.mock("framer-motion", () => ({
       </button>
     ),
     div: ({ children, ...props }: any) => <div {...props}>{children}</div>,
+    img: (props: any) => <img {...props} />,
   },
   AnimatePresence: ({ children }: any) => <div>{children}</div>,
 }));
@@ -45,6 +47,13 @@ vi.mock("lucide-react", () => ({
   Image: () => <div data-testid="image">🖼️</div>,
   FileText: () => <div data-testid="file-text">📝</div>,
   ExternalLink: () => <div data-testid="external-link">🔗</div>,
+  Bot: () => <div data-testid="bot">Bot</div>,
+  User: () => <div data-testid="user">User</div>,
+  BarChart3: () => <div data-testid="bar-chart">Chart</div>,
+  MessageSquare: () => <div data-testid="message-square">Messages</div>,
+  Mic: () => <div data-testid="mic">Mic</div>,
+  Clock: () => <div data-testid="clock">Clock</div>,
+  Download: () => <div data-testid="download">Download</div>,
 }));
 
 describe("CleverFABScrollButton", () => {
@@ -367,7 +376,7 @@ describe("CleverFABTypingIndicator", () => {
   it("should render typing indicator", () => {
     render(<CleverFABTypingIndicator />);
 
-    expect(screen.getByText("🤖")).toBeInTheDocument();
+    expect(screen.getByAltText("Test Bot")).toBeInTheDocument();
   });
 
   it("should play typing sound periodically", async () => {
@@ -393,6 +402,13 @@ describe("CleverFABAnalytics", () => {
         sessionId: "test-session",
       },
     ],
+    sessionStartTime: new Date(),
+    lastActivity: new Date(),
+    totalMessages: 1,
+    totalTokens: 0,
+    averageResponseTime: 0,
+    voiceMessages: 0,
+    fileUploads: 0,
     sessionId: "test-session",
     startTime: new Date(),
   };
@@ -414,7 +430,7 @@ describe("CleverFABAnalytics", () => {
   it("should render analytics when enabled and open", () => {
     render(<CleverFABAnalytics isOpen={true} onClose={vi.fn()} />);
 
-    expect(screen.getByText("Analytics")).toBeInTheDocument();
+    expect(screen.getByText("Analytics Dashboard")).toBeInTheDocument();
     expect(screen.getByText("Overview")).toBeInTheDocument();
     expect(screen.getByText("Details")).toBeInTheDocument();
   });
@@ -443,7 +459,7 @@ describe("CleverFABAnalytics", () => {
     const detailsTab = screen.getByText("Details");
     fireEvent.click(detailsTab);
 
-    expect(screen.getByText("Event Details")).toBeInTheDocument();
+    expect(screen.getByText("Configuration")).toBeInTheDocument();
   });
 
   it("should handle export functionality", () => {
@@ -460,7 +476,9 @@ describe("CleverFABAnalytics", () => {
 
     render(<CleverFABAnalytics isOpen={true} onClose={vi.fn()} />);
 
-    const exportButton = screen.getByText("Export");
+    const exportButton = screen.getByRole("button", {
+      name: "Export analytics",
+    });
     fireEvent.click(exportButton);
 
     expect(mockTrackEvent).toHaveBeenCalledWith("analytics_exported");

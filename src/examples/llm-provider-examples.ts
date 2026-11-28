@@ -3,7 +3,7 @@ import { CleverFABConfig } from "@/types/clever-fab";
 // OpenAI Configuration
 export const openaiConfig: Partial<CleverFABConfig> = {
   llmProvider: "openai",
-  apiKey: "your-openai-api-key-here",
+  chatEndpoint: "/api/clever-fab",
   model: "gpt-3.5-turbo",
   temperature: 0.7,
   maxTokens: 1000,
@@ -13,7 +13,7 @@ export const openaiConfig: Partial<CleverFABConfig> = {
 // Anthropic Configuration
 export const anthropicConfig: Partial<CleverFABConfig> = {
   llmProvider: "anthropic",
-  apiKey: "your-anthropic-api-key-here",
+  chatEndpoint: "/api/clever-fab",
   model: "claude-3-haiku-20240307",
   temperature: 0.7,
   maxTokens: 1000,
@@ -23,7 +23,7 @@ export const anthropicConfig: Partial<CleverFABConfig> = {
 // Groq Configuration (Fast inference)
 export const groqConfig: Partial<CleverFABConfig> = {
   llmProvider: "groq",
-  apiKey: "your-groq-api-key-here",
+  chatEndpoint: "/api/clever-fab",
   model: "llama3-8b-8192",
   temperature: 0.7,
   maxTokens: 1000,
@@ -33,7 +33,7 @@ export const groqConfig: Partial<CleverFABConfig> = {
 // Mistral Configuration
 export const mistralConfig: Partial<CleverFABConfig> = {
   llmProvider: "mistral",
-  apiKey: "your-mistral-api-key-here",
+  chatEndpoint: "/api/clever-fab",
   model: "mistral-small-latest",
   temperature: 0.7,
   maxTokens: 1000,
@@ -43,9 +43,8 @@ export const mistralConfig: Partial<CleverFABConfig> = {
 // Ollama Configuration (Local models)
 export const ollamaConfig: Partial<CleverFABConfig> = {
   llmProvider: "ollama",
-  apiKey: "", // Not needed for local Ollama
+  chatEndpoint: "/api/clever-fab",
   model: "llama2",
-  apiEndpoint: "http://localhost:11434", // Default Ollama endpoint
   temperature: 0.7,
   maxTokens: 1000,
   systemMessage: "You are a helpful AI assistant. Be concise and friendly.",
@@ -54,7 +53,7 @@ export const ollamaConfig: Partial<CleverFABConfig> = {
 // Google Gemini Configuration (Legacy support)
 export const googleConfig: Partial<CleverFABConfig> = {
   llmProvider: "google",
-  apiKey: "your-google-api-key-here",
+  chatEndpoint: "/api/clever-fab",
   model: "gemini-2.0-flash",
   temperature: 0.7,
   maxTokens: 1000,
@@ -64,9 +63,8 @@ export const googleConfig: Partial<CleverFABConfig> = {
 // Advanced Configuration with Custom Endpoint
 export const customEndpointConfig: Partial<CleverFABConfig> = {
   llmProvider: "openai",
-  apiKey: "your-api-key-here",
+  chatEndpoint: "/api/clever-fab",
   model: "gpt-4",
-  apiEndpoint: "https://your-custom-endpoint.com/v1", // Custom OpenAI-compatible endpoint
   temperature: 0.5,
   maxTokens: 2000,
   systemMessage:
@@ -77,7 +75,7 @@ export const customEndpointConfig: Partial<CleverFABConfig> = {
 // Production Configuration Example
 export const productionConfig: Partial<CleverFABConfig> = {
   llmProvider: "openai",
-  apiKey: process.env.OPENAI_API_KEY || "",
+  chatEndpoint: "/api/clever-fab",
   model: "gpt-4",
   temperature: 0.3, // Lower temperature for more consistent responses
   maxTokens: 1500,
@@ -99,7 +97,7 @@ export const productionConfig: Partial<CleverFABConfig> = {
 // Development Configuration Example
 export const developmentConfig: Partial<CleverFABConfig> = {
   llmProvider: "openai",
-  apiKey: process.env.OPENAI_API_KEY || "your-dev-api-key",
+  chatEndpoint: "/api/clever-fab",
   model: "gpt-3.5-turbo", // Cheaper model for development
   temperature: 0.7,
   maxTokens: 500,

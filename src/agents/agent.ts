@@ -1,17 +1,11 @@
-// agent.mts
-
-// IMPORTANT - Add your API keys here. Be careful not to publish them.
-process.env.GOOGLE_API_KEY = "AIzaSyB08EQOnpDadZaS8d1XN7s_cyAn1EKqPfY";
-process.env.TAVILY_API_KEY = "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";
-
-import { TavilySearchResults } from "@langchain/community/tools/tavily_search";
+import { TavilySearch } from "@langchain/tavily";
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { AIMessage } from "@langchain/core/messages";
 import { ToolNode } from "@langchain/langgraph/prebuilt";
 import { StateGraph, MessagesAnnotation } from "@langchain/langgraph";
 
 // Define the tools for the agent to use
-const tools = [new TavilySearchResults({ maxResults: 3 })];
+const tools = [new TavilySearch({ maxResults: 3 })];
 const toolNode = new ToolNode(tools);
 
 // Create a model and give it access to the tools

@@ -16,13 +16,14 @@ export class AudioManager {
   private isMuted: boolean = false;
 
   constructor() {
-    if (globalThis.window !== undefined) {
-      this.audioContext = new (globalThis.AudioContext ||
-        (globalThis as any).webkitAudioContext)();
+    const AudioContextConstructor =
+      globalThis.AudioContext || (globalThis as any).webkitAudioContext;
+    if (globalThis.window !== undefined && AudioContextConstructor) {
+      this.audioContext = new AudioContextConstructor();
 
       // Load mute state from localStorage
       try {
-        const savedMuteState = localStorage.getItem("chatbot-mute-state");
+        const savedMuteState = localStorage.getItem("clever-fab-mute-state");
         this.isMuted = savedMuteState === "true";
       } catch (error) {
         console.warn("Failed to load mute state from localStorage:", error);
@@ -40,6 +41,7 @@ export class AudioManager {
       this.audioContext.sampleRate
     );
     const output = buffer.getChannelData(0);
+    if (!output) return buffer;
 
     for (let i = 0; i < buffer.length; i++) {
       output[i] = Math.sin(
@@ -98,7 +100,7 @@ export class AudioManager {
   private saveMuteState() {
     if (globalThis.window !== undefined) {
       try {
-        localStorage.setItem("chatbot-mute-state", this.isMuted.toString());
+        localStorage.setItem("clever-fab-mute-state", this.isMuted.toString());
       } catch (error) {
         console.warn("Failed to save mute state to localStorage:", error);
       }

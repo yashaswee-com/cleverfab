@@ -5,9 +5,9 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Chatbot Demo",
+  title: "CleverFAB - React AI chat widget",
   description:
-    "A WhatsApp-style chatbot for portfolio websites with voice input and Gemini AI integration",
+    "A configurable floating AI assistant for React and Next.js applications",
   keywords: [
     "chatbot",
     "portfolio",

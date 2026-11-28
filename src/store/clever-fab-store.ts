@@ -118,10 +118,21 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
       // Initialize services
       initialize: async (config: Partial<CleverFABConfig> = {}) => {
         const mergedConfig = { ...DEFAULT_CONFIG, ...config };
+        if (
+          config.chatEndpoint === undefined &&
+          (config.apiKey || config.llmProvider === "ollama")
+        ) {
+          mergedConfig.chatEndpoint = undefined;
+        }
 
-        if (!mergedConfig.apiKey) {
+        if (
+          !mergedConfig.apiKey &&
+          !mergedConfig.chatEndpoint &&
+          !mergedConfig.demoMode &&
+          mergedConfig.llmProvider !== "ollama"
+        ) {
           get().addErrorMessage(
-            `${mergedConfig.llmProvider} API key is required`,
+            `${mergedConfig.llmProvider} API key or chat endpoint is required`,
             "API_KEY_MISSING",
             "Configuration Error"
           );
@@ -692,11 +703,21 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
         set({ config: updatedConfig });
         StorageManager.saveConfig(updatedConfig);
 
-        // Reinitialize if API key or provider changed and is not empty
+        const transportChanged =
+          newConfig.apiKey !== undefined &&
+          newConfig.apiKey !== currentConfig.apiKey;
+        const endpointChanged =
+          newConfig.chatEndpoint !== undefined &&
+          newConfig.chatEndpoint !== currentConfig.chatEndpoint;
+        const modeChanged =
+          newConfig.demoMode !== undefined &&
+          newConfig.demoMode !== currentConfig.demoMode;
+
         if (
-          newConfig.apiKey &&
-          newConfig.apiKey.trim() !== "" &&
-          (newConfig.apiKey !== currentConfig.apiKey ||
+          transportChanged ||
+          endpointChanged ||
+          modeChanged ||
+          (newConfig.llmProvider !== undefined &&
             newConfig.llmProvider !== currentConfig.llmProvider)
         ) {
           await get().initialize(updatedConfig);
@@ -904,9 +925,23 @@ export const useCleverFABStore = create<CleverFABStoreState>()(
       name: "clever-fab-storage",
       partialize: state => ({
         messages: state.messages,
-        config: state.config,
+        config: {
+          ...state.config,
+          apiKey: undefined,
+        },
         ragState: state.ragState,
       }),
+      merge: (persistedState, currentState) => {
+        const persisted = persistedState as Partial<CleverFABStoreState>;
+        return {
+          ...currentState,
+          ...persisted,
+          messages: (persisted.messages ?? []).map(message => ({
+            ...message,
+            timestamp: new Date(message.timestamp),
+          })),
+        };
+      },
     }
   )
 );

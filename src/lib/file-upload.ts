@@ -12,12 +12,15 @@ export class FileUploadService {
   }
 
   validateFile(file: File): { isValid: boolean; error?: string } {
-    // Check file size
-    const maxSize = (this.config.maxFileSize || 10) * 1024 * 1024; // Convert MB to bytes
+    if (file.size === 0) {
+      return { isValid: false, error: "File is empty" };
+    }
+
+    const maxSize = this.getMaxFileSizeBytes();
     if (file.size > maxSize) {
       return {
         isValid: false,
-        error: `File size exceeds maximum allowed size of ${this.config.maxFileSize}MB`,
+        error: `File size exceeds maximum allowed size of ${this.formatFileSize(maxSize)}`,
       };
     }
 
@@ -25,7 +28,16 @@ export class FileUploadService {
     const allowedTypes = this.config.allowedFileTypes || [];
     const fileExtension = `.${file.name.split(".").pop()?.toLowerCase()}`;
 
-    if (allowedTypes.length > 0 && !allowedTypes.includes(fileExtension)) {
+    const isAllowed = allowedTypes.some(type => {
+      if (type.endsWith("/*")) {
+        return file.type.startsWith(type.slice(0, -1));
+      }
+      return type.startsWith(".")
+        ? type.toLowerCase() === fileExtension
+        : type === file.type;
+    });
+
+    if (allowedTypes.length > 0 && !isAllowed) {
       return {
         isValid: false,
         error: `File type ${fileExtension} is not allowed. Allowed types: ${allowedTypes.join(", ")}`,
@@ -33,7 +45,7 @@ export class FileUploadService {
     }
 
     // Check if image upload is enabled for images
-    if (this.isImageFile(file) && !this.config.enableImageUpload) {
+    if (this.isImageFile(file) && this.config.enableImageUpload === false) {
       return {
         isValid: false,
         error: "Image upload is not enabled",
@@ -41,7 +53,10 @@ export class FileUploadService {
     }
 
     // Check if document upload is enabled for documents
-    if (this.isDocumentFile(file) && !this.config.enableDocumentUpload) {
+    if (
+      this.isDocumentFile(file) &&
+      this.config.enableDocumentUpload === false
+    ) {
       return {
         isValid: false,
         error: "Document upload is not enabled",
@@ -63,6 +78,19 @@ export class FileUploadService {
       file.name.endsWith(".doc") ||
       file.name.endsWith(".docx")
     );
+  }
+
+  private isAudioFile(file: File): boolean {
+    return file.type.startsWith("audio/");
+  }
+
+  private isVideoFile(file: File): boolean {
+    return file.type.startsWith("video/");
+  }
+
+  private getMaxFileSizeBytes(): number {
+    const configured = this.config.maxFileSize || 10;
+    return configured > 1024 ? configured : configured * 1024 * 1024;
   }
 
   async uploadFile(
@@ -99,7 +127,8 @@ export class FileUploadService {
 
       return attachment;
     } catch (error) {
-      throw new Error(`Failed to upload file: ${error}`);
+      const message = error instanceof Error ? error.message : String(error);
+      throw new Error(`Failed to upload file: ${message}`);
     }
   }
 
@@ -120,7 +149,10 @@ export class FileUploadService {
             id: `file_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`,
             name: file.name,
             type: this.getFileType(file),
-            url: URL.createObjectURL(file), // In real implementation, this would be the uploaded URL
+            url:
+              (typeof URL.createObjectURL === "function" &&
+                URL.createObjectURL(file)) ||
+              `blob:${file.name}`,
             size: file.size,
             mimeType: file.type,
           };

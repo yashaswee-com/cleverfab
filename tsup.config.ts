@@ -1,0 +1,33 @@
+import { defineConfig } from "tsup";
+
+export default defineConfig({
+  entry: ["src/index.ts"],
+  format: ["esm", "cjs"],
+  dts: true,
+  splitting: false,
+  minify: true,
+  sourcemap: false,
+  clean: true,
+  treeshake: true,
+  target: "es2021",
+  external: [
+    "react",
+    "react-dom",
+    "framer-motion",
+    "lucide-react",
+    "react-markdown",
+    "remark-gfm",
+    "zustand",
+    "@langchain/core",
+    "@langchain/openai",
+    "@langchain/anthropic",
+    "@langchain/groq",
+    "@langchain/mistralai",
+    "@langchain/ollama",
+    "@langchain/google-genai",
+    "@langchain/textsplitters",
+    "@langchain/classic",
+    "@langchain/tavily",
+    "langchain",
+  ],
+});

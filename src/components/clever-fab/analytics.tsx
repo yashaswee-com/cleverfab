@@ -87,6 +87,7 @@ export function CleverFABAnalytics({
           <div className="flex items-center gap-2">
             <button
               onClick={exportAnalytics}
+              aria-label="Export analytics"
               className="p-2 hover:bg-muted rounded-md"
               title="Export analytics"
             >
@@ -94,6 +95,7 @@ export function CleverFABAnalytics({
             </button>
             <button
               onClick={onClose}
+              aria-label="Close analytics"
               className="p-2 hover:bg-muted rounded-md"
               title="Close"
             >

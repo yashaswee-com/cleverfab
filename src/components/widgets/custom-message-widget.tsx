@@ -1,8 +1,8 @@
+/* eslint-disable @next/next/no-img-element -- The library must work outside Next.js. */
 import React from "react";
-import Image from "next/image";
 import { WidgetProps } from "@/types/clever-fab";
 
-interface CustomMessageWidgetProps extends WidgetProps {
+export interface CustomMessageWidgetProps extends WidgetProps {
   content?: string;
   imageUrl?: string;
   title?: string;
@@ -24,11 +24,9 @@ export const CustomMessageWidget: React.FC<
 
         {imageUrl && (
           <div className="mb-3">
-            <Image
+            <img
               src={imageUrl}
               alt="Custom message"
-              width={400}
-              height={300}
               className="max-w-full h-auto rounded-lg shadow-md mx-auto"
               style={{ maxHeight: "200px" }}
             />

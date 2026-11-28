@@ -43,7 +43,9 @@ export interface CleverFABConfig {
     | "mistral"
     | "ollama"
     | "google";
-  apiKey: string;
+  apiKey?: string;
+  chatEndpoint?: string;
+  demoMode?: boolean;
   apiEndpoint?: string;
   model?: string;
 
@@ -418,7 +420,9 @@ export const STORAGE_KEYS = {
 // Default configuration
 export const DEFAULT_CONFIG: CleverFABConfig = {
   llmProvider: "openai",
-  apiKey: "",
+  apiKey: undefined,
+  chatEndpoint: "/api/clever-fab",
+  demoMode: false,
   model: "gpt-3.5-turbo",
   position: {
     desktop: {

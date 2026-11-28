@@ -1,11 +1,11 @@
 export const config = {
   llmProvider: "google" as const,
-  apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY,
+  chatEndpoint: "/api/clever-fab",
   model: "gemini-2.0-flash",
-  title: "Test CleverFAB",
-  subtitle: "Testing in Next.js with React 19",
+  title: "CleverFAB",
+  subtitle: "Try the live product preview",
   welcomeMessage:
-    "Hello! This is a test of our CleverFAB component in a Next.js project.",
+    "Welcome to CleverFAB. Ask how to integrate a chat assistant into a product, or send any message to test the interface.",
   enableVoiceInput: true,
   enableFileUpload: true,
   enableMarkdown: true,

@@ -29,7 +29,9 @@ const mockUtterance = {
 };
 
 // Mock SpeechSynthesisUtterance constructor
-const MockSpeechSynthesisUtterance = vi.fn(() => mockUtterance);
+const MockSpeechSynthesisUtterance = vi.fn(function () {
+  return mockUtterance;
+});
 
 describe("TTSService", () => {
   let ttsService: TTSService;

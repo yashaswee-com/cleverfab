@@ -34,8 +34,12 @@ export class TTSService {
   private currentMessageId: string | null = null;
 
   constructor() {
-    if (globalThis.window !== undefined && "speechSynthesis" in globalThis) {
-      this.speechSynthesis = globalThis.speechSynthesis;
+    if (
+      globalThis.window !== undefined &&
+      "speechSynthesis" in globalThis.window
+    ) {
+      this.speechSynthesis = globalThis.window
+        .speechSynthesis as unknown as SpeechSynthesis;
 
       // Handle speech synthesis state changes
       this.speechSynthesis.addEventListener("start", () => {
@@ -119,17 +123,17 @@ export class TTSService {
 
     // Handle utterance events
     if (this.currentUtterance) {
-      this.currentUtterance.addEventListener("start", () => {
+      this.currentUtterance.addEventListener?.("start", () => {
         this.isPlaying = true;
       });
 
-      this.currentUtterance.addEventListener("end", () => {
+      this.currentUtterance.addEventListener?.("end", () => {
         this.isPlaying = false;
         this.currentUtterance = null;
         this.currentMessageId = null;
       });
 
-      this.currentUtterance.addEventListener("error", () => {
+      this.currentUtterance.addEventListener?.("error", () => {
         this.isPlaying = false;
         this.currentUtterance = null;
         this.currentMessageId = null;

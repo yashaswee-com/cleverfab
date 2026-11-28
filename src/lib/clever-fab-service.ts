@@ -26,6 +26,8 @@ export class CleverFABService {
       this.llmService = new LLMService({
         provider: this.config.llmProvider,
         apiKey: this.config.apiKey,
+        chatEndpoint: this.config.chatEndpoint,
+        demoMode: this.config.demoMode,
         model: this.config.model,
         apiEndpoint: this.config.apiEndpoint,
         temperature: this.config.temperature,
@@ -35,7 +37,12 @@ export class CleverFABService {
       });
 
       // Initialize RAG Service if enabled
-      if (this.config.enableRAG && this.config.ragConfig) {
+      if (
+        this.config.enableRAG &&
+        this.config.ragConfig &&
+        !this.config.chatEndpoint &&
+        !this.config.demoMode
+      ) {
         this.ragService = new RAGService({
           ragConfig: this.config.ragConfig,
           llm: this.llmService.getModel(),
@@ -49,7 +56,12 @@ export class CleverFABService {
       }
 
       // Initialize Agent Service if enabled
-      if (this.config.enableAgent && this.config.agentConfig) {
+      if (
+        this.config.enableAgent &&
+        this.config.agentConfig &&
+        !this.config.chatEndpoint &&
+        !this.config.demoMode
+      ) {
         // Initializing Agent Service
         this.agentService = new AgentService(this.config.agentConfig);
 

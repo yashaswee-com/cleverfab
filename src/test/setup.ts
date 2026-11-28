@@ -1,4 +1,4 @@
-import "@testing-library/jest-dom";
+import "@testing-library/jest-dom/vitest";
 import { vi } from "vitest";
 
 // Create a proper localStorage mock that actually stores data
@@ -39,18 +39,20 @@ Object.defineProperty(navigator, "mediaDevices", {
 });
 
 // Mock SpeechRecognition
-const mockSpeechRecognition = vi.fn().mockImplementation(() => ({
-  continuous: false,
-  interimResults: false,
-  lang: "",
-  onstart: vi.fn(),
-  onerror: vi.fn(),
-  onend: vi.fn(),
-  onresult: vi.fn(),
-  start: vi.fn(),
-  stop: vi.fn(),
-  state: "inactive",
-}));
+const mockSpeechRecognition = vi.fn(function () {
+  return {
+    continuous: false,
+    interimResults: false,
+    lang: "",
+    onstart: vi.fn(),
+    onerror: vi.fn(),
+    onend: vi.fn(),
+    onresult: vi.fn(),
+    start: vi.fn(),
+    stop: vi.fn(),
+    state: "inactive",
+  };
+});
 
 Object.defineProperty(globalThis, "SpeechRecognition", {
   value: mockSpeechRecognition,
@@ -77,12 +79,12 @@ Object.defineProperty(globalThis, "matchMedia", {
   })),
 });
 
-// Mock URL.createObjectURL and URL.revokeObjectURL
-Object.defineProperty(globalThis, "URL", {
-  value: {
-    createObjectURL: vi.fn().mockReturnValue("blob:mock-url"),
-    revokeObjectURL: vi.fn(),
-  },
+Object.defineProperty(URL, "createObjectURL", {
+  value: vi.fn().mockReturnValue("blob:mock-url"),
+  writable: true,
+});
+Object.defineProperty(URL, "revokeObjectURL", {
+  value: vi.fn(),
   writable: true,
 });
 
@@ -109,8 +111,7 @@ globalThis.console = {
   log: vi.fn(),
 };
 
-// Mock fetch and Response for tests
+// Mock fetch for tests
 globalThis.fetch = vi.fn();
-globalThis.Response = vi.fn() as any;
 
 // Note: Individual test files should handle their own beforeEach cleanup

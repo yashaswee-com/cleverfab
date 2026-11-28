@@ -10,7 +10,7 @@ import {
 // Example configuration with widgets
 export const widgetConfigExample: Partial<CleverFABConfig> = {
   llmProvider: "openai",
-  apiKey: "your-api-key-here",
+  chatEndpoint: "/api/clever-fab",
   model: "gpt-3.5-turbo",
 
   // Initial messages with widgets

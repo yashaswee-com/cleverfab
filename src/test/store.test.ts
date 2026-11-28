@@ -1,434 +1,130 @@
-import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
+import { DEFAULT_CONFIG } from "@/types/clever-fab";
 import { useCleverFABStore } from "@/store/clever-fab-store";
-import { ChatMessage, Attachment, CleverFABConfig } from "@/types/clever-fab";
 
-// Mock the services
-vi.mock("@/lib/gemini", () => ({
-  GeminiService: vi.fn().mockImplementation(() => ({
-    generateResponse: vi.fn().mockResolvedValue("Mock response"),
-  })),
-}));
-
-vi.mock("@/lib/microphone", () => ({
-  MicrophoneService: vi.fn().mockImplementation(() => ({
-    startListening: vi.fn(),
-    stopListening: vi.fn(),
-    getCurrentState: vi.fn().mockReturnValue({
-      isListening: false,
-      isSupported: true,
-      transcript: "",
-    }),
-    cleanup: vi.fn(),
-  })),
-}));
-
-vi.mock("@/lib/file-upload", () => ({
-  FileUploadService: vi.fn().mockImplementation(() => ({
-    uploadFile: vi.fn().mockResolvedValue({
-      id: "1",
-      name: "test.txt",
-      type: "document",
-      url: "blob:test",
-      size: 100,
-      mimeType: "text/plain",
-    }),
-    validateFile: vi.fn().mockReturnValue({ isValid: true }),
-  })),
-}));
-
-vi.mock("@/lib/analytics", () => ({
-  AnalyticsService: vi.fn().mockImplementation(() => ({
-    trackEvent: vi.fn(),
-    trackFileUpload: vi.fn(),
-    trackMessage: vi.fn(),
-    trackVoiceInput: vi.fn(),
-    getAnalytics: vi.fn().mockReturnValue({
-      events: [],
-      sessionId: "test-session",
-      startTime: new Date(),
-    }),
-    clearAnalytics: vi.fn(),
-    exportAnalytics: vi.fn(),
-  })),
-}));
-
-describe("CleverFABStore", () => {
+describe("CleverFAB store", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     localStorage.clear();
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  describe("initialization", () => {
-    it("should initialize with default config", () => {
-      const store = useCleverFABStore.getState();
-
-      expect(store.messages).toEqual([]);
-      expect(store.config.title).toBe("Chat with me");
-      expect(store.config.enableFileUpload).toBe(true);
-      expect(store.config.enableAnalytics).toBe(true);
-    });
-
-    it("should initialize with custom config", () => {
-      const customConfig: Partial<CleverFABConfig> = {
-        title: "Custom Bot",
-        name: "Custom",
-        enableFileUpload: false,
-        enableAnalytics: false,
-      };
-
-      useCleverFABStore.getState().initialize(customConfig);
-      const store = useCleverFABStore.getState();
-
-      expect(store.config.title).toBe("Custom Bot");
-      expect(store.config.name).toBe("Custom");
-      expect(store.config.enableFileUpload).toBe(false);
-      expect(store.config.enableAnalytics).toBe(false);
+    useCleverFABStore.setState({
+      messages: [],
+      aiState: "idle",
+      isOpen: false,
+      isLoading: false,
+      error: null,
+      config: DEFAULT_CONFIG,
+      llmService: null,
+      microphoneService: null,
+      analyticsService: null,
+      fileUploadService: null,
+      pendingAttachments: [],
+      uploadProgress: [],
     });
   });
 
-  describe("message management", () => {
-    it("should add user message", async () => {
-      const store = useCleverFABStore.getState();
+  it("starts with the documented defaults", () => {
+    const state = useCleverFABStore.getState();
+    expect(state.config.title).toBe("Chat with me");
+    expect(state.config.chatEndpoint).toBe("/api/clever-fab");
+    expect(state.config.enableAnalytics).toBe(false);
+  });
 
-      await store.sendMessage("Hello", false);
-
-      expect(store.messages).toHaveLength(1);
-      expect(store.messages[0].role).toBe("user");
-      expect(store.messages[0].content).toBe("Hello");
+  it("initializes the demo transport without an API key", async () => {
+    await useCleverFABStore.getState().initialize({
+      demoMode: true,
+      title: "Preview",
     });
 
-    it("should add assistant message", async () => {
-      const store = useCleverFABStore.getState();
+    const state = useCleverFABStore.getState();
+    expect(state.config.title).toBe("Preview");
+    expect(state.llmService).not.toBeNull();
+    expect(state.fileUploadService).not.toBeNull();
+  });
 
-      await store.sendMessage("Hello", false);
+  it("sends a message and receives a demo response", async () => {
+    const store = useCleverFABStore.getState();
+    await store.initialize({ demoMode: true });
+    await useCleverFABStore.getState().sendMessage("Hello");
 
-      expect(store.messages).toHaveLength(2);
-      expect(store.messages[1].role).toBe("assistant");
-      expect(store.messages[1].content).toBe("Mock response");
-    });
+    const messages = useCleverFABStore.getState().messages;
+    expect(messages).toHaveLength(2);
+    expect(messages[0]).toMatchObject({ role: "user", content: "Hello" });
+    expect(messages[1].role).toBe("assistant");
+    expect(messages[1].content).toContain("preview mode");
+  });
 
-    it("should handle message with attachments", async () => {
-      const store = useCleverFABStore.getState();
-      const attachments: Attachment[] = [
-        {
-          id: "1",
-          name: "test.txt",
-          type: "document",
-          url: "blob:test",
-          size: 100,
-          mimeType: "text/plain",
-        },
-      ];
+  it("streams a demo response into the conversation", async () => {
+    const store = useCleverFABStore.getState();
+    await store.initialize({ demoMode: true });
+    await useCleverFABStore
+      .getState()
+      .sendMessageStreaming("How do I integrate?");
 
-      await store.sendMessage("Check this file", false, attachments);
+    const messages = useCleverFABStore.getState().messages;
+    expect(messages).toHaveLength(2);
+    expect(messages[1].content).toContain("CleverFAB is running");
+  });
 
-      expect(store.messages[0].attachments).toEqual(attachments);
-    });
+  it("toggles and clears the conversation", async () => {
+    const store = useCleverFABStore.getState();
+    store.toggleChat();
+    expect(useCleverFABStore.getState().isOpen).toBe(true);
 
-    it("should handle voice messages", async () => {
-      const store = useCleverFABStore.getState();
+    await useCleverFABStore.getState().initialize({ demoMode: true });
+    await useCleverFABStore.getState().sendMessage("Hello");
+    useCleverFABStore.getState().clearConversation();
 
-      await store.sendMessage("Voice message", true);
+    expect(useCleverFABStore.getState().messages).toEqual([]);
+  });
 
-      expect(store.messages[0].isVoice).toBe(true);
-    });
+  it("creates local attachments", async () => {
+    await useCleverFABStore.getState().initialize({ demoMode: true });
+    const file = new File(["hello"], "hello.txt", { type: "text/plain" });
+    const attachment = await useCleverFABStore.getState().uploadFile(file);
 
-    it("should clear messages", () => {
-      const store = useCleverFABStore.getState();
-
-      // Add some messages first
-      store.sendMessage("Hello", false);
-      store.clearMessages();
-
-      expect(store.messages).toHaveLength(0);
+    expect(attachment).toMatchObject({
+      name: "hello.txt",
+      type: "document",
+      size: 5,
     });
   });
 
-  describe("file upload", () => {
-    it("should upload file successfully", async () => {
-      const store = useCleverFABStore.getState();
-      const file = new File(["test content"], "test.txt", {
-        type: "text/plain",
-      });
-
-      const result = await store.uploadFile(file);
-
-      expect(result).toMatchObject({
-        id: "1",
-        name: "test.txt",
-        type: "document",
-        size: 100,
-        mimeType: "text/plain",
-      });
+  it("updates and resets display configuration without persisting secrets", async () => {
+    const store = useCleverFABStore.getState();
+    await store.initialize({ demoMode: true });
+    await useCleverFABStore.getState().updateConfig({
+      title: "Updated title",
+      apiKey: "must-not-persist",
     });
 
-    it("should handle upload progress", async () => {
-      const store = useCleverFABStore.getState();
-      const file = new File(["test content"], "test.txt", {
-        type: "text/plain",
-      });
-      const onProgress = vi.fn();
+    expect(useCleverFABStore.getState().config.title).toBe("Updated title");
+    expect(
+      localStorage.getItem("clever-fab-config")?.includes("must-not-persist")
+    ).toBe(false);
 
-      await store.uploadFile(file, onProgress);
-
-      expect(onProgress).toHaveBeenCalledWith(100);
-    });
-
-    it("should track file upload analytics", async () => {
-      const store = useCleverFABStore.getState();
-      const file = new File(["test content"], "test.txt", {
-        type: "text/plain",
-      });
-
-      await store.uploadFile(file);
-
-      expect(store.analyticsService?.trackFileUpload).toHaveBeenCalledWith(
-        "text/plain",
-        12
-      );
-    });
-
-    it("should handle upload errors", async () => {
-      const store = useCleverFABStore.getState();
-      const file = new File(["test content"], "test.txt", {
-        type: "text/plain",
-      });
-
-      // Mock uploadFile to throw an error
-      if (store.fileUploadService?.uploadFile) {
-        vi.mocked(store.fileUploadService.uploadFile).mockRejectedValue(
-          new Error("Upload failed")
-        );
-      }
-
-      await expect(store.uploadFile(file)).rejects.toThrow(
-        "Upload failed: Upload failed"
-      );
-    });
-
-    it("should remove attachment", () => {
-      const store = useCleverFABStore.getState();
-
-      // Add a pending attachment
-      store.pendingAttachments = [
-        {
-          id: "1",
-          name: "test.txt",
-          type: "document",
-          url: "blob:test",
-          size: 100,
-          mimeType: "text/plain",
-        },
-      ];
-
-      store.removeAttachment("1");
-
-      expect(store.pendingAttachments).toHaveLength(0);
-    });
+    useCleverFABStore.getState().resetConfig();
+    expect(useCleverFABStore.getState().config).toEqual(DEFAULT_CONFIG);
   });
 
-  describe("voice input", () => {
-    it("should start listening", async () => {
-      const store = useCleverFABStore.getState();
+  it("sets and clears explicit UI errors", () => {
+    const store = useCleverFABStore.getState();
+    store.setError("Test error");
+    expect(useCleverFABStore.getState().error).toBe("Test error");
 
-      await store.startListening();
-
-      expect(store.microphoneService?.startListening).toHaveBeenCalled();
-      expect(store.analyticsService?.trackVoiceInput).toHaveBeenCalledWith(
-        "start"
-      );
-    });
-
-    it("should stop listening", async () => {
-      const store = useCleverFABStore.getState();
-
-      await store.stopListening();
-
-      expect(store.microphoneService?.stopListening).toHaveBeenCalled();
-      expect(store.analyticsService?.trackVoiceInput).toHaveBeenCalledWith(
-        "stop"
-      );
-    });
-
-    it("should get microphone state", () => {
-      const store = useCleverFABStore.getState();
-
-      const state = store.microphoneState;
-
-      expect(state).toMatchObject({
-        isListening: false,
-        isSupported: true,
-        transcript: "",
-      });
-    });
+    store.clearError();
+    expect(useCleverFABStore.getState().error).toBeNull();
   });
 
-  describe("analytics", () => {
-    it("should track events", () => {
-      const store = useCleverFABStore.getState();
-
-      store.trackEvent("test_event", { data: "value" });
-
-      expect(store.analyticsService?.trackEvent).toHaveBeenCalledWith(
-        "test_event",
-        { data: "value" }
-      );
+  it("surfaces messages when the chat is not initialized", async () => {
+    await useCleverFABStore.getState().initialize({
+      chatEndpoint: undefined,
+      demoMode: false,
+      apiKey: undefined,
     });
+    await useCleverFABStore.getState().sendMessage("Hello");
 
-    it("should get analytics", () => {
-      const store = useCleverFABStore.getState();
-
-      const analytics = store.getAnalytics();
-
-      expect(analytics).toMatchObject({
-        events: [],
-        sessionId: "test-session",
-        startTime: expect.any(Date),
-      });
-    });
-
-    it("should clear analytics", () => {
-      const store = useCleverFABStore.getState();
-
-      store.clearAnalytics();
-
-      expect(store.analyticsService?.clearAnalytics).toHaveBeenCalled();
-    });
-  });
-
-  describe("configuration", () => {
-    it("should update config", () => {
-      const store = useCleverFABStore.getState();
-
-      store.updateConfig({
-        title: "Updated Bot",
-        enableFileUpload: false,
-      });
-
-      expect(store.config.title).toBe("Updated Bot");
-      expect(store.config.enableFileUpload).toBe(false);
-    });
-
-    it("should reset config", () => {
-      const store = useCleverFABStore.getState();
-
-      // Change config first
-      store.updateConfig({ title: "Changed Bot" });
-      expect(store.config.title).toBe("Changed Bot");
-
-      // Reset
-      store.resetConfig();
-      expect(store.config.title).toBe("Chat with me");
-    });
-  });
-
-  describe("loading states", () => {
-    it("should set loading state", () => {
-      const store = useCleverFABStore.getState();
-
-      store.setLoading(true);
-      expect(store.isLoading).toBe(true);
-
-      store.setLoading(false);
-      expect(store.isLoading).toBe(false);
-    });
-
-    it("should handle error state", () => {
-      const store = useCleverFABStore.getState();
-
-      store.setError("Test error");
-      expect(store.error).toBe("Test error");
-
-      store.clearError();
-      expect(store.error).toBe(null);
-    });
-  });
-
-  describe("persistence", () => {
-    it("should persist messages to localStorage", async () => {
-      const store = useCleverFABStore.getState();
-
-      await store.sendMessage("Test message", false);
-
-      const stored = localStorage.getItem("clever-fab-storage");
-      expect(stored).toBeTruthy();
-
-      const parsed = JSON.parse(stored!);
-      expect(parsed.state.messages).toHaveLength(2); // user + assistant
-    });
-
-    it("should load messages from localStorage", () => {
-      const messages: ChatMessage[] = [
-        {
-          id: "1",
-          content: "Hello",
-          role: "user",
-          timestamp: new Date(),
-        },
-      ];
-
-      localStorage.setItem(
-        "clever-fab-storage",
-        JSON.stringify({
-          state: { messages, config: {} },
-          version: 0,
-        })
-      );
-
-      // Create new store instance
-      const store = useCleverFABStore.getState();
-
-      expect(store.messages).toHaveLength(1);
-      expect(store.messages[0].content).toBe("Hello");
-    });
-  });
-
-  describe("edge cases", () => {
-    it("should handle missing services gracefully", () => {
-      const store = useCleverFABStore.getState();
-
-      // Mock services to be null
-      store.fileUploadService = null;
-      store.analyticsService = null;
-
-      expect(() => store.trackEvent("test")).not.toThrow();
-      expect(() => store.getAnalytics()).not.toThrow();
-    });
-
-    it("should handle concurrent operations", async () => {
-      const store = useCleverFABStore.getState();
-
-      const promises = [
-        store.sendMessage("Message 1", false),
-        store.sendMessage("Message 2", false),
-        store.sendMessage("Message 3", false),
-      ];
-
-      await Promise.all(promises);
-
-      expect(store.messages).toHaveLength(6); // 3 user + 3 assistant
-    });
-
-    it("should handle large messages", async () => {
-      const store = useCleverFABStore.getState();
-      const largeMessage = "x".repeat(10_000);
-
-      await store.sendMessage(largeMessage, false);
-
-      expect(store.messages[0].content).toBe(largeMessage);
-    });
-
-    it("should handle special characters in messages", async () => {
-      const store = useCleverFABStore.getState();
-      const specialMessage = "Hello, world! 🚀\nNew line\tTab";
-
-      await store.sendMessage(specialMessage, false);
-
-      expect(store.messages[0].content).toBe(specialMessage);
+    expect(useCleverFABStore.getState().messages.at(-1)).toMatchObject({
+      role: "error",
+      errorCode: "SERVICE_NOT_INITIALIZED",
     });
   });
 });

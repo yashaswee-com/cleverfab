@@ -1,5 +1,9 @@
 import { MicrophoneState } from "@/types/clever-fab";
 
+function handleRecognitionError(event: any) {
+  console.error("Speech recognition error:", event.error);
+}
+
 export class MicrophoneService {
   private mediaRecorder: MediaRecorder | null = null;
   private audioChunks: Blob[] = [];
@@ -47,9 +51,11 @@ export class MicrophoneService {
       // Speech recognition started
     };
 
-    this.recognition.addEventListener("error", (event: any) => {
-      console.error("Speech recognition error:", event.error);
-    });
+    if (typeof this.recognition.addEventListener === "function") {
+      this.recognition.addEventListener("error", handleRecognitionError);
+    } else {
+      Reflect.set(this.recognition, "onerror", handleRecognitionError);
+    }
 
     this.recognition.onend = () => {
       // Speech recognition ended

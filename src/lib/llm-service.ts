@@ -1,11 +1,5 @@
 import { ChatMessage, LLMResponse, APIError } from "@/types/clever-fab";
-import { BaseLanguageModel } from "@langchain/core/language_models/base";
-import { ChatOpenAI } from "@langchain/openai";
-import { ChatAnthropic } from "@langchain/anthropic";
-import { ChatGroq } from "@langchain/groq";
-import { ChatMistralAI } from "@langchain/mistralai";
-import { ChatOllama } from "@langchain/ollama";
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import type { BaseLanguageModel } from "@langchain/core/language_models/base";
 import {
   HumanMessage,
   AIMessage,
@@ -13,6 +7,11 @@ import {
 } from "@langchain/core/messages";
 import { RAGService } from "./rag-service";
 import { AgentService } from "./agent-service";
+import {
+  ChatTransport,
+  DemoChatTransport,
+  HttpChatTransport,
+} from "./chat-transport";
 
 export interface StreamingCallback {
   onChunk: (chunk: string) => void;
@@ -22,7 +21,9 @@ export interface StreamingCallback {
 
 export interface LLMConfig {
   provider: "openai" | "anthropic" | "groq" | "mistral" | "ollama" | "google";
-  apiKey: string;
+  apiKey?: string;
+  chatEndpoint?: string;
+  demoMode?: boolean;
   model?: string;
   apiEndpoint?: string;
   temperature?: number;
@@ -36,19 +37,35 @@ export interface LLMConfig {
  * through LangChain, providing a unified interface for different AI models.
  */
 export class LLMService {
-  private model: BaseLanguageModel;
+  private model: BaseLanguageModel | null;
   private config: LLMConfig;
   private ragService: RAGService | null = null;
   private agentService: AgentService | null = null;
+  private transport: ChatTransport | null = null;
 
   constructor(config: LLMConfig) {
     this.config = config;
 
-    if (!config.apiKey) {
+    if (
+      !config.apiKey &&
+      !config.chatEndpoint &&
+      !config.demoMode &&
+      config.provider !== "ollama"
+    ) {
       throw new Error(`${config.provider} API key is required`);
     }
 
-    this.model = this.createModel();
+    if (config.demoMode) {
+      this.transport = new DemoChatTransport();
+      this.model = null;
+    } else if (config.chatEndpoint) {
+      this.transport = new HttpChatTransport(config.chatEndpoint);
+      this.model = null;
+    } else {
+      throw new Error(
+        "Direct browser providers are unsupported. Configure chatEndpoint and keep provider credentials on your server."
+      );
+    }
   }
 
   /**
@@ -84,72 +101,16 @@ export class LLMService {
    * Get the language model
    */
   getModel(): BaseLanguageModel {
+    if (!this.model) {
+      throw new Error(
+        "A local LangChain model is unavailable when using a chat endpoint or demo mode."
+      );
+    }
     return this.model;
   }
 
-  private createModel(): BaseLanguageModel {
-    const { provider, apiKey, model, apiEndpoint, temperature, maxTokens } =
-      this.config;
-
-    switch (provider) {
-      case "openai": {
-        return new ChatOpenAI({
-          apiKey,
-          model: model || "gpt-3.5-turbo",
-          temperature: temperature || 0.7,
-          maxTokens: maxTokens || 1000,
-          ...(apiEndpoint && { configuration: { baseURL: apiEndpoint } }),
-        });
-      }
-
-      case "anthropic": {
-        return new ChatAnthropic({
-          apiKey,
-          model: model || "claude-3-haiku-20240307",
-          temperature: temperature || 0.7,
-          maxTokens: maxTokens || 1000,
-        });
-      }
-
-      case "groq": {
-        return new ChatGroq({
-          apiKey,
-          model: model || "llama3-8b-8192",
-          temperature: temperature || 0.7,
-          maxTokens: maxTokens || 1000,
-        });
-      }
-
-      case "mistral": {
-        return new ChatMistralAI({
-          apiKey,
-          model: model || "mistral-small-latest",
-          temperature: temperature || 0.7,
-          maxTokens: maxTokens || 1000,
-        });
-      }
-
-      case "ollama": {
-        return new ChatOllama({
-          model: model || "llama2",
-          baseUrl: apiEndpoint || "http://localhost:11434",
-          temperature: temperature || 0.7,
-        });
-      }
-
-      case "google": {
-        return new ChatGoogleGenerativeAI({
-          apiKey,
-          model: model || "gemini-2.0-flash",
-          temperature: temperature || 0.7,
-          maxOutputTokens: maxTokens || 1000,
-        });
-      }
-
-      default: {
-        throw new Error(`Unsupported LLM provider: ${provider}`);
-      }
-    }
+  getLocalModel(): BaseLanguageModel | null {
+    return this.model;
   }
 
   private formatMessagesForLangChain(
@@ -173,6 +134,10 @@ export class LLMService {
   ): Promise<LLMResponse> {
     try {
       const startTime = Date.now();
+
+      if (this.transport) {
+        return await this.transport.send(content, conversationHistory);
+      }
 
       // Check if Agent is enabled and ready (highest priority)
       if (this.agentService && this.agentService.isReady()) {
@@ -237,7 +202,7 @@ export class LLMService {
     content: string,
     conversationHistory: ChatMessage[]
   ): Promise<LLMResponse> {
-    const langChainModel = this.model;
+    const langChainModel = this.getModel();
     const startTime = Date.now();
 
     // Format conversation history for LangChain
@@ -279,6 +244,11 @@ export class LLMService {
     customPrompt?: string
   ): Promise<void> {
     try {
+      if (this.transport) {
+        await this.transport.stream(content, conversationHistory, callback);
+        return;
+      }
+
       // Check if Agent is enabled and ready (highest priority)
       if (this.agentService && this.agentService.isReady()) {
         try {
@@ -317,7 +287,7 @@ export class LLMService {
     conversationHistory: ChatMessage[],
     callback: StreamingCallback
   ): Promise<void> {
-    const langChainModel = this.model;
+    const langChainModel = this.getModel();
     const startTime = Date.now();
 
     // Format conversation history for LangChain

@@ -1,8 +1,5 @@
 // conversational-agent.mts - A simple conversational LangGraph agent
 
-// IMPORTANT - Add your API keys here. Be careful not to publish them.
-process.env.GOOGLE_API_KEY = "AIzaSyB08EQOnpDadZaS8d1XN7s_cyAn1EKqPfY";
-
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { AIMessage } from "@langchain/core/messages";
 import { StateGraph, MessagesAnnotation } from "@langchain/langgraph";

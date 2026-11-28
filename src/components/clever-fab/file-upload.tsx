@@ -149,6 +149,7 @@ export function CleverFABFileUpload({
         animate={isDragOver ? { scale: 1.05 } : {}}
       >
         <input
+          aria-label="Upload files"
           ref={fileInputReference}
           type="file"
           multiple
@@ -186,11 +187,17 @@ export function CleverFABFileUpload({
               >
                 <Paperclip className="h-6 w-6 text-muted-foreground" />
                 <div>
-                  <p className="text-sm font-medium">
-                    Drop files here or click to upload
+                  <p className="text-sm font-medium">Upload Files</p>
+                  <p className="text-sm text-muted-foreground">
+                    Drag and drop files here
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Max size: {config.maxFileSize}MB
+                    Max size:{" "}
+                    {formatFileSize(
+                      (config.maxFileSize ?? 10) > 1024
+                        ? config.maxFileSize!
+                        : (config.maxFileSize ?? 10) * 1024 * 1024
+                    )}
                   </p>
                 </div>
               </motion.div>
@@ -233,6 +240,7 @@ export function CleverFABFileUpload({
                     </p>
                   </div>
                   <motion.button
+                    aria-label={`Remove ${attachment.name}`}
                     onClick={() => handleRemoveAttachment(attachment.id)}
                     className="p-1 hover:bg-muted rounded"
                     disabled={disabled}

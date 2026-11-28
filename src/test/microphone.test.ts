@@ -16,20 +16,22 @@ Object.defineProperty(navigator, "mediaDevices", {
 });
 
 // Mock SpeechRecognition with addEventListener method
-const mockSpeechRecognition = vi.fn().mockImplementation(() => ({
-  continuous: false,
-  interimResults: false,
-  lang: "",
-  onstart: vi.fn(),
-  onerror: vi.fn(),
-  onend: vi.fn(),
-  onresult: vi.fn(),
-  start: vi.fn(),
-  stop: vi.fn(),
-  state: "inactive",
-  addEventListener: vi.fn(),
-  removeEventListener: vi.fn(),
-}));
+const mockSpeechRecognition = vi.fn(function () {
+  return {
+    continuous: false,
+    interimResults: false,
+    lang: "",
+    onstart: vi.fn(),
+    onerror: vi.fn(),
+    onend: vi.fn(),
+    onresult: vi.fn(),
+    start: vi.fn(),
+    stop: vi.fn(),
+    state: "inactive",
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  };
+});
 
 Object.defineProperty(globalThis, "SpeechRecognition", {
   value: mockSpeechRecognition,

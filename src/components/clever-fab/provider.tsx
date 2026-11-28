@@ -36,12 +36,9 @@ export function CleverFABProvider({
   );
 
   useEffect(() => {
-    // Only initialize if we have an API key
-    if (config.apiKey && config.apiKey.trim() !== "") {
-      initialize(config).catch(error => {
-        console.error("Failed to initialize CleverFAB:", error);
-      });
-    }
+    initialize(config).catch(error => {
+      console.error("Failed to initialize CleverFAB:", error);
+    });
   }, [config, initialize]);
 
   const contextValue: CleverFABContextType = {

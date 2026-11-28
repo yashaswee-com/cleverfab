@@ -11,7 +11,7 @@ import {
 import { StringOutputParser } from "@langchain/core/output_parsers";
 
 // LangChain imports for vector stores
-import { MemoryVectorStore } from "langchain/vectorstores/memory";
+import { MemoryVectorStore } from "@langchain/classic/vectorstores/memory";
 // Chroma is only available on server-side, will be imported conditionally
 
 // LangChain imports for embeddings

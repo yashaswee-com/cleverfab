@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest a narrowly scoped improvement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: User problem
+      description: Explain the use case rather than prescribing an implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+    validations:
+      required: true

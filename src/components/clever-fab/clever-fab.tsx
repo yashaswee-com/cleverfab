@@ -61,8 +61,10 @@ export function CleverFAB() {
     }
   }, [isOpen]);
 
-  // Don't render if no API key
-  if (!config.apiKey) {
+  const hasTransport =
+    Boolean(config.chatEndpoint) || config.demoMode || Boolean(config.apiKey);
+
+  if (!hasTransport) {
     return null;
   }
 

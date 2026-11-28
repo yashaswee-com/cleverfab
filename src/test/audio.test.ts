@@ -44,12 +44,14 @@ describe("AudioManager", () => {
     originalAudioContext = globalThis.AudioContext;
     originalWebkitAudioContext = (globalThis as any).webkitAudioContext;
 
-    globalThis.AudioContext = vi
-      .fn()
-      .mockImplementation(() => mockAudioContext);
+    globalThis.AudioContext = vi.fn().mockImplementation(function () {
+      return mockAudioContext;
+    });
     (globalThis as any).webkitAudioContext = vi
       .fn()
-      .mockImplementation(() => mockAudioContext);
+      .mockImplementation(function () {
+        return mockAudioContext;
+      });
 
     // Setup mock returns
     mockAudioContext.createBuffer.mockReturnValue(mockBuffer);

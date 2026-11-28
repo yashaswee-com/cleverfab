@@ -1,6 +1,6 @@
 export const config = {
   llmProvider: "google" as const,
-  apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY,
+  chatEndpoint: "/api/clever-fab",
   model: "gemini-2.0-flash",
   title: "CleverFAB Agentic Ai Test",
   subtitle:
